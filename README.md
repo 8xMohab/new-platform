@@ -34,6 +34,8 @@ Update `DATABASE_URL` in `.env` for your local PostgreSQL instance. The example 
 
 Never commit `.env` or real credentials. Add future server environment variables to `server/utils/env.ts` and safe examples to `.env.example`.
 
+Set `PUBLIC_SITE_URL` to the customer-facing origin (optionally with a base path) when printer QR exports are generated from a different host, such as localhost. When it is unset, exports use the origin of the incoming request.
+
 ## Database
 
 The server connects to PostgreSQL through Drizzle ORM using the `postgres` driver. Connection management lives in `server/db/index.ts`: the pool is created lazily on the first query, so importing the module never opens a connection.

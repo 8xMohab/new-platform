@@ -97,6 +97,15 @@ const serverEnvSchema = z.object({
     .min(32, 'NUXT_APP_SECRET must be at least 32 characters')
     .optional(),
   VERIFICATION_MASTER_SECRETS: verificationMasterSecretsSchema,
+  // Canonical public origin (optionally with a base path) used in printed QR
+  // codes. Falls back to the incoming request origin when unset.
+  PUBLIC_SITE_URL: z
+    .url({
+      protocol: /^https?$/,
+      error: 'PUBLIC_SITE_URL must be an http(s) URL',
+    })
+    .transform((value) => value.replace(/\/+$/, ''))
+    .optional(),
 })
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>

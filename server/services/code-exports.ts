@@ -8,12 +8,26 @@ import type {
 } from '#shared/types/code-export'
 import { getDb } from '../db'
 import { batches, items, products, segments } from '../db/schema'
+import { getServerEnv } from '../utils/env'
 import { createSecurityCodeGenerator } from '../utils/verification-crypto'
 
 type SegmentRow = typeof segments.$inferSelect
 
 const CSV_HEADER =
   'segment_id,unit_number,code_slot,security_code,qr_url,key_version,algorithm_version'
+
+/**
+ * Public URL printed on the QR code. `PUBLIC_SITE_URL` wins so exports made
+ * from localhost or an internal host still point at the customer-facing site;
+ * without it the incoming request origin is used. A base path on the
+ * configured URL is preserved.
+ */
+function buildQrUrl(segmentId: string, requestOrigin: string): string {
+  const base = getServerEnv().PUBLIC_SITE_URL ?? requestOrigin
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`
+
+  return new URL(`verify/${segmentId}`, normalizedBase).toString()
+}
 
 /** Quotes a CSV field when it contains a delimiter, quote, or line break. */
 function csvField(value: string | number): string {
@@ -51,7 +65,7 @@ async function getExportItem(itemId: string): Promise<CodeExportItem> {
  */
 async function buildSegmentExport(
   segment: SegmentRow,
-  origin: string,
+  requestOrigin: string,
 ): Promise<CodeExportSegment> {
   const generator = createSecurityCodeGenerator({
     segmentId: segment.id,
@@ -59,7 +73,7 @@ async function buildSegmentExport(
     keyVersion: segment.keyVersion,
     algorithmVersion: segment.algorithmVersion,
   })
-  const qrUrl = new URL(`/verify/${segment.id}`, origin).toString()
+  const qrUrl = buildQrUrl(segment.id, requestOrigin)
   const [qrSvg, securityCodesCsv] = await Promise.all([
     QRCode.toString(qrUrl, {
       type: 'svg',
@@ -115,7 +129,7 @@ async function buildSecurityCodesCsv(
 /** Generates the QR image and security codes for one segment. */
 export async function getSegmentCodeExport(
   segmentId: string,
-  origin: string,
+  requestOrigin: string,
 ): Promise<SegmentCodeExport> {
   const [segment] = await getDb()
     .select()
@@ -130,14 +144,14 @@ export async function getSegmentCodeExport(
   return {
     generatedAt: new Date().toISOString(),
     item: await getExportItem(segment.itemId),
-    segment: await buildSegmentExport(segment, origin),
+    segment: await buildSegmentExport(segment, requestOrigin),
   }
 }
 
 /** Generates QR images and security codes for every segment of an item. */
 export async function getItemCodeExport(
   itemId: string,
-  origin: string,
+  requestOrigin: string,
 ): Promise<ItemCodeExport> {
   const item = await getExportItem(itemId)
   const segmentRows = await getDb()
@@ -148,7 +162,7 @@ export async function getItemCodeExport(
   const exportedSegments: CodeExportSegment[] = []
 
   for (const segment of segmentRows) {
-    exportedSegments.push(await buildSegmentExport(segment, origin))
+    exportedSegments.push(await buildSegmentExport(segment, requestOrigin))
   }
 
   return {
