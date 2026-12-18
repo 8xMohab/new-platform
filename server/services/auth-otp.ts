@@ -5,25 +5,50 @@ const OTP_TTL_SECONDS = 10 * 60
 const OTP_MAX_ATTEMPTS = 5
 const OTP_RESEND_SECONDS = 60
 
-interface OtpChallenge {
+export interface ClaimOtpContext {
+  segmentId: string
+  securityCode: string
+}
+
+type OtpPurpose = 'login' | 'claim'
+
+interface BaseOtpChallenge {
   code: string
-  userId: string
   channel: LoginChannel
   identifier: string
   expiresAt: number
   attempts: number
 }
 
+interface LoginOtpChallenge extends BaseOtpChallenge {
+  purpose: 'login'
+  userId: string
+}
+
+interface ClaimOtpChallenge extends BaseOtpChallenge {
+  purpose: 'claim'
+  claim: ClaimOtpContext
+}
+
+type OtpChallenge = LoginOtpChallenge | ClaimOtpChallenge
+
 interface OtpResult {
   expiresInSeconds: number
   resendAfterSeconds: number
 }
 
-type OtpVerification =
-  | { status: 'ok'; userId: string }
+type ChallengeFailure =
   | { status: 'invalid' }
   | { status: 'expired' }
   | { status: 'attempts_exceeded' }
+
+type ChallengeVerification =
+  { status: 'ok'; challenge: OtpChallenge } | ChallengeFailure
+
+type OtpVerification = { status: 'ok'; userId: string } | ChallengeFailure
+
+type ClaimOtpVerification =
+  { status: 'ok'; claim: ClaimOtpContext } | ChallengeFailure
 
 // Nitro re-evaluates server modules during development reloads. Keeping the
 // challenges on globalThis preserves active codes across those reloads.
@@ -39,8 +64,12 @@ function challenges(): Map<string, OtpChallenge> {
   return otpGlobal.__newPlatformOtpChallenges
 }
 
-function challengeKey(channel: LoginChannel, identifier: string): string {
-  return `${channel}:${identifier}`
+function challengeKey(
+  purpose: OtpPurpose,
+  channel: LoginChannel,
+  identifier: string,
+): string {
+  return `${purpose}:${channel}:${identifier}`
 }
 
 function removeExpiredChallenges(now: number): void {
@@ -51,24 +80,31 @@ function removeExpiredChallenges(now: number): void {
   }
 }
 
-export function issueOtp(
+function issueChallenge(
+  purpose: OtpPurpose,
   channel: LoginChannel,
   identifier: string,
-  userId: string,
+  metadata:
+    | { purpose: 'login'; userId: string }
+    | { purpose: 'claim'; claim: ClaimOtpContext },
 ): OtpResult {
   const now = Date.now()
   removeExpiredChallenges(now)
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
-
-  challenges().set(challengeKey(channel, identifier), {
+  const base = {
     code,
-    userId,
     channel,
     identifier,
     expiresAt: now + OTP_TTL_SECONDS * 1000,
     attempts: 0,
-  })
+  }
+  const challenge: OtpChallenge =
+    metadata.purpose === 'login'
+      ? { ...base, purpose: 'login', userId: metadata.userId }
+      : { ...base, purpose: 'claim', claim: metadata.claim }
+
+  challenges().set(challengeKey(purpose, channel, identifier), challenge)
 
   if (import.meta.dev) {
     // Development placeholder: a real email/SMS provider will replace this.
@@ -83,12 +119,13 @@ export function issueOtp(
   }
 }
 
-export function verifyOtp(
+function verifyChallenge(
+  purpose: OtpPurpose,
   channel: LoginChannel,
   identifier: string,
   code: string,
-): OtpVerification {
-  const key = challengeKey(channel, identifier)
+): ChallengeVerification {
+  const key = challengeKey(purpose, channel, identifier)
   const challenge = challenges().get(key)
 
   if (!challenge) {
@@ -123,5 +160,58 @@ export function verifyOtp(
 
   challenges().delete(key)
 
-  return { status: 'ok', userId: challenge.userId }
+  return { status: 'ok', challenge }
+}
+
+export function issueOtp(
+  channel: LoginChannel,
+  identifier: string,
+  userId: string,
+): OtpResult {
+  return issueChallenge('login', channel, identifier, {
+    purpose: 'login',
+    userId,
+  })
+}
+
+export function verifyOtp(
+  channel: LoginChannel,
+  identifier: string,
+  code: string,
+): OtpVerification {
+  const result = verifyChallenge('login', channel, identifier, code)
+
+  if (result.status !== 'ok') {
+    return result
+  }
+
+  if (result.challenge.purpose !== 'login') {
+    return { status: 'expired' }
+  }
+
+  return { status: 'ok', userId: result.challenge.userId }
+}
+
+export function issueClaimOtp(
+  phone: string,
+  claim: ClaimOtpContext,
+): OtpResult {
+  return issueChallenge('claim', 'phone', phone, { purpose: 'claim', claim })
+}
+
+export function verifyClaimOtp(
+  phone: string,
+  code: string,
+): ClaimOtpVerification {
+  const result = verifyChallenge('claim', 'phone', phone, code)
+
+  if (result.status !== 'ok') {
+    return result
+  }
+
+  if (result.challenge.purpose !== 'claim') {
+    return { status: 'expired' }
+  }
+
+  return { status: 'ok', claim: result.challenge.claim }
 }

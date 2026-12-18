@@ -12,9 +12,11 @@ Customers can scan products to:
     
 2. Verify whether the product is genuine.
     
-3. Join the loyalty program after successful verification.
+3. View how many times the product unit has been scanned and the dates of those scans.
     
-4. Earn loyalty points for eligible product claims.
+4. Join the loyalty program after successful verification when the unit is eligible.
+    
+5. Earn loyalty points for eligible product claims.
     
 
 The platform also provides a public product catalogue, expert-written reviews, a loyalty shop, customer accounts, and an administrative dashboard.
@@ -99,6 +101,8 @@ A batch represents a production run.
 
 A batch can contain multiple items, and each item references one product.
 
+An archived batch is read-only. Products can only be added to active batches, and only active products can be added. Items in an archived batch cannot be deleted.
+
 A batch can have a localized label. Its batch number and operational data are language-independent.
 
 ### Items
@@ -116,11 +120,21 @@ An item defines:
 - The loyalty points awarded per successful claim.
     
 
+Enabling the loyalty program requires a points-per-claim value greater than zero. When the loyalty program is disabled, the stored points value is zero.
+
+An item can be deleted by staff with the `batches_update` permission only when none of its segments has a claim, verification, or invalidation. Deleting an item removes the item and all of its segments. An item with any of those records cannot be deleted. Items in archived batches cannot be deleted.
+
 ### Segments
 
 An item can be divided into multiple segments.
 
+When a product is added to a batch, its item is divided automatically. The quantity is split into segments of at most the maximum segment size, so only the last segment can be smaller. The item and its segments are created together.
+
 A segment is a technical subdivision of an item used for QR-code and security-code generation.
+
+Segments cannot be deleted directly. They are removed only together with their parent item when the item is deleted.
+
+A segment can be deactivated by staff with the `tokens_revoke` permission. Deactivating a segment sets its status to invalidated. Every unit in the segment stops verifying, while existing claims, verifications, and invalidations are kept intact.
 
 Each segment has:
 
@@ -240,6 +254,8 @@ The generated codes do not need to be permanently stored in the database.
 
 The export must be reproducible using the same segment identity, key version, algorithm version, and configuration.
 
+Staff with `batches_generate_tokens` can download exports from the item page: one archive for a single segment or one archive containing all segments of the item. The server generates each segment's QR SVG and deterministic security codes, and the browser bundles them into a ZIP archive. Reserve code slots are excluded from printer exports because they do not represent physical units.
+
 ## 5. Redundancy & Replacement Codes
 
 The system generates reserve codes to handle:
@@ -309,9 +325,13 @@ The implementation requires a code-assignment structure, documented in the data 
     
 6. The application verifies the code.
     
-7. The application displays whether the product is genuine.
+7. The application displays whether the product is genuine and, after successful verification, shows how many times the product unit has been scanned and the dates of those scans.
     
-8. If the product is genuine and eligible, the customer can join the loyalty program.
+8. Verification is independent from claiming: anyone can verify the unit any number of times, including after it has been claimed.
+    
+9. If the product is genuine, the item's loyalty program is enabled, and the unit has not been claimed, the customer can join the loyalty program.
+    
+10. Once the unit has been claimed, verification still succeeds, but the claim flow is no longer shown.
     
 
 ### Verification process
@@ -342,14 +362,12 @@ The backend must:
         
 10. Check whether the physical unit is invalidated.
     
-11. Check whether the physical unit has already been claimed.
+11. Record the verification attempt.
     
-12. Record the verification attempt.
-    
-13. Return the verification result.
+12. Return the verification result.
     
 
-A successful verification identifies one physical unit.
+Verification does not check whether the unit has been claimed. A successful verification identifies one physical unit and returns whether that unit is already claimed, along with its successful scan count and scan dates.
 
 A valid security code alone does not mean the unit has been claimed.
 
@@ -384,12 +402,18 @@ Possible failure reasons:
     
 - `invalidated_unit`
     
-- `already_claimed`
-    
 
 The unit number is nullable because an invalid security code may not resolve to a physical unit.
 
-Verification history must be separate from claims.
+Verification history must be separate from claims. Successful verification attempts for a resolved unit form its scan history; the public verification result shows the unit's scan count and scan dates.
+
+The verification result escalates with the unit's scan count:
+
+- Up to 10 scans: normal success.
+- More than 10 scans: a warning explaining that the product is still original but the unit has been scanned many times.
+- More than 50 scans: an error explaining that the product might be original, but the excessive scans suggest a fake product using a stolen code.
+
+Successful verification remains available any number of times for a unit, including after the unit is claimed.
 
 ## 7. Product Invalidation
 
@@ -463,26 +487,32 @@ A claim represents a customer successfully claiming one physical product unit.
 
 ### Claim flow
 
-After a successful verification:
+After a successful verification, when the item's loyalty program is enabled and the unit has not already been claimed:
 
 1. Offer the customer the option to join the loyalty program.
     
-2. Ask for their phone number.
+2. Ask for their Saudi phone number.
     
 3. Validate and normalize the Saudi phone number.
     
-4. Find an existing user by phone number.
+4. Send a six-digit OTP to the phone and verify it before creating the claim.
     
-5. If no user exists, create a provisional user.
+5. Find an existing user by phone number. Reject staff phone numbers and inactive accounts.
     
-6. Associate the claim with the customer.
+6. If no user exists, create a provisional customer account with the normalized phone number inside the claim transaction.
     
-7. Award loyalty points if the item's loyalty program is enabled.
+7. Associate the claim with the customer in the same transaction. If claiming fails, roll back any newly created customer account.
+    
+8. Award loyalty points and record the loyalty transaction if the item's loyalty program is enabled.
+    
+9. Sign the customer in only after the claim transaction succeeds.
     
 
 ### Claim constraints
 
-A physical unit can only be claimed once.
+A physical unit can only be claimed once, and a claim belongs to a single customer.
+
+Verification and claiming are independent. Anyone can verify a unit any number of times at any time, before or after it is claimed. Once a unit has been claimed, verification still succeeds and remains available, but the public verification page no longer shows the claiming process and new claim attempts are rejected.
 
 Enforce:
 
@@ -494,7 +524,7 @@ The claim and its corresponding loyalty transaction must be committed atomically
 
 Store the points awarded on the claim as a historical snapshot.
 
-If loyalty is disabled for an item, successful verification must still work, but no loyalty points should be awarded.
+If loyalty is disabled for an item, successful verification must still work, but the customer is not offered the loyalty claim flow, and claim attempts are rejected.
 
 ### User registration
 

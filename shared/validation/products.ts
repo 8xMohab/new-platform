@@ -1,16 +1,8 @@
 import { z } from 'zod'
-import {
-  fallbackLocale,
-  supportedLocales,
-  type SupportedLocale,
-} from '../config/locales'
+import { fallbackLocale } from '../config/locales'
+import { localeSchema } from './locale'
 
-const localeCodes = supportedLocales.map(({ code }) => code) as [
-  SupportedLocale,
-  ...SupportedLocale[],
-]
-
-export const localeSchema = z.enum(localeCodes)
+export { localeSchema, localeQuerySchema } from './locale'
 
 export const DEFAULT_PRODUCTS_PAGE_SIZE = 10
 export const MAX_PRODUCTS_PAGE_SIZE = 50
@@ -28,8 +20,4 @@ export const listProductsQuerySchema = z.object({
 
 export const productSlugParamsSchema = z.object({
   slug: z.string().trim().min(1).max(200),
-})
-
-export const localeQuerySchema = z.object({
-  locale: localeSchema.default(fallbackLocale),
 })

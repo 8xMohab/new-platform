@@ -1,0 +1,1 @@
+ALTER TABLE "verifications" ALTER COLUMN "segment_id" DROP NOT NULL;

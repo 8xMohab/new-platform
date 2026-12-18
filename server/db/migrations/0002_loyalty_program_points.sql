@@ -1,0 +1,1 @@
+ALTER TABLE "items" ADD CONSTRAINT "items_loyalty_program_points_check" CHECK (not "items"."loyalty_program" or "items"."loyalty_points_per_token" > 0);

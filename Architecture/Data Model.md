@@ -178,7 +178,7 @@ Batch translations are deferred for now; `label` is a plain string.
     product: [product-id]
     quantity: int (> 0)
     loyalty program: bool (default false)
-    loyalty points per token: int (>= 0, default 0)
+    loyalty points per token: int (>= 0, default 0; must be > 0 when loyalty program is enabled)
     create on: [date]
     last update on: [date]
 
@@ -192,19 +192,23 @@ Batch translations are deferred for now; `label` is a plain string.
     create on: [date]
     created by: [user]
 
+An item can be deleted only when none of its segments has a claim, verification, or invalidation, and when its batch is active. Deleting an item removes the item and all of its segments together in one transaction.
+
+Segments are never deleted directly. A segment can only be deactivated by setting `status` to `false`; it is removed together with its parent item.
+
 ## Verification, claims, and invalidations
 
 - [ ] verifications
     id: [key]
-    segment: [segment-id]
+    segment: [segment-id, nullable; null when the route segment does not exist]
     unit number: int (nullable, > 0 when present)
     success: bool
     attempted on: [date]
     user agent: string
     user IP: string
-    failure reason: enum (nullable: invalid security code, invalid segment, invalidated segment, invalidated unit, already claimed)
+    failure reason: enum (nullable: invalid security code, invalid segment, invalidated segment, invalidated unit)
 
-A successful verification has no failure reason; a failed verification must have one.
+A successful verification has no failure reason; a failed verification must have one. An attempt against a nonexistent segment is still recorded with `segment` null and failure reason `invalid segment`. Successful attempts for a resolved unit form its public scan history (scan count and dates). A claimed unit keeps verifying successfully; claiming is tracked separately in `claims`.
 
 - [ ] claims
     id: [key]

@@ -18,7 +18,6 @@ export const verificationFailureReasonEnum = pgEnum(
     'invalid_segment',
     'invalidated_segment',
     'invalidated_unit',
-    'already_claimed',
   ],
 )
 
@@ -26,9 +25,7 @@ export const verifications = pgTable(
   'verifications',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    segmentId: uuid('segment_id')
-      .notNull()
-      .references(() => segments.id),
+    segmentId: uuid('segment_id').references(() => segments.id),
     unitNumber: integer('unit_number'),
     success: boolean('success').notNull(),
     attemptedAt: timestamp('attempted_at', { withTimezone: true })

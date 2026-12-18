@@ -1,0 +1,55 @@
+import type { NuxtError } from '#app'
+
+/** Stable API error codes that have a specific localized message. */
+const errorKeys = {
+  BATCHES_NUMBER_TAKEN: 'batches.errors.numberTaken',
+  BATCHES_NOT_FOUND: 'batches.errors.notFound',
+  BATCHES_ARCHIVED: 'batches.errors.archived',
+  BATCHES_PRODUCT_UNAVAILABLE: 'batches.errors.productUnavailable',
+  BATCHES_LOYALTY_POINTS_REQUIRED: 'batches.errors.loyaltyPointsRequired',
+  ITEMS_NOT_FOUND: 'items.errors.notFound',
+  ITEMS_HAS_RECORDS: 'items.errors.hasRecords',
+  ITEMS_BATCH_ARCHIVED: 'items.errors.batchArchived',
+  SEGMENTS_NOT_FOUND: 'segments.errors.notFound',
+  CLAIMS_PHONE_INVALID: 'claims.errors.phoneInvalid',
+  CLAIMS_SEGMENT_INVALID: 'claims.errors.segmentInvalid',
+  CLAIMS_SEGMENT_INVALIDATED: 'claims.errors.segmentInvalidated',
+  CLAIMS_INVALID_SECURITY_CODE: 'claims.errors.invalidSecurityCode',
+  CLAIMS_UNIT_INVALIDATED: 'claims.errors.unitInvalidated',
+  CLAIMS_ALREADY_CLAIMED: 'claims.errors.alreadyClaimed',
+  CLAIMS_PHONE_UNAVAILABLE: 'claims.errors.phoneUnavailable',
+  CLAIMS_LOYALTY_DISABLED: 'claims.errors.loyaltyDisabled',
+  AUTH_OTP_INVALID: 'auth.errors.otpInvalid',
+  AUTH_OTP_EXPIRED: 'auth.errors.otpExpired',
+  AUTH_OTP_ATTEMPTS_EXCEEDED: 'auth.errors.otpAttemptsExceeded',
+  AUTH_ACCOUNT_INACTIVE: 'auth.errors.accountInactive',
+} as const
+
+/**
+ * Turns an error thrown by `$fetch`/`useFetch` into a localized message.
+ * Unknown codes fall back to a generic, validation, or forbidden message.
+ */
+export function useApiError() {
+  const { t } = useI18n()
+
+  return (
+    error: unknown,
+    fallback: 'errors.generic' | 'errors.validation' = 'errors.generic',
+  ): string => {
+    const candidate = error as Partial<
+      NuxtError<{ code?: string; data?: { code?: string } }>
+    > | null
+    const body = candidate?.data
+    const { code } = (body?.data ?? body ?? {}) as { code?: string }
+    const key =
+      typeof code === 'string' && Object.hasOwn(errorKeys, code)
+        ? errorKeys[code as keyof typeof errorKeys]
+        : undefined
+
+    if (key) {
+      return t(key)
+    }
+
+    return t(candidate?.statusCode === 403 ? 'errors.forbidden' : fallback)
+  }
+}

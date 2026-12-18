@@ -8,6 +8,27 @@
       "when": 1797546329855,
       "tag": "0000_busy_prism",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797563350669,
+      "tag": "0001_numerous_warstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797567309260,
+      "tag": "0002_loyalty_program_points",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797568209017,
+      "tag": "0003_verification_independent_from_claims",
+      "breakpoints": true
     }
   ]
 }

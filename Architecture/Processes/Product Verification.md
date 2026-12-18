@@ -211,6 +211,21 @@ The same inputs must always produce the same codes:
 
 This allows us to regenerate a printer's CSV/XLSX file without storing the generated codes.
 
+### Administrative printer exports
+
+Staff with `batches_generate_tokens` can generate exports through:
+
+```
+GET /api/admin/segments/:segmentId/codes
+GET /api/admin/items/:itemId/codes
+```
+
+The server returns JSON containing each segment's public QR URL, an SVG QR image, and a CSV of deterministic security codes for physical code slots `1..quantity`. Reserve slots are excluded from printer exports because they do not represent physical units. Codes are never stored permanently.
+
+The browser bundles the response into a ZIP archive. Each segment folder contains `qr.svg`, `security-codes.csv`, and `manifest.json`. The item export contains all segments under one item archive. The CSV includes segment ID, unit number, code slot, security code, QR URL, key version, and algorithm version.
+
+The QR URL currently uses the origin of the administrative API request. Use a configured public site URL once deployment domains are introduced so QR codes always target the public verification site.
+
 ---
 
 ## 4. Reserve Codes and Replacement
@@ -359,11 +374,9 @@ POST /api/verify/:segmentId
         
 10. Check whether the physical unit has been invalidated.
     
-11. Check whether the physical unit has already been claimed.
+11. Record the verification attempt.
     
-12. Record the verification attempt.
-    
-13. Return the appropriate result.
+12. Return the appropriate result, including whether the unit is already claimed and its successful scan count and scan dates.
     
 
 All verification attempts should be recorded, including unsuccessful attempts.
@@ -380,10 +393,25 @@ Possible failure reasons:
     
 - `invalidated_unit`
     
-- `already_claimed`
-    
 
 A successful verification should identify the physical unit internally.
+
+Verification is independent from claiming. A claimed unit still verifies successfully any number of times. The successful result reports that the unit is claimed so the interface can hide the claiming process, but claiming never affects whether verification succeeds.
+
+### Scan history
+
+Every successful verification of a resolved physical unit is part of that unit's scan history. The public verification result shows:
+
+- The number of successful scans for the unit.
+- The date of each successful scan.
+
+The scan history is derived from the `verifications` records; it is not stored separately.
+
+The verification result escalates with the scan count:
+
+- Up to 10 scans: normal success.
+- More than 10 scans: warning that the product is still original but the unit has been scanned many times.
+- More than 50 scans: error that the product might be original but the excessive scans suggest a fake product using a stolen code.
 
 Do not expose internal cryptographic details, code slot numbers, or other implementation information to customers.
 
@@ -392,6 +420,10 @@ Do not expose internal cryptographic details, code slot numbers, or other implem
 ## 6. Claims and Loyalty Points
 
 A successful verification does not necessarily mean a unit has been claimed.
+
+Anyone can verify a unit any number of times at any time. Only one customer can claim it, and once it is claimed the public interface no longer shows the claiming process. Verification itself stays available and successful.
+
+If the item's loyalty program is disabled, verification still succeeds, but the claim flow is unavailable and claim requests are rejected.
 
 A claim represents a customer successfully claiming a physical product unit.
 
@@ -423,6 +455,41 @@ UNIQUE (segment_id, unit_number)
 This prevents the same physical unit from being claimed twice, including when concurrent requests arrive.
 
 The points awarded should be stored on the claim as a snapshot of the points awarded at that time.
+
+### Claim identity and sign-in
+
+Claiming requires phone OTP confirmation:
+
+1. The customer submits the segment, security code, and Saudi mobile number.
+    
+2. The backend rechecks code/unit eligibility, normalizes the phone number, rejects inactive accounts and staff phone numbers, and issues a six-digit OTP challenge bound to the segment and code.
+    
+3. When the customer submits the OTP, the backend verifies it and then runs one database transaction to recheck the code/unit, find or create the provisional customer, insert the claim, and award loyalty points and its ledger entry.
+    
+4. If any step in that transaction fails, the transaction rolls back so a newly created customer is not left behind.
+    
+5. The customer session is established only after the claim transaction commits.
+
+Conceptually:
+
+```
+POST /api/claims/request-otp
+
+{
+  "segmentId": "<segment-id>",
+  "securityCode": "K8Q2",
+  "phone": "+9665XXXXXXXX"
+}
+
+POST /api/claims/verify-otp
+
+{
+  "phone": "+9665XXXXXXXX",
+  "code": "123456"
+}
+```
+
+The OTP challenge context is stored server-side; the client does not resubmit the security code when verifying the OTP.
 
 ---
 
@@ -502,7 +569,7 @@ Record:
 
 The unit number should be nullable because an invalid or malformed security code might not resolve to a physical unit.
 
-Keep verification history separate from claims. A unit can be verified multiple times, but it can only be claimed once.
+Keep verification history separate from claims. A unit can be verified multiple times, but it can only be claimed once. Successful verifications remain recorded and visible as scan history after a claim.
 
 ---
 

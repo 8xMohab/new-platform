@@ -19,28 +19,28 @@ Do not infer complete business requirements from this memory file.
 
 ## Current milestone
 
-**Phase 1 foundation and database, Phase 2 authentication, the navigation shell, and the public product pages are complete. Next up are the administrative product pages, then role/permission management.**
+**Phase 1 foundation and database, Phase 2 authentication, the navigation shell, the public product pages, production batches/items/segments, the basic verification engine, the customer claiming flow with phone OTP and loyalty points, and QR/security-code printer exports are complete. Next up are invalidation/replacement management and the remaining administrative tools.**
 
 The repository began as the minimal Nuxt starter. The foundation was added without recreating the application.
 
-| Area                              | State                        | Notes                                                                                      |
-| --------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
-| Nuxt and TypeScript               | Initialized                  | Nuxt 4 application with Vue and TypeScript                                                 |
-| Nuxt UI and styling               | Initialized                  | Nuxt UI, Tailwind CSS, semantic colors, and a basic app shell                              |
-| Icons                             | Initialized                  | Lucide is bundled locally through `@iconify-json/lucide`                                   |
-| Localization                      | Initialized                  | English and Arabic messages, localized routes, language switching, and date/number formats |
-| RTL/LTR                           | Initialized and smoke-tested | English is LTR; Arabic is RTL                                                              |
-| Environment validation            | Initialized                  | Zod schema validated during Nitro startup                                                  |
-| Linting and formatting            | Initialized                  | Nuxt ESLint, Prettier integration, and Nuxt UI Tailwind rules                              |
-| Typechecking and build            | Initialized and passing      | Package scripts are available                                                              |
-| Custom commit script              | Initialized                  | Runs lint, typecheck, and build before Git commit                                          |
-| PostgreSQL/Drizzle                | Initialized and migrated     | Full schema from `Architecture/Data Model.md`; initial migration applied to local DB       |
-| Permission registry               | Initialized                  | `shared/permissions.ts` is the single source of truth for permission keys                  |
-| Authentication/authorization      | Initialized and smoke-tested | OTP login, sealed sessions, root user, route guards, permission-aware navigation           |
-| Public product pages              | Implemented and verified     | Catalogue with infinite scroll, product detail page, English fallback, keyset paging       |
-| Product and production features   | Admin pages not started      | Public pages done; search and category filtering in the catalogue are still pending        |
-| Verification and loyalty features | Not started                  | Follow the process and feature specifications                                              |
-| Nuxt Studio and Cloudflare R2     | Not started                  | Later editorial/media milestone                                                            |
+| Area                              | State                                           | Notes                                                                                                                                                                                                                                    |
+| --------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nuxt and TypeScript               | Initialized                                     | Nuxt 4 application with Vue and TypeScript                                                                                                                                                                                               |
+| Nuxt UI and styling               | Initialized                                     | Nuxt UI, Tailwind CSS, semantic colors, and a basic app shell                                                                                                                                                                            |
+| Icons                             | Initialized                                     | Lucide is bundled locally through `@iconify-json/lucide`                                                                                                                                                                                 |
+| Localization                      | Initialized                                     | English and Arabic messages, localized routes, language switching, and date/number formats                                                                                                                                               |
+| RTL/LTR                           | Initialized and smoke-tested                    | English is LTR; Arabic is RTL                                                                                                                                                                                                            |
+| Environment validation            | Initialized                                     | Zod schema validated during Nitro startup                                                                                                                                                                                                |
+| Linting and formatting            | Initialized                                     | Nuxt ESLint, Prettier integration, and Nuxt UI Tailwind rules                                                                                                                                                                            |
+| Typechecking and build            | Initialized and passing                         | Package scripts are available                                                                                                                                                                                                            |
+| Custom commit script              | Initialized                                     | Runs lint, typecheck, and build before Git commit                                                                                                                                                                                        |
+| PostgreSQL/Drizzle                | Initialized and migrated                        | Full schema from `Architecture/Data Model.md`; initial migration applied to local DB                                                                                                                                                     |
+| Permission registry               | Initialized                                     | `shared/permissions.ts` is the single source of truth for permission keys                                                                                                                                                                |
+| Authentication/authorization      | Initialized and smoke-tested                    | OTP login, sealed sessions, root user, route guards, permission-aware navigation                                                                                                                                                         |
+| Public product pages              | Implemented and verified                        | Catalogue with infinite scroll, product detail page, English fallback, keyset paging                                                                                                                                                     |
+| Product and production features   | Batch and segment tools in place                | Public product pages, batches, items page, item deletion, and segment deactivation done; product admin pages, catalogue search, and filtering pending                                                                                    |
+| Verification and loyalty features | Verification, claims, loyalty, and exports done | AES-FF1/HKDF verification, public verify page, phone-OTP claiming, provisional customers, transactional points, and QR/security-code ZIP exports done; invalidations, reserve assignments, and admin verification/claim listings pending |
+| Nuxt Studio and Cloudflare R2     | Not started                                     | Later editorial/media milestone                                                                                                                                                                                                          |
 
 ## Important foundation files
 
@@ -77,6 +77,28 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - `server/api/products/index.get.ts`, `server/api/products/[slug].get.ts` — public product API
 - `server/utils/cursor.ts` — keyset cursors for `(created_at, id)` ordering
 - `shared/types/products.ts`, `shared/validation/products.ts`, `shared/utils/text.ts` — public product contracts, schemas, and excerpt helper
+- `shared/config/verification.ts` — verification constants from the Product Verification guide, including the current key and algorithm versions
+- `shared/utils/verification.ts`, `shared/validation/verification.ts` — reserve/code quantity calculation and verification request schemas
+- `server/utils/verification-crypto.ts` — vetted AES-FF1 security-code generation/decryption with HKDF-SHA256 per-segment keys
+- `server/services/verifications.ts` — basic verification flow, product info lookup, history checks, and attempt recording
+- `server/api/verify/[segmentId].post.ts`, `server/api/verify/[segmentId].get.ts` — public verification endpoint and basic product-info endpoint
+- `server/services/claims.ts` — claim eligibility checks and transactional provisional-customer/claim/loyalty creation
+- `server/api/claims/request-otp.post.ts`, `server/api/claims/verify-otp.post.ts`, `shared/validation/claims.ts` — public phone-OTP claim endpoints and schemas
+- `server/services/code-exports.ts` — deterministic security-code CSV generation and SVG QR generation for one segment or all item segments
+- `server/api/admin/items/[id]/codes.get.ts`, `server/api/admin/segments/[id]/codes.get.ts` — printer-export APIs guarded by `batches_generate_tokens`
+- `app/composables/useCodeExport.ts` — downloads server-generated QR/code responses and bundles them into ZIP archives with JSZip
+- `shared/types/code-export.ts` — code-export response contracts
+- `app/pages/verify/[segmentId].vue` — public verification page with localized results and the phone → OTP claim form
+- `shared/utils/segments.ts`, `shared/validation/batches.ts`, `shared/validation/locale.ts` — segment splitting and batch/locale schemas
+- `server/services/batches.ts` — batch list, detail, creation, and item creation with segment generation
+- `server/api/admin/batches/` — batch API guarded by `requirePermission()` (`batches_read`, `batches_create`, `batches_update`)
+- `server/utils/db-error.ts` — `isUniqueViolation()` for turning unique constraints into API errors
+- `app/pages/admin/batches/index.vue`, `create.vue`, `[id].vue` — batch card list, creation form, and detail page with the add-product form and item links
+- `app/pages/admin/items/[id].vue` — item details with its segments, reference counts, item deletion, and segment deactivation controls
+- `server/services/items.ts` — item detail query with segment reference counts and item deletion with history and archived-batch checks
+- `server/services/segments.ts` — segment deactivation with row lock
+- `server/api/admin/items/[id].get.ts`, `server/api/admin/items/[id].delete.ts`, `server/api/admin/segments/[id]/deactivate.post.ts` — item/segment APIs guarded by `batches_read`, `batches_update`, and `tokens_revoke`
+- `app/composables/useApiError.ts` — maps stable API error codes to localized messages
 - `shared/config/locales.ts` — single source of truth for locale metadata and validation
 - `localization/en.json` — English UI messages
 - `localization/ar.json` — Arabic UI messages
@@ -86,7 +108,7 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - `server/db/index.ts` — lazy PostgreSQL connection and Drizzle client
 - `server/db/schema/index.ts` — single schema entry point for Drizzle Kit and the server client
 - `server/db/schema/*.ts` — domain schema modules (`roles`, `users`, `notifications`, `categories`, `products`, `batches`, `verifications`, `claims`, `invalidations`, `reviews`, `shop`, `loyalty`)
-- `server/db/migrations/` — initial SQL migration and Drizzle Kit metadata
+- `server/db/migrations/` — SQL migrations and Drizzle Kit metadata (including `0002_loyalty_program_points.sql`)
 - `shared/permissions.ts` — centralized permission registry and derived `Permission` type
 - `server/plugins/db.ts` — closes the database pool when Nitro shuts down
 - `drizzle.config.ts` — Drizzle Kit configuration
@@ -105,7 +127,7 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - The locale switcher uses `setLocale()` because Nuxt UI also automatically localizes internal link targets.
 - `useLocaleHead({ seo: false })` currently supplies language and direction only. Enable full locale SEO links only after configuring a real public site URL.
 - Nuxt UI's external font integration is disabled for now.
-- The defined environment variables are `DATABASE_URL` and optional `NUXT_APP_SECRET` (minimum 32 characters when set). Nuxt generates a development app secret automatically, but `.env` contains a local value so sessions survive restarts.
+- The defined environment variables are `DATABASE_URL`, optional `NUXT_APP_SECRET` (minimum 32 characters when set), and required `VERIFICATION_MASTER_SECRETS`. `VERIFICATION_MASTER_SECRETS` is a JSON object mapping positive integer key versions to canonical base64 secrets of at least 32 bytes; it must include the current key version and keep old versions for verification/regeneration. Nuxt generates a development app secret automatically, but `.env` contains a local value so sessions survive restarts.
 - `.env` holds the real local connection string for the `new_platform` database and is Git-ignored. The local server runs PostgreSQL 16.15, and `psql` is not installed, so check connectivity through Node or Drizzle Studio.
 - Environment validation currently checks the PostgreSQL URL syntax/protocol; it does not test connectivity.
 - The database pool is created lazily on the first `getDb()` call. Nothing connects during application startup.
@@ -116,14 +138,14 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - Primary keys will be PostgreSQL-generated UUIDs, as recorded in `Architecture/Data Model.md`, because identifiers such as segment IDs appear in public URLs.
 - The database connection is cached on `globalThis` so Nitro development reloads reuse one pool. `server/plugins/db.ts` closes it on the Nitro `close` hook.
 - Architecture specifications are excluded from automatic Prettier formatting because they are maintained independently of application formatting.
-- The database schema is fully defined in `server/db/schema/` and synchronized with `Architecture/Data Model.md`. The initial migration (`server/db/migrations/0000_busy_prism.sql`) creates 23 tables and 11 PostgreSQL enums.
+- The database schema is fully defined in `server/db/schema/` and synchronized with `Architecture/Data Model.md`. The initial migration (`server/db/migrations/0000_busy_prism.sql`) creates 23 tables and 11 PostgreSQL enums. `0001_numerous_warstar.sql` makes `verifications.segment_id` nullable so attempts against nonexistent segments can still be recorded with `invalid_segment`. `0003_verification_independent_from_claims.sql` removes `already_claimed` from `verification_failure_reason` and converts existing rows with that reason into successful scans, because claiming no longer affects verification.
 - The permission-class table is named `roles`; `users.role_id` assigns a role. `users.staff` distinguishes staff from customers, and `users.is_root` is the per-user root flag. No roles are seeded by migration; all role permission booleans default to `false`.
 - Identifier rules enforced by checks: staff must have an email; customers must have a phone; the other identifier is optional; customers cannot have a `role_id`.
 - `shared/permissions.ts` defines all permissions (including `verifications_read` and `shop_orders_refund`). Role columns mirror the registry via a compile-time type guard in `server/db/schema/roles.ts`.
 - Translation tables exist for products, categories, reviews, and shop items. `batches.label` is a plain string; batch translations were deferred.
 - `notifications` stores a text `type` and `jsonb` `data` (default `{}`); notification text is localized in the frontend.
 - `loyalty_transactions` has typed nullable `shop_order_id` and `claim_id` foreign keys with a check preventing both being set.
-- Reserve-code assignments (`code_assignments`) are intentionally deferred to the verification-engine implementation.
+- Reserve-code assignments (`code_assignments`) are intentionally deferred to reserve-code replacement implementation. Reserve slots decrypt in range but do not resolve to a physical unit yet, so they fail as `invalid_security_code`.
 - Authentication uses `nuxt-auth-utils` sealed cookie sessions. Staff sign in by email; customers sign in by Saudi phone. There is no registration route.
 - OTP challenges are held in memory with a 10-minute TTL and five-attempt limit. Development logs the code as `[auth] OTP for <channel> <identifier>: <code>`; the API never returns it.
 - Successful OTP verification does not mark the email or phone as verified, matching the architecture requirement to keep verification state separate from login.
@@ -142,24 +164,86 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - The product page's review section lists published reviews linked to any of the product's categories. Reviews linked directly through `review_products` are not included yet, and there are no published reviews or review detail page yet (the route is a placeholder).
 - Product images are a CSS placeholder in `ProductImage.vue`; the products table has no image column yet. R2 and an R2 simulator for development are planned.
 - The local database currently holds the demo catalogue (4 categories, 18 products, two without an Arabic translation). Remove it with `pnpm db:seed:demo-products -- --clean`.
+- Batches: the batch number is entered by staff and must be unique (`409 BATCHES_NUMBER_TAKEN`). The batch list is a plain card grid capped at 100 batches until paging and filtering exist.
+- Adding a product to a batch creates the item and its segments in one transaction. The quantity is split by `splitQuantityIntoSegments()` into segments of at most `verificationConfig.maxSegmentSize` (50,000). Each new segment is stamped with `currentKeyVersion` and `currentAlgorithmVersion`.
+- Enabling the loyalty program requires `loyaltyPointsPerToken` to be greater than zero. This is enforced by client validation, `400 BATCHES_LOYALTY_POINTS_REQUIRED` in `addBatchItem()`, and the `items_loyalty_program_points_check` database constraint; disabled loyalty stores zero points.
+- Only active batches accept new items, and only active products can be added. A staff member needs `batches_update` to add items, `batches_create` to create batches, and `batches_read` to view them.
+- Segments cannot be deleted directly. Deactivating a segment sets `status = false`; this invalidates every unit in the segment and preserves its history. Segment deactivation requires `tokens_revoke`; viewing requires `batches_read`.
+- An item can be deleted only when none of its segments has a claim, verification, or invalidation, and its batch is active. Deleting an item removes the item and all of its segments in one transaction. Deletion requires `batches_update`, locks the item's segments before the item, and rejects archived batches (`ITEMS_BATCH_ARCHIVED`) or history (`ITEMS_HAS_RECORDS`).
+- Security codes use `@noble/ciphers` FF1 over the full four-character base-36 domain, mapping code slots `1..codeQuantity` directly to encrypted codes. Per-segment keys are derived with HKDF-SHA256 from the versioned master secret, binding key version, algorithm version, and segment ID. Algorithm version 1 is the only implemented configuration; unknown versions or missing key versions fail rather than silently verifying.
+- `POST /api/verify/:segmentId` accepts `{ securityCode }` and returns `{ success, failureReason, claimed, scanCount, scanDates }` without exposing unit numbers or slots. Verification is independent from claiming: anyone can verify a unit any number of times, including after it has been claimed. Every attempt is recorded in `verifications`, including invalid/malformed codes, invalidated segments, invalidated units, and nonexistent segments (recorded with `segment_id = null`). Successful attempts for a resolved unit form its public scan history (count and dates). `GET /api/verify/:segmentId?locale=...` returns basic product info with active-locale → English fallback and `404 SEGMENTS_NOT_FOUND` for a missing segment.
+- Claiming uses two public endpoints: `POST /api/claims/request-otp` accepts `{ segmentId, securityCode, phone }`, checks code/unit eligibility and customer-account rules, normalizes the Saudi phone, and issues a six-digit claim OTP bound server-side to the segment and code. `POST /api/claims/verify-otp` accepts `{ phone, code }`, consumes the claim OTP, runs one transaction to recheck eligibility, find or create a provisional customer, insert the claim, record the loyalty transaction, and credit points, then loads the user and sets the session only after commit. A failed transaction rolls back a newly created customer and no session is established.
+- Claim error codes are `CLAIMS_PHONE_INVALID`, `CLAIMS_SEGMENT_INVALID`, `CLAIMS_SEGMENT_INVALIDATED`, `CLAIMS_INVALID_SECURITY_CODE`, `CLAIMS_UNIT_INVALIDATED`, `CLAIMS_ALREADY_CLAIMED`, `CLAIMS_PHONE_UNAVAILABLE`, and `CLAIMS_LOYALTY_DISABLED`. Staff phone numbers are rejected, inactive existing customers get `403 AUTH_ACCOUNT_INACTIVE`, and OTP failures reuse the login OTP error codes. Claim OTP challenges are separate from login OTP challenges.
+- Public verification info returns `loyaltyProgram`. When it is disabled, `/verify/:segmentId` still verifies successfully but does not show the claim section, and claim API requests are rejected with `409 CLAIMS_LOYALTY_DISABLED` both before OTP and again inside the claim transaction.
+- A successful claim shows a localized toast with the awarded loyalty points (or a generic claim success if zero points) before navigating to `/account`.
+- The verify page shows the unit's scan count and scan dates after successful verification, and escalates the result alert: success up to 10 scans, a warning above 10, and an error above 50 suggesting a possible fake product using a stolen code. When the unit is already claimed (or a claim attempt returns `CLAIMS_ALREADY_CLAIMED`), it hides the claim form while keeping verification available. A claim belongs to one customer; other visitors still verify successfully but cannot claim it again.
+- `server/db/migrations/` currently holds `0000_busy_prism`, `0001_numerous_warstar`, `0002_loyalty_program_points`, and `0003_verification_independent_from_claims`.
+- New customers created by claiming remain `registration_status = provisional`, `phone_verified = false`, and `staff = false`; simulated OTP still does not mark an identifier as genuinely verified. Loyalty points are snapshotted on the claim and written as a `product_verification_earning` credit ledger entry only when the item's loyalty program is enabled and points are greater than zero.
+- The public `/verify/:segmentId` page renders basic product info, verifies the four-character code, shows localized failure reasons, and after success shows the unit's scan count and scan dates plus the claim form (phone then OTP) when the unit is unclaimed and loyalty is enabled, navigating to `/account` signed in after a claim. It supports English and Arabic RTL and was browser-smoke-tested in both locales.
+- Item pages show a download control for all segments and a download control on each segment card. Both require `batches_generate_tokens`; the API returns server-generated data and the browser creates the ZIP with JSZip. Exports include one QR SVG per segment (the shared public `/verify/:segmentId` URL) and `security-codes.csv` for physical unit code slots `1..quantity` only; reserve slots are excluded. Each segment folder also has `manifest.json` with metadata but not the raw SVG/CSV payloads.
+- Security-code exports reuse a per-segment generator (`createSecurityCodeGenerator()`) so HKDF key derivation and algorithm setup happen once per segment rather than once per code. The QR URL currently uses the administrative API request origin; switch to a configured public site URL when deployment domains are added.
+- The item page download controls were browser-smoke-tested in English/Arabic with ZIP content checks on 2026-12-18; the verification endpoint and earlier item/segment flows were also smoke-tested with temporary rows removed afterward.
 
 ## Last verified state
 
-On 2026-12-18, all of these commands passed:
+After the verification/claim independence changes on 2026-12-18, all of these commands passed:
 
 ```bash
 pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm build
-pnpm db:generate   # reported "No schema changes, nothing to migrate"
 ```
+
+The verification changes were smoke-tested on 2026-12-18 with temporary test batches/items/segments/claims/users removed afterward:
+
+- Migration `0003_verification_independent_from_claims` was generated, edited to convert existing `already_claimed` rows into successful scans, and applied.
+- API/DB checks (10 assertions) covered growing scan count/dates over repeated verifications, failed attempts excluded from scan history, a real phone-OTP claim, successful verification of the claimed unit with `claimed: true`, duplicate-claim rejection (`CLAIMS_ALREADY_CLAIMED`), and independent history for another unit.
+- Browser checks (18 assertions) covered the claimed-unit notice with hidden claim form, displayed scan count matching the listed dates, English and Arabic RTL rendering, the unclaimed unit still offering the claim form, mobile no-overflow, and no client exceptions or console errors.
+
+After the loyalty validation, disabled-loyalty claim handling, and claim-toast changes on 2026-12-18, all of these commands passed:
+
+```bash
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
+The loyalty changes were smoke-tested on 2026-12-18 with temporary test batches/items/segments/users/claims removed afterward:
+
+- Migration `0002_loyalty_program_points` was generated and applied, adding `items_loyalty_program_points_check`.
+- API/DB checks (13 assertions) covered the database constraint, item creation rejection for zero/negative points and success for positive points, forced-zero storage when loyalty is disabled, `loyaltyProgram` in public verification info, claim rejection for disabled loyalty, and transaction-level rejection when loyalty is disabled after OTP request with no user/claim left behind.
+- Browser checks verified disabled-loyalty pages hide the claim section while keeping verification and "verify another", English and Arabic claim flows show the awarded-points toast and reach `/account`, Arabic RTL/mobile layout remains sound, and the English/Arabic item forms reject 0 points client-side while accepting valid points.
+
+After the code-export changes on 2026-12-18, all of these commands passed:
+
+```bash
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
+The code-export feature was smoke-tested on 2026-12-18 with a temporary batch/item with active and inactive segments, then all temporary rows/roles/users were removed:
+
+- 13 API checks covered authentication and permission enforcement (`batches_generate_tokens` on both endpoints, limited staff allowed to read the item but denied exports), item-level and segment-level response contracts, QR URL/SVG output, CSV header/unit rows/deterministic code match, reserve-slot exclusion, and 404 responses for missing items/segments.
+- Browser checks in headless Chrome downloaded both archives and verified ZIP filenames, nested segment files, `manifest.json` metadata, CSV line counts, SVG content, English/Arabic controls, RTL, and mobile no-overflow behavior.
+- A benchmark confirmed the reusable security-code generator produces 50k codes in about 1.2 seconds locally.
+
+The claiming-flow changes on 2026-12-18 also passed the same four commands:
+
+The claiming flow was smoke-tested on 2026-12-18 with temporary batches/items/segments/users/claims, then all temporary rows and triggers were removed:
+
+- API checks (41 assertions) covered product info in English/Arabic and missing segments, valid/malformed/reserve/missing-segment verification outcomes, invalid phone/code claim rejections, new-customer account creation + claim + 25-point ledger/balance and session sign-in, existing-customer reuse, staff and suspended-phone rejection, unit/segment invalidation rejection, unique claimed-unit rejection, and a forced claim-insert failure proving the newly created customer rolled back with no session. Claim retry after rollback succeeded.
+- Browser checks with a temporary dev server on port 3001 and headless Chrome covered the English verify → failure → success → invalid phone → phone OTP → wrong OTP → successful claim/sign-in to `/account` flow, Arabic RTL rendering and localized failure, mobile-width no-overflow in both locales, and no uncaught client exceptions. The temporary 3001 server and headless Chrome were stopped; the existing server on port 3000 was left running.
 
 The database schema was applied to the local `new_platform` database on the same day:
 
-- `pnpm db:migrate` applied `server/db/migrations/0000_busy_prism.sql` (journal count: 1).
-- The `public` schema contains 23 tables and 11 PostgreSQL enums, with all expected unique indexes and check constraints.
+- `pnpm db:migrate` applied `server/db/migrations/0000_busy_prism.sql` and `server/db/migrations/0001_numerous_warstar.sql` (journal count: 2).
+- The `public` schema contains 23 tables and 11 PostgreSQL enums, with all expected unique indexes and check constraints; `verifications.segment_id` is nullable for invalid-segment attempt history.
 - In a rolled-back transaction, defaults were verified for roles (level 0, all permissions false), staff, and customers. Constraint checks were verified for user identifier/role rules, duplicate email/phone, duplicate claim and invalidation keys, verification failure-reason consistency, shop price, and loyalty transaction reference/points rules. No test rows remained.
+- The verification endpoint was tested through the running dev server on port 3000 for success, invalid/malformed codes, reserve slots, invalid segments, invalidated units, claimed units, invalidated segments, and recorded attempt history; all temporary test rows were deleted.
 
 The previous day's foundation verification passed the same check commands and confirmed English/RTL rendering on `/` and `/ar`. The dev server and Drizzle Studio were stopped; restart them with `pnpm dev` and `pnpm db:studio`.
 
@@ -172,9 +256,13 @@ Authentication was smoke-tested on 2026-12-18:
 - Unknown email and phone identifiers returned `AUTH_ACCOUNT_NOT_FOUND`; customer email login was rejected.
 - OTP codes were confirmed to appear only in development server logs.
 
-## Next milestone: administrative product pages
+## Next milestone: invalidations and reserve-code assignments
 
-The public product pages are in place. Next come the administrative product pages listed in `Architecture/Structure.md` (list, create, detail, edit, translations, categories), which will replace the demo-data script as the way to manage the catalogue. Catalogue search and category filtering are still pending on the public side.
+The verification engine, customer claim flow, and printer exports are in place: `POST /api/verify/:segmentId` validates a four-character security code against the segment's derived AES-FF1 mapping, checks segment/unit invalidation, reports claimed status and scan history, and records every attempt; `/verify/:segmentId` displays product info, verifies codes any number of times, shows scan count/dates, and completes the phone-OTP claim/sign-in flow (hidden once the unit is claimed) with atomic customer, claim, and loyalty creation; item/segment pages download deterministic QR and security-code ZIP exports.
+
+Next, continue from `Architecture/Processes/Product Verification.md`: add individual/segment invalidation management, administrative verification/claim listings, and the `code_assignments` entity plus reserve-code replacement. The `code_assignments` entity must be added to `Architecture/Data Model.md` before reserve-code replacements are built.
+
+After that come the administrative product pages listed in `Architecture/Structure.md` (list, create, detail, edit, translations, categories), which will replace the demo-data script as the way to manage the catalogue. Catalogue search and category filtering are still pending on the public side.
 
 After that, implement role/permission management following `Architecture/Permissions.md`: role CRUD with the centralized registry, administrative hierarchy enforcement, user role assignment, `requirePermission()` usage on protected APIs, and the finalized permission-filtered navigation. Keep the existing session and route guards.
 
@@ -185,8 +273,8 @@ Follow the phases in `Architecture/Features.md` rather than building large porti
 1. Infrastructure — complete
 2. Authentication and authorization — authentication complete; role management pending
 3. Product and production management — public pages complete; admin pages next
-4. Verification engine
-5. Claims and loyalty
+4. Verification engine — verification and claims complete; invalidations, replacements, and admin listings pending
+5. Claims and loyalty — claiming and points complete; customer account history pages pending
 6. Public content
 7. Loyalty shop
 8. Administration and reporting

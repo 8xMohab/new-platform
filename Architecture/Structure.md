@@ -24,14 +24,14 @@
     
 - `pages/admin/batches/create.vue` — Create a new batch.
     
-- `pages/admin/batches/[id].vue` — Batch details, associated items, production quantities, segment statistics, and loyalty configuration.
+- `pages/admin/batches/[id].vue` — Batch details, associated items, production quantities, segment statistics, and loyalty configuration. Currently a card list of items and segments with a form for adding a product; each item links to its item page.
     
 - `pages/admin/batches/[id]/edit.vue` — Edit batch information.
     
 
 ### Items
 
-- `pages/admin/items/[id].vue` — Item details, associated product, batch information, production quantity, loyalty configuration, and associated segments.
+- `pages/admin/items/[id].vue` — Item details, associated product, batch information, production quantity, loyalty configuration, and associated segments. Currently shows segment reference counts, item deletion, segment deactivation controls, and QR/security-code ZIP downloads for the item or an individual segment; editing remains pending.
     
 - `pages/admin/items/[id]/edit.vue` — Edit item information and loyalty configuration.
     
@@ -196,4 +196,4 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Public Verification
 
-- `pages/verify/[segmentId].vue` — Public product verification page. Displays basic product information resolved through the segment and its associated item/product. Allows the customer to enter their four-character security code and displays the verification result.
+- `pages/verify/[segmentId].vue` — Public product verification page. Displays basic product information resolved through the segment and its associated item/product. Allows the customer to enter their four-character security code, displays the verification result together with the unit's scan count and scan dates, and after successful verification lets them claim the unit through Saudi phone number plus OTP confirmation when the item's loyalty program is enabled and the unit has not been claimed. Verification remains available any number of times, including after a claim.

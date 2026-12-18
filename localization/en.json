@@ -56,6 +56,11 @@
   "common": {
     "retry": "Try again"
   },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "validation": "Check the entered values and try again.",
+    "forbidden": "You do not have permission to do that."
+  },
   "footer": {
     "foundation": "Multilingual platform foundation"
   },
@@ -138,6 +143,238 @@
         "emptyTitle": "No reviews yet",
         "emptyDescription": "Expert reviews about products in this category will appear here once they are published."
       }
+    }
+  },
+  "batches": {
+    "eyebrow": "Production",
+    "status": {
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "actions": {
+      "create": "New batch",
+      "cancel": "Cancel",
+      "back": "All batches"
+    },
+    "list": {
+      "title": "Batches",
+      "description": "Each batch is one production run. Open a batch to add products and generate its verification segments.",
+      "errorTitle": "Batches could not be loaded",
+      "emptyTitle": "No batches yet",
+      "emptyDescription": "Create a batch to start a production run."
+    },
+    "card": {
+      "number": "Batch #{number}",
+      "items": "Items",
+      "units": "Units",
+      "segments": "Segments",
+      "created": "Created {date}"
+    },
+    "create": {
+      "title": "New batch",
+      "description": "Products can be added to the batch after it is created.",
+      "label": "Batch label",
+      "labelPlaceholder": "Spring production run",
+      "number": "Batch number",
+      "numberHint": "Must be unique.",
+      "numberPlaceholder": "For example 1001",
+      "submit": "Create batch"
+    },
+    "detail": {
+      "created": "Created {date}",
+      "updated": "Last updated {date}",
+      "archivedNotice": "This batch is archived, so its products can no longer be changed.",
+      "itemsTitle": "Products in this batch",
+      "emptyTitle": "No products yet",
+      "emptyDescription": "Add a product to generate its verification segments."
+    },
+    "addItem": {
+      "title": "Add a product",
+      "description": "The quantity is split into segments of up to {max} units. Each segment has its own QR identity.",
+      "product": "Product",
+      "productPlaceholder": "Select a product",
+      "quantity": "Quantity",
+      "loyalty": "Loyalty program",
+      "loyaltyPoints": "Points per claim",
+      "preview": "This creates {count} segments: {quantities}.",
+      "submit": "Add product",
+      "success": "{name} was added with {count} segments."
+    },
+    "item": {
+      "quantity": "{quantity} units",
+      "segments": "{count} segments",
+      "loyaltyOn": "{points} loyalty points per claim",
+      "loyaltyOff": "Loyalty program not enabled",
+      "open": "View segments"
+    },
+    "form": {
+      "invalid": "Enter a batch label and a batch number greater than zero.",
+      "invalidItem": "Select a product and enter a quantity greater than zero."
+    },
+    "errors": {
+      "numberTaken": "Another batch already uses this batch number.",
+      "notFound": "This batch does not exist.",
+      "archived": "This batch is archived and cannot be changed.",
+      "productUnavailable": "This product cannot be added. Choose an active product.",
+      "loyaltyPointsRequired": "Loyalty points per claim must be greater than zero when the loyalty program is enabled."
+    }
+  },
+  "items": {
+    "meta": {
+      "title": "Production item"
+    },
+    "eyebrow": "Production item",
+    "back": "Back to batch",
+    "batch": "Batch #{number}",
+    "quantity": "{quantity} units",
+    "loyaltyOn": "{points} loyalty points per claim",
+    "loyaltyOff": "Loyalty program not enabled",
+    "segmentsTitle": "Verification segments",
+    "segmentsDescription": "Each segment is one QR identity. Deactivate a segment to stop all of its units from verifying. Segments cannot be deleted directly.",
+    "actions": {
+      "downloadCodes": "Download all QR & codes",
+      "delete": "Delete item"
+    },
+    "deleteBlocked": "This item has verification history, so it cannot be deleted.",
+    "deleteArchived": "Items in an archived batch cannot be deleted.",
+    "confirm": {
+      "deleteTitle": "Delete this item?",
+      "deleteDescription": "The item and all of its segments will be permanently removed. This cannot be undone.",
+      "product": "Product",
+      "segments": "Segments",
+      "submitDelete": "Delete item"
+    },
+    "stats": {
+      "segments": "Segments",
+      "activeSegments": "Active segments",
+      "units": "Segment units",
+      "activeUnits": "Active units"
+    },
+    "emptyTitle": "No segments",
+    "emptyDescription": "This item has no verification segments.",
+    "errors": {
+      "notFound": "This item does not exist.",
+      "hasRecords": "This item has claims, verifications, or invalidations on its segments, so it cannot be deleted.",
+      "batchArchived": "This batch is archived, so its items cannot be deleted."
+    }
+  },
+  "segments": {
+    "status": {
+      "active": "Active",
+      "invalidated": "Invalidated"
+    },
+    "labels": {
+      "id": "Segment ID",
+      "quantity": "{quantity} units",
+      "quantityLabel": "Units",
+      "created": "Created {date}",
+      "keyVersion": "Key v{version}",
+      "algorithmVersion": "Algorithm v{version}",
+      "references": "Verification history"
+    },
+    "references": {
+      "claims": "{count} claims",
+      "verifications": "{count} verifications",
+      "invalidations": "{count} invalidations",
+      "none": "No claims, verifications, or invalidations."
+    },
+    "actions": {
+      "downloadCodes": "Download QR & codes",
+      "deactivate": "Deactivate",
+      "cancel": "Cancel"
+    },
+    "confirm": {
+      "deactivateTitle": "Deactivate this segment?",
+      "deactivateDescription": "Every unit in this segment will stop verifying. Existing claims and verification history are kept.",
+      "submitDeactivate": "Deactivate segment"
+    },
+    "messages": {
+      "deactivated": "The segment was deactivated."
+    },
+    "permissionNotice": "You do not have permission to change segments.",
+    "errors": {
+      "notFound": "This segment does not exist."
+    }
+  },
+  "claims": {
+    "errors": {
+      "phoneInvalid": "Enter a valid Saudi mobile number.",
+      "segmentInvalid": "This product verification link is not valid.",
+      "segmentInvalidated": "Verification for this product has been deactivated.",
+      "invalidSecurityCode": "The security code is no longer valid for this product.",
+      "unitInvalidated": "This product unit has been invalidated.",
+      "alreadyClaimed": "This product unit has already been claimed.",
+      "phoneUnavailable": "This phone number cannot be used for a customer account.",
+      "loyaltyDisabled": "The loyalty program is not enabled for this product."
+    }
+  },
+  "verify": {
+    "meta": {
+      "title": "Verify a product",
+      "description": "Verify a product's security code, view its scan history, and claim it for the loyalty program when eligible."
+    },
+    "eyebrow": "Product verification",
+    "backProducts": "Browse all products",
+    "fallbackNotice": "This product is not available in this language yet, so its {locale} details are shown.",
+    "inactive": {
+      "title": "Verification unavailable",
+      "description": "Verification for this product has been deactivated, so it can no longer be verified or claimed."
+    },
+    "form": {
+      "title": "Verify your product",
+      "description": "Enter the four-character security code printed on your product to check whether it is genuine.",
+      "label": "Security code",
+      "placeholder": "K8Q2",
+      "hint": "Four characters from A-Z and 0-9.",
+      "submit": "Verify product",
+      "empty": "Enter the four-character security code."
+    },
+    "result": {
+      "successTitle": "Original product verified",
+      "successDescription": "This security code matches a genuine product unit.",
+      "scanAlert": {
+        "warningTitle": "Original product, scanned many times",
+        "warningDescription": "This product is still original, but this unit has been scanned more than 10 times ({count} scans). Frequent scans can mean the code was copied or the packaging was opened before.",
+        "highTitle": "Scanned excessively",
+        "highDescription": "This product might be original, but this unit has been scanned more than 50 times ({count} scans). It might be a fake product using a stolen code. Contact support before using or claiming it."
+      },
+      "scanHistoryTitle": "Scan history",
+      "scanCount": "Number of scans for this unit: {count}",
+      "scanDates": "Scan dates",
+      "failureTitle": "Product not verified",
+      "failure": {
+        "invalid_security_code": "The security code is not valid for this product.",
+        "invalid_segment": "This product verification link is not valid.",
+        "invalidated_segment": "Verification for this product has been deactivated.",
+        "invalidated_unit": "This product unit has been invalidated."
+      },
+      "verifyAnother": "Verify another code"
+    },
+    "claim": {
+      "title": "Join the loyalty program",
+      "description": "Enter your Saudi mobile number to receive a verification code and claim this product.",
+      "phone": {
+        "label": "Phone number",
+        "placeholder": "+9665XXXXXXXX",
+        "hint": "Saudi mobile numbers only.",
+        "submit": "Send verification code"
+      },
+      "otp": {
+        "title": "Enter verification code",
+        "description": "We sent a 6-digit code to {identifier}. Verify it to claim this product and sign in.",
+        "label": "Verification code",
+        "placeholder": "000000",
+        "submit": "Verify and claim",
+        "resend": "Resend code",
+        "change": "Use a different phone number",
+        "devHint": "In development, the verification code is printed in the server logs."
+      },
+      "info": {
+        "codeResent": "A new verification code was sent."
+      },
+      "successTitle": "Congratulations!",
+      "successDescription": "You won {points} loyalty points.",
+      "successNoPoints": "Your product was claimed successfully."
     }
   },
   "placeholders": {

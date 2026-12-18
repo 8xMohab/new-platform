@@ -57,6 +57,10 @@ export const items = pgTable(
       'items_loyalty_points_check',
       sql`${table.loyaltyPointsPerToken} >= 0`,
     ),
+    check(
+      'items_loyalty_program_points_check',
+      sql`not ${table.loyaltyProgram} or ${table.loyaltyPointsPerToken} > 0`,
+    ),
   ],
 )
 
