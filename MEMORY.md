@@ -19,7 +19,7 @@ Do not infer complete business requirements from this memory file.
 
 ## Current milestone
 
-**Phase 1 foundation and database, plus Phase 2 authentication and the basic navigation shell, are complete. The next milestone is role/permission management and finalizing navigation.**
+**Phase 1 foundation and database, Phase 2 authentication, the navigation shell, and the public product pages are complete. Next up are the administrative product pages, then role/permission management.**
 
 The repository began as the minimal Nuxt starter. The foundation was added without recreating the application.
 
@@ -37,7 +37,8 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 | PostgreSQL/Drizzle                | Initialized and migrated     | Full schema from `Architecture/Data Model.md`; initial migration applied to local DB       |
 | Permission registry               | Initialized                  | `shared/permissions.ts` is the single source of truth for permission keys                  |
 | Authentication/authorization      | Initialized and smoke-tested | OTP login, sealed sessions, root user, route guards, permission-aware navigation           |
-| Product and production features   | Not started                  | Follow the phased implementation order                                                     |
+| Public product pages              | Implemented and verified     | Catalogue with infinite scroll, product detail page, English fallback, keyset paging       |
+| Product and production features   | Admin pages not started      | Public pages done; search and category filtering in the catalogue are still pending        |
 | Verification and loyalty features | Not started                  | Follow the process and feature specifications                                              |
 | Nuxt Studio and Cloudflare R2     | Not started                  | Later editorial/media milestone                                                            |
 
@@ -66,8 +67,16 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - `shared/utils/auth.ts`, `shared/validation/auth.ts`, `shared/types/auth.ts` — shared identifier normalization, schemas, and session types
 - `shared/types/auth-session.d.ts` — augments `nuxt-auth-utils` session user
 - `scripts/create-root-user.ts` — creates or refreshes the local root test account
+- `scripts/seed-demo-products.ts` — idempotent local demo catalogue (`pnpm db:seed:demo-products`, `-- --clean` to remove)
 - `app/components/LocaleSwitcher.vue` — locale switching through `setLocale()`
 - `app/pages/index.vue` — localized foundation status page
+- `app/pages/products/index.vue`, `app/pages/products/[slug].vue` — public catalogue and product page
+- `app/components/ProductCard.vue`, `app/components/ProductImage.vue` — vertical product card and placeholder image (R2 comes later)
+- `app/composables/usePublicProducts.ts`, `app/composables/useInfiniteScroll.ts` — first page through `useFetch`, later pages appended on scroll
+- `server/services/products.ts` — public product queries with the English fallback
+- `server/api/products/index.get.ts`, `server/api/products/[slug].get.ts` — public product API
+- `server/utils/cursor.ts` — keyset cursors for `(created_at, id)` ordering
+- `shared/types/products.ts`, `shared/validation/products.ts`, `shared/utils/text.ts` — public product contracts, schemas, and excerpt helper
 - `shared/config/locales.ts` — single source of truth for locale metadata and validation
 - `localization/en.json` — English UI messages
 - `localization/ar.json` — Arabic UI messages
@@ -126,6 +135,13 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - The desktop sidebar can collapse to an icon rail; the choice is persisted in the `sidebar-collapsed` cookie. Collapsed groups open in popovers/tooltips whose side flips for RTL.
 - Theme and language switching live in the sidebar's Settings section for signed-in users. The top bar holds the notifications bell and the user menu (notifications, workspace/account, logout).
 - Theme switching uses Nuxt UI's color-mode integration (`UColorModeButton`).
+- Public product pages only show active products (`products.status = true`) that have an English translation. Translations resolve active locale, then English; each product carries the locale that actually resolved so the UI can mark fallback content.
+- Product URLs use the localized slug. The product page accepts the active-locale slug or the English slug; an Arabic slug does not resolve under the English locale.
+- Cards show a short description derived from `description` with `createExcerpt()` (160 characters, cut at a word boundary). There is no separate short-description column.
+- The catalogue pages with keyset cursors on `(created_at, id)`, both truncated to milliseconds so rows sharing a millisecond are never skipped. Do not switch it to offset paging.
+- The product page's review section lists published reviews linked to any of the product's categories. Reviews linked directly through `review_products` are not included yet, and there are no published reviews or review detail page yet (the route is a placeholder).
+- Product images are a CSS placeholder in `ProductImage.vue`; the products table has no image column yet. R2 and an R2 simulator for development are planned.
+- The local database currently holds the demo catalogue (4 categories, 18 products, two without an Arabic translation). Remove it with `pnpm db:seed:demo-products -- --clean`.
 
 ## Last verified state
 
@@ -156,17 +172,19 @@ Authentication was smoke-tested on 2026-12-18:
 - Unknown email and phone identifiers returned `AUTH_ACCOUNT_NOT_FOUND`; customer email login was rejected.
 - OTP codes were confirmed to appear only in development server logs.
 
-## Next milestone: role and permission management
+## Next milestone: administrative product pages
 
-Authentication and the basic navbar are in place. Next, implement role/permission management following `Architecture/Permissions.md`: role CRUD with the centralized registry, administrative hierarchy enforcement, user role assignment, `requirePermission()` usage on protected APIs, and the finalized permission-filtered navigation. Keep the existing session and route guards.
+The public product pages are in place. Next come the administrative product pages listed in `Architecture/Structure.md` (list, create, detail, edit, translations, categories), which will replace the demo-data script as the way to manage the catalogue. Catalogue search and category filtering are still pending on the public side.
+
+After that, implement role/permission management following `Architecture/Permissions.md`: role CRUD with the centralized registry, administrative hierarchy enforcement, user role assignment, `requirePermission()` usage on protected APIs, and the finalized permission-filtered navigation. Keep the existing session and route guards.
 
 ## Later implementation order
 
 Follow the phases in `Architecture/Features.md` rather than building large portions of the application at once:
 
 1. Infrastructure — complete
-2. Authentication and authorization — authentication complete; role management next
-3. Product and production management
+2. Authentication and authorization — authentication complete; role management pending
+3. Product and production management — public pages complete; admin pages next
 4. Verification engine
 5. Claims and loyalty
 6. Public content

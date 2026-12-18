@@ -9,6 +9,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:create-root": "node --env-file=.env --import tsx scripts/create-root-user.ts",
+    "db:seed:demo-products": "node --env-file=.env --import tsx scripts/seed-demo-products.ts",
     "dev": "nuxt dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

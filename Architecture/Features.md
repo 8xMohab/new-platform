@@ -59,13 +59,19 @@ A product can appear in multiple batches.
 
 - Browse products.
     
+    The public catalogue lists active products only, ten per page, and loads further pages as the customer scrolls. Each card shows the product name, brand, categories, and a short description derived from the product description.
+    
 - Search products.
     
 - Filter products by category.
     
 - View product details.
     
+    The product page shows the name, brand, categories, and full description, with the product name as the page heading.
+    
 - Navigate to related reviews.
+    
+    The product page has a reviews section listing published reviews linked to any of the product's categories. It shows an empty state when none are published.
     
 
 ### Administrative functionality

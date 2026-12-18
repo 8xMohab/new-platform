@@ -49,6 +49,13 @@
     "label": "Language selection",
     "switchTo": "Switch to {locale}"
   },
+  "locales": {
+    "en": "English",
+    "ar": "Arabic"
+  },
+  "common": {
+    "retry": "Try again"
+  },
   "footer": {
     "foundation": "Multilingual platform foundation"
   },
@@ -98,11 +105,42 @@
     },
     "backHome": "Back to home"
   },
-  "placeholders": {
-    "products": {
+  "products": {
+    "meta": {
       "title": "Products",
-      "description": "The public product catalogue will be available here."
+      "description": "Browse the product catalogue and open a product to see its details and related reviews."
     },
+    "hero": {
+      "title": "Our products",
+      "description": "Every product we protect is listed here. Open a product to see its details and the expert reviews written about its category."
+    },
+    "fallbackBadge": "{locale} version",
+    "fallbackNotice": "This page is not available in this language yet, so it is showing the {locale} version.",
+    "card": {
+      "categoriesLabel": "Categories"
+    },
+    "list": {
+      "label": "Product list",
+      "loading": "Loading products…",
+      "errorTitle": "Products could not be loaded",
+      "errorDescription": "Something went wrong while loading the products.",
+      "loadErrorTitle": "More products could not be loaded",
+      "emptyTitle": "No products yet",
+      "emptyDescription": "Products will appear here as soon as they are available.",
+      "end": "You have reached the end of the list."
+    },
+    "detail": {
+      "back": "All products",
+      "categoriesLabel": "Categories",
+      "reviews": {
+        "title": "Reviews from the same category",
+        "description": "Expert reviews about products in this category.",
+        "emptyTitle": "No reviews yet",
+        "emptyDescription": "Expert reviews about products in this category will appear here once they are published."
+      }
+    }
+  },
+  "placeholders": {
     "reviews": {
       "title": "Reviews",
       "description": "Expert-written reviews will be available here."

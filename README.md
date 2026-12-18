@@ -65,6 +65,17 @@ pnpm db:create-root -- you@example.com
 
 The root account is a staff user with root privileges. It is not seeded by a migration.
 
+## Demo products
+
+The administrative product pages are not built yet, so a local script fills the catalogue with demo data for reviewing the public pages:
+
+```bash
+pnpm db:seed:demo-products             # create or refresh 4 categories and 18 products
+pnpm db:seed:demo-products -- --clean  # remove the demo data again
+```
+
+It requires the root account and is safe to re-run. Two of the demo products have no Arabic translation, which shows how pages fall back to English.
+
 ## Development
 
 Start the development server:

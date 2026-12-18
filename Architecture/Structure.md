@@ -158,9 +158,9 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Products
 
-- `pages/products/index.vue` — Public product catalog with search and category filtering.
+- `pages/products/index.vue` — Public product catalog with search and category filtering. Lists active products with infinite scroll in a responsive card grid; search and category filtering are not implemented yet.
     
-- `pages/products/[slug].vue` — Product details, description, brand, and associated reviews.
+- `pages/products/[slug].vue` — Product details, description, brand, and a section with published reviews from the product's categories.
     
 
 ### Reviews
