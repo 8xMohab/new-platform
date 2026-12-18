@@ -1,0 +1,530 @@
+# Permission System — Architecture & Implementation Requirements
+
+## 1. Overview
+
+Implement a centralized, class-based Role-Based Access Control (RBAC) system.
+
+The system must:
+- Define permissions centrally in code.
+- Allow users to be assigned a permission class.
+- Allow each class to have a configurable set of permissions.
+- Enforce permissions on the backend for every protected operation.
+- Expose the current user's permissions to the frontend for UI visibility.
+- Support a special `root` privilege that bypasses ordinary permission checks.
+- Enforce administrative hierarchy to prevent privilege escalation.
+
+**Core principle:** Permissions are defined in code, assigned to classes in the database, and enforced centrally by the backend.
+
+---
+
+## 2. Permission Definitions — Single Source of Truth
+
+Create a centralized permission registry, for example:
+
+`shared/permissions.ts`
+
+This registry is the authoritative definition of all permissions.
+
+Organize permissions by resource and action. Each permission should have a human-readable label for the class-management interface.
+
+Example:
+
+```ts
+export const permissionDefinitions = {
+  products: {
+    label: 'Products',
+    permissions: {
+      read: 'Read products',
+      create: 'Create products',
+      update: 'Update products',
+      archive: 'Archive products',
+      delete: 'Delete products',
+    },
+  },
+
+  batches: {
+    label: 'Batches',
+    permissions: {
+      read: 'Read batches',
+      create: 'Create batches',
+      update: 'Update batches',
+      archive: 'Archive batches',
+      delete: 'Delete batches',
+      generate_tokens: 'Generate tokens',
+    },
+  },
+
+  tokens: {
+    label: 'Tokens',
+    permissions: {
+      read: 'Read tokens',
+      revoke: 'Revoke tokens',
+    },
+  },
+
+  partners: {
+    label: 'Partners',
+    permissions: {
+      read: 'Read partners',
+      create: 'Create partners',
+      update: 'Update partners',
+      archive: 'Archive partners',
+      delete: 'Delete partners',
+    },
+  },
+
+  reviews: {
+    label: 'Reviews',
+    permissions: {
+      read: 'Read reviews',
+      create: 'Create reviews',
+      update: 'Update reviews',
+      archive: 'Archive reviews',
+      delete: 'Delete reviews',
+    },
+  },
+
+  users: {
+    label: 'Users',
+    permissions: {
+      read: 'Read users',
+      create: 'Create users',
+      update: 'Update users',
+      suspend: 'Suspend users',
+      delete: 'Delete users',
+      assign_role: 'Assign permission class',
+    },
+  },
+
+  roles: {
+    label: 'Roles',
+    permissions: {
+      read: 'Read roles',
+      create: 'Create roles',
+      update: 'Update roles',
+      delete: 'Delete roles',
+    },
+  },
+
+  categories: {
+    label: 'Categories',
+    permissions: {
+      read: 'Read categories',
+      create: 'Create categories',
+      update: 'Update categories',
+      archive: 'Archive categories',
+      delete: 'Delete categories',
+    },
+  },
+
+  shop_items: {
+    label: 'Shop Items',
+    permissions: {
+      read: 'Read shop items',
+      create: 'Create shop items',
+      update: 'Update shop items',
+      archive: 'Archive shop items',
+      delete: 'Delete shop items',
+    },
+  },
+
+  shop_orders: {
+    label: 'Shop Orders',
+    permissions: {
+      read: 'Read shop orders',
+      refund: 'Refund shop orders',
+    },
+  },
+
+  user_inventory: {
+    label: 'User Inventory',
+    permissions: {
+      read: 'Read user inventory',
+    },
+  },
+
+  user_transactions: {
+    label: 'User Transactions',
+    permissions: {
+      read: 'Read user transactions',
+    },
+  },
+
+  loyalty_transactions: {
+    label: 'Loyalty Transactions',
+    permissions: {
+      adjust: 'Adjust loyalty transactions',
+    },
+  },
+} as const
+```
+
+The registry must also be used to derive:
+- The `Permission` TypeScript union.
+- The list of all available permissions.
+- Permission labels and resource groupings for the class-management UI.
+- Any other permission metadata needed by the application.
+
+Do not independently maintain a separate TypeScript permission union or duplicate permission lists elsewhere.
+
+Example derived type:
+
+```ts
+type PermissionDefinitions = typeof permissionDefinitions
+
+export type Permission = {
+  [Resource in keyof PermissionDefinitions]:
+    `${Resource}_${keyof PermissionDefinitions[Resource]['permissions'] & string}`
+}[keyof PermissionDefinitions]
+```
+
+The registry above is illustrative. Keep it synchronized with the final approved permission list.
+
+---
+
+## 3. Database Design
+
+### Permission Roles (Permission Classes)
+
+The database table for permission classes is `roles`; `roles_*` are its management permissions, and `users.role_id` assigns a role. Wherever this guide says "permission class", it refers to a `roles` row.
+
+Each permission class represents a collection of enabled/disabled permissions.
+
+A class should contain:
+- Unique ID.
+- Name/label.
+- Administrative level.
+- Permission assignments.
+- Standard timestamps.
+
+The existing project schema uses boolean permission fields on the class record. Continue with this approach unless implementation reveals a concrete limitation.
+
+Permission fields should be boolean and default to `false`.
+
+Example conceptual structure:
+
+```ts
+{
+  id: string,
+  name: string,
+  level: number,
+
+  products_read: boolean,
+  products_create: boolean,
+  products_update: boolean,
+  // ...remaining permissions
+}
+```
+
+The actual permission columns must stay synchronized with the centralized registry.
+
+**Important:** Drizzle's inferred types and schema tooling must remain reliable. Do not blindly use `Object.fromEntries()` to generate a Drizzle table if it causes permission-column types to become widened or migration generation to break. Prefer a type-safe schema implementation or a generation approach that preserves Drizzle's inference.
+
+### User Assignment
+
+Each user is assigned a permission class through a foreign key (`users.role_id`).
+
+The user's effective permissions are determined by their assigned class.
+
+Do not duplicate permission assignments directly on individual user records.
+
+### Root Privilege
+
+`root` is a special user privilege, not an ordinary class permission.
+
+Represent it as a dedicated user-level property such as:
+
+```ts
+isRoot: boolean
+```
+
+Root users bypass ordinary permission checks.
+
+Do not expose root as a toggleable permission in the regular class editor.
+
+---
+
+## 4. Creating and Updating Permission Classes
+
+The class-management interface must dynamically display available permissions using the centralized permission registry.
+
+Group permissions by resource.
+
+For example:
+
+- Products
+  - Read
+  - Create
+  - Update
+  - Archive
+  - Delete
+- Batches
+  - Read
+  - Create
+  - Update
+  - Archive
+  - Delete
+  - Generate Tokens
+
+When creating a class:
+- Initialize every available permission to `false`.
+- Allow administrators to enable selected permissions.
+- Store the resulting assignments in the database.
+
+When introducing a new permission:
+1. Add it to the central permission registry.
+2. Update the database schema and create a migration if using boolean columns.
+3. Ensure existing classes receive the new permission with a default of `false`.
+4. Update tests and any affected business-operation authorization checks.
+
+New permissions must never be automatically granted to existing classes.
+
+---
+
+## 5. Backend Authorization
+
+Backend authorization is mandatory.
+
+Frontend permission checks are only for presentation. They must never be treated as security enforcement.
+
+Create a centralized utility, for example:
+
+`server/utils/permissions.ts`
+
+Provide a helper such as:
+
+```ts
+const actor = await requirePermission(event, 'products_create')
+```
+
+The helper must:
+
+1. Require an authenticated session.
+2. Load the current user and their current permission class.
+3. Verify that the user exists and is active.
+4. Check whether the user is a root user.
+5. If root, allow the operation.
+6. Otherwise, verify that the requested permission is enabled.
+7. Throw an appropriate HTTP error if authorization fails.
+8. Return the authenticated user/actor so the endpoint can use their ID for auditing and ownership fields.
+
+Expected behavior:
+- Unauthenticated user: `401 Unauthorized`.
+- Authenticated but unauthorized user: `403 Forbidden`.
+- Inactive or invalid user: reject authentication/authorization.
+
+Always default to denying access when permission data is missing or invalid.
+
+### API Usage
+
+Every protected API endpoint must use the centralized authorization helper.
+
+Example:
+
+```ts
+export default defineEventHandler(async (event) => {
+  const actor = await requirePermission(event, 'products_create')
+
+  const body = await readValidatedBody(
+    event,
+    createProductSchema.parse
+  )
+
+  return createProduct({
+    ...body,
+    createdBy: actor.id,
+  })
+})
+```
+
+Do not:
+- Implement permission checks independently in individual endpoints.
+- Trust permission values sent by the frontend.
+- Trust permission values stored in an old client session.
+- Allow an endpoint to bypass authorization because its UI is hidden.
+
+Permission changes should take effect on subsequent requests without requiring the user to log out and back in.
+
+---
+
+## 6. Business Operations and Permissions
+
+Permissions should authorize business capabilities, not individual database statements.
+
+For example, refunding an order may involve:
+1. Creating a refund transaction.
+2. Restoring inventory.
+3. Updating the original transaction.
+4. Recording an audit event.
+
+The endpoint should check one capability:
+
+```ts
+const actor = await requirePermission(event, 'shop_orders_refund')
+```
+
+It should then invoke the refund business operation.
+
+Do not require the user to have separate permissions for every internal database update performed by an authorized business operation.
+
+Where necessary, add dedicated permissions for important business capabilities rather than reusing unrelated CRUD permissions.
+
+---
+
+## 7. Administrative Hierarchy
+
+Permission classes have a numeric `level`.
+
+Higher levels represent greater administrative authority.
+
+This hierarchy must be enforced when users or permission classes are managed.
+
+Rules:
+
+- A user cannot modify another user at the same or higher administrative level.
+- A user cannot modify a permission class at the same or higher level.
+- A user cannot assign a class with a higher level than their own.
+- A user cannot grant permissions they do not personally possess.
+- A user cannot elevate their own permissions or administrative level.
+- Root users bypass ordinary permission checks and have the highest administrative authority.
+
+Treat these as backend business rules, not frontend restrictions.
+
+Root-specific protections should be explicit and consistent. Do not accidentally allow ordinary users to create or assign root privileges through class-management operations.
+
+---
+
+## 8. Frontend Integration
+
+Create a centralized frontend composable, for example:
+
+`app/composables/usePermissions.ts`
+
+The frontend should obtain the authenticated user's current identity and effective permissions from a backend endpoint such as:
+
+`GET /api/auth/me`
+
+The response should contain the information needed by the frontend, such as:
+- User identity.
+- Active status if relevant.
+- Root status.
+- Assigned permission class.
+- Effective permissions.
+
+The composable should expose a simple interface:
+
+```ts
+const {
+  user,
+  isRoot,
+  can,
+} = usePermissions()
+
+can('products_create')
+can('batches_generate_tokens')
+```
+
+Root users should be treated as having all ordinary permissions.
+
+Use this composable to:
+- Hide or show navigation items.
+- Hide or show action buttons.
+- Restrict access to frontend pages.
+- Conditionally display controls.
+
+The backend remains authoritative even when the frontend hides an action.
+
+Refresh or invalidate the frontend permission state when the user or their assigned class changes.
+
+---
+
+## 9. Security Requirements
+
+The implementation must satisfy the following:
+
+- Every protected backend endpoint performs authorization.
+- Permission checks happen before executing protected business logic.
+- Unknown permissions are denied.
+- Missing permission data is denied.
+- Client-provided permission values are never trusted.
+- Root status cannot be granted through ordinary class editing.
+- Users cannot elevate their own privileges.
+- Class assignment and permission updates must enforce hierarchy rules.
+- Permission changes must be reflected in subsequent backend requests.
+- Sensitive administrative operations should be audited.
+
+Where resource ownership or organizational scope matters, RBAC alone is insufficient. Add object-level authorization checks as part of the relevant business operation.
+
+---
+
+## 10. Testing Requirements
+
+Add tests covering at least:
+
+### Authentication
+- Unauthenticated requests are rejected.
+- Inactive users are rejected.
+- Invalid users are rejected.
+
+### Permission Checks
+- User with the required permission is allowed.
+- User without the required permission is denied.
+- Root user is allowed.
+- Missing or invalid permission data is denied.
+
+### Class Management
+- New classes default all permissions to `false`.
+- Enabled permissions are persisted correctly.
+- Existing classes receive new permissions as `false` after migrations.
+- Permission registry and database schema remain synchronized.
+
+### Administrative Hierarchy
+- Users cannot modify same-level or higher-level users.
+- Users cannot assign higher-level classes.
+- Users cannot grant permissions they do not possess.
+- Users cannot grant themselves root privileges.
+
+### Business Operations
+- Unauthorized users cannot execute protected operations.
+- Authorized operations execute successfully.
+- Internal operations do not require unrelated CRUD permissions.
+
+---
+
+## 11. Implementation Guidance
+
+Keep the system centralized and maintainable.
+
+Suggested organization:
+
+```text
+shared/
+  permissions.ts
+
+server/
+  utils/
+    permissions.ts
+  api/
+    auth/
+      me.get.ts
+  services/
+    users/
+    classes/
+```
+
+Adapt this structure to the existing project conventions rather than creating duplicate abstractions.
+
+Implement this as part of the existing modular monolith. Do not introduce an external authorization service or a complex policy engine.
+
+**Final architectural rule:**
+
+- `shared/permissions.ts` defines what permissions exist.
+- TypeScript types are derived from that registry.
+- The database `roles` table stores which permissions each role has.
+- Users inherit permissions from their assigned role (`users.role_id`).
+- `requirePermission()` enforces permissions on the backend.
+- `usePermissions()` exposes effective permissions to the frontend.
+- Root is a separate user-level privilege.
+- Administrative hierarchy prevents privilege escalation.
+
+There must be one authoritative permission definition, one centralized backend enforcement mechanism, and no duplicated permission logic across endpoints.

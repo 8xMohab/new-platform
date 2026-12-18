@@ -1,0 +1,44 @@
+import {
+  defaultLocale,
+  fallbackLocale,
+  supportedLocales,
+} from './shared/config/locales'
+
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: true },
+  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxtjs/i18n', 'nuxt-auth-utils'],
+  css: ['~/assets/css/main.css'],
+  ui: {
+    fonts: false,
+    eslint: {
+      rules: {
+        'enforce-logical-properties': 'error',
+        'no-conflicting-classes': 'error',
+        'no-palette-colors': 'error',
+      },
+    },
+  },
+  i18n: {
+    defaultLocale,
+    strategy: 'prefix_except_default',
+    locales: supportedLocales.map(({ code, language, name, dir, file }) => ({
+      code,
+      language,
+      name,
+      dir,
+      file,
+    })),
+    restructureDir: 'localization',
+    langDir: '.',
+    detectBrowserLanguage: {
+      fallbackLocale,
+      redirectOn: 'root',
+      useCookie: true,
+    },
+    experimental: {
+      typedOptionsAndMessages: 'default',
+    },
+  },
+})

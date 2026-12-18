@@ -1,0 +1,198 @@
+{
+  "app": {
+    "name": "Verify & Reward",
+    "description": "Counterfeit protection, product verification, and customer loyalty."
+  },
+  "navigation": {
+    "home": "Home",
+    "skipToContent": "Skip to content",
+    "menu": "Menu",
+    "openMenu": "Open navigation menu",
+    "login": "Log in",
+    "logout": "Log out",
+    "user": "User",
+    "customer": "Customer",
+    "staff": "Staff",
+    "root": "Root",
+    "toggleTheme": "Toggle theme",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "notifications": "Notifications",
+    "items": {
+      "home": "Home",
+      "products": "Products",
+      "reviews": "Reviews",
+      "about": "About",
+      "shop": "Shop",
+      "account": "Account",
+      "dashboard": "Dashboard",
+      "batches": "Batches",
+      "verifications": "Verifications",
+      "users": "Users",
+      "roles": "Roles",
+      "categories": "Categories"
+    },
+    "groups": {
+      "home": "Home",
+      "catalog": "Catalog",
+      "production": "Production",
+      "content": "Content",
+      "administration": "Administration",
+      "loyalty": "Loyalty",
+      "settings": "Settings"
+    },
+    "settings": {
+      "theme": "Theme"
+    }
+  },
+  "languageSwitcher": {
+    "label": "Language selection",
+    "switchTo": "Switch to {locale}"
+  },
+  "footer": {
+    "foundation": "Multilingual platform foundation"
+  },
+  "auth": {
+    "meta": {
+      "title": "Log in",
+      "description": "Sign in to the platform with your staff email or customer phone number."
+    },
+    "identifier": {
+      "title": "Log in",
+      "description": "Staff sign in with their email address. Customers sign in with their Saudi mobile number.",
+      "label": "Email or phone number",
+      "placeholder": "Email address or +9665XXXXXXXX",
+      "hint": "Staff use email. Customers use phone.",
+      "submit": "Send verification code"
+    },
+    "otp": {
+      "title": "Enter verification code",
+      "description": "We sent a 6-digit code to {identifier}.",
+      "label": "Verification code",
+      "placeholder": "000000",
+      "submit": "Verify and sign in",
+      "resend": "Resend code",
+      "change": "Use a different email or phone",
+      "devHint": "In development, the verification code is printed in the server logs."
+    },
+    "info": {
+      "codeResent": "A new verification code was sent."
+    },
+    "errors": {
+      "identifierInvalid": "Enter a valid email address or Saudi mobile number.",
+      "accountNotFound": "No account matches this identifier. Staff accounts are created by an administrator, and customers join through a product claim.",
+      "accountInactive": "This account is not active. Contact support for help.",
+      "otpInvalid": "The verification code is incorrect.",
+      "otpExpired": "The verification code expired. Request a new one.",
+      "otpAttemptsExceeded": "Too many incorrect attempts. Request a new code.",
+      "generic": "We could not complete the request. Please try again."
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "disabled": "Disabled"
+    },
+    "registrationStatus": {
+      "provisional": "Provisional",
+      "registered": "Registered"
+    },
+    "backHome": "Back to home"
+  },
+  "placeholders": {
+    "products": {
+      "title": "Products",
+      "description": "The public product catalogue will be available here."
+    },
+    "reviews": {
+      "title": "Reviews",
+      "description": "Expert-written reviews will be available here."
+    },
+    "about": {
+      "title": "About",
+      "description": "Information about the platform will be available here."
+    },
+    "shop": {
+      "title": "Loyalty shop",
+      "description": "Reward redemption with loyalty points will be available here."
+    },
+    "admin": {
+      "title": "Admin section",
+      "description": "This administrative section is not implemented yet."
+    },
+    "account": {
+      "title": "Account section",
+      "description": "This account section is not implemented yet."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Your notifications will appear here."
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "Dashboard",
+      "description": "Overview of the staff workspace."
+    },
+    "eyebrow": "Staff workspace",
+    "title": "Welcome, {name}",
+    "description": "You are signed in. Administrative tools will appear here according to your permissions.",
+    "labels": {
+      "status": "Status",
+      "role": "Role",
+      "permissions": "Permissions"
+    },
+    "values": {
+      "allPermissions": "All permissions"
+    },
+    "next": {
+      "title": "Roles and permissions are next",
+      "description": "Role management, permission editing, and the full administrative navigation will be implemented in the next phase."
+    }
+  },
+  "account": {
+    "meta": {
+      "title": "Account",
+      "description": "Customer account and loyalty points overview."
+    },
+    "eyebrow": "Customer account",
+    "title": "Welcome, {name}",
+    "description": "This is your account area. Orders, rewards, and claims will be added here.",
+    "labels": {
+      "points": "Loyalty points",
+      "phone": "Phone number",
+      "registration": "Registration status"
+    },
+    "values": {
+      "notSet": "Not set"
+    }
+  },
+  "home": {
+    "meta": {
+      "title": "Platform foundation",
+      "description": "The foundation for product verification and customer loyalty."
+    },
+    "eyebrow": "Authentication foundation",
+    "title": "Trust every product. Reward every customer.",
+    "description": "A multilingual Nuxt foundation for secure product verification, production management, and loyalty experiences.",
+    "status": "Foundation initialized",
+    "cards": {
+      "verification": {
+        "title": "Product verification",
+        "description": "Ready for secure segment and security-code services."
+      },
+      "loyalty": {
+        "title": "Customer loyalty",
+        "description": "Ready for claims, points, rewards, and customer accounts."
+      },
+      "localization": {
+        "title": "Built for every language",
+        "description": "English and Arabic routing with automatic LTR and RTL direction."
+      }
+    },
+    "nextStep": {
+      "label": "Next milestone",
+      "title": "Roles and permissions",
+      "description": "OTP-based staff and customer sign-in is wired with session handling, redirects, and a permission-aware navigation shell."
+    }
+  }
+}

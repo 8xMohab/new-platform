@@ -1,0 +1,199 @@
+# Nuxt Application – Pages
+
+## 1. Admin dashboard pages
+
+### Dashboard
+
+- `pages/admin/index.vue` — Main dashboard with statistics, recent activity, verification statistics, production statistics, and loyalty program overview.
+    
+
+### Products
+
+- `pages/admin/products/index.vue` — Products listing, search, filtering, and pagination.
+    
+- `pages/admin/products/create.vue` — Create a new product.
+    
+- `pages/admin/products/[id].vue` — Product details and information, including associated batches.
+    
+- `pages/admin/products/[id]/edit.vue` — Edit product information.
+    
+
+### Batches
+
+- `pages/admin/batches/index.vue` — Batches listing with filtering by product, batch number, and status.
+    
+- `pages/admin/batches/create.vue` — Create a new batch.
+    
+- `pages/admin/batches/[id].vue` — Batch details, associated items, production quantities, segment statistics, and loyalty configuration.
+    
+- `pages/admin/batches/[id]/edit.vue` — Edit batch information.
+    
+
+### Items
+
+- `pages/admin/items/[id].vue` — Item details, associated product, batch information, production quantity, loyalty configuration, and associated segments.
+    
+- `pages/admin/items/[id]/edit.vue` — Edit item information and loyalty configuration.
+    
+
+Items are created and managed within their parent batch. There is no need for a separate global items listing or creation page.
+
+### Segments
+
+- `pages/admin/segments/index.vue` — Segments listing with filtering by batch, product, status, and segment ID.
+    
+- `pages/admin/segments/[id].vue` — Segment details, associated item and product, quantity, generated code quantity, redundancy, key version, algorithm version, and status.
+    
+- `pages/admin/segments/[id]/codes.vue` — Security-code generation, export, reserve-code availability, and replacement-code assignments.
+    
+- `pages/admin/segments/[id]/verifications.vue` — Verification history for the segment.
+    
+- `pages/admin/segments/[id]/claims.vue` — Claims associated with the segment.
+    
+- `pages/admin/segments/[id]/invalidations.vue` — Individual unit invalidations and segment-wide invalidation management.
+    
+
+### Verifications
+
+- `pages/admin/verifications/index.vue` — Global verification history with filters for segment, product, batch, success status, failure reason, and date.
+    
+
+### Claims
+
+- `pages/admin/claims/index.vue` — Global claims listing with filters for customer, product, batch, segment, and date.
+    
+- `pages/admin/claims/[id].vue` — Claim details, customer information, physical unit, and loyalty points awarded.
+    
+
+### Invalidations
+
+- `pages/admin/invalidations/index.vue` — Global invalidations listing with filters for product, batch, segment, reason, and date.
+    
+- `pages/admin/invalidations/[id].vue` — Invalidation details, affected physical unit, reason, notes, and administrative information.
+    
+
+### Users
+
+- `pages/admin/users/index.vue` — Users listing, search, filtering, and status management.
+    
+- `pages/admin/users/create.vue` — Create a user.
+    
+- `pages/admin/users/[id].vue` — User details, account information, roles, loyalty balance, and activity.
+    
+- `pages/admin/users/[id]/edit.vue` — Edit user information.
+    
+- `pages/admin/users/[id]/transactions.vue` — View the user's loyalty transaction history.
+    
+- `pages/admin/users/[id]/inventory.vue` — View rewards and items owned by the user.
+    
+- `pages/admin/users/[id]/notifications.vue` — View notifications sent to the user.
+    
+- `pages/admin/users/[id]/claims.vue` — View product claims made by the user.
+    
+
+### Roles & Permissions
+
+- `pages/admin/roles/index.vue` — List available roles and permission groups.
+    
+- `pages/admin/roles/create.vue` — Create a role.
+    
+- `pages/admin/roles/[id].vue` — View role details and assigned permissions.
+    
+- `pages/admin/roles/[id]/edit.vue` — Edit role information and permissions.
+    
+
+### Reviews
+
+- `pages/admin/reviews/index.vue` — Reviews listing with status and category filters.
+    
+- `pages/admin/reviews/create.vue` — Create a review.
+    
+- `pages/admin/reviews/[id].vue` — Review details and publishing information.
+    
+- `pages/admin/reviews/[id]/edit.vue` — Edit review content and metadata.
+    
+
+### Categories
+
+- `pages/admin/categories/index.vue` — List categories.
+    
+- `pages/admin/categories/create.vue` — Create a category.
+    
+- `pages/admin/categories/[id].vue` — Category details and associated products/reviews.
+    
+- `pages/admin/categories/[id]/edit.vue` — Edit category information.
+    
+
+### Loyalty Shop
+
+- `pages/admin/shop/index.vue` — Shop overview, item statistics, stock levels, and recent orders.
+    
+- `pages/admin/shop/items/index.vue` — Shop items listing.
+    
+- `pages/admin/shop/items/create.vue` — Create a shop item.
+    
+- `pages/admin/shop/items/[id].vue` — Shop item details, pricing, stock, editing information, and status.
+    
+- `pages/admin/shop/orders/index.vue` — Orders listing with filters for user, item, status, and date.
+    
+- `pages/admin/shop/orders/[id].vue` — Order details, customer information, purchased quantity, and transaction references.
+    
+- `pages/admin/shop/inventory/index.vue` — Browse customer inventories and issued rewards.
+    
+- `pages/admin/shop/inventory/[id].vue` — Individual inventory item details and redemption status.
+    
+- `pages/admin/shop/transactions/index.vue` — Global loyalty points transaction ledger.
+    
+- `pages/admin/shop/stock/index.vue` — Shop stock overview and stock movement history.
+    
+
+---
+
+## 2. Customer-facing pages
+
+### Authentication
+
+- `pages/login.vue` — Staff and customer login using an email or Saudi phone OTP. There is no public registration page.
+    
+
+### Products
+
+- `pages/products/index.vue` — Public product catalog with search and category filtering.
+    
+- `pages/products/[slug].vue` — Product details, description, brand, and associated reviews.
+    
+
+### Reviews
+
+- `pages/reviews/index.vue` — Public reviews listing.
+    
+- `pages/reviews/[slug].vue` — Individual review details.
+    
+
+### Loyalty Shop
+
+- `pages/shop/index.vue` — Browse available rewards and shop items.
+    
+- `pages/shop/[id].vue` — Shop item details, price, stock, and redemption instructions.
+    
+- `pages/shop/checkout.vue` — Confirm purchase using loyalty points.
+    
+- `pages/shop/orders/index.vue` — Customer purchase history.
+    
+
+### Customer Account
+
+- `pages/account/index.vue` — Account overview and loyalty points balance.
+    
+- `pages/account/profile.vue` — View and update personal information.
+    
+- `pages/account/inventory.vue` — View purchased rewards and available items.
+    
+- `pages/account/transactions.vue` — Personal loyalty points transaction history.
+    
+- `pages/account/claims.vue` — View product units successfully claimed by the customer.
+    
+
+### Public Verification
+
+- `pages/verify/[segmentId].vue` — Public product verification page. Displays basic product information resolved through the segment and its associated item/product. Allows the customer to enter their four-character security code and displays the verification result.

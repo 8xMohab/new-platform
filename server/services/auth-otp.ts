@@ -1,0 +1,127 @@
+import { randomInt, timingSafeEqual } from 'node:crypto'
+import type { LoginChannel } from '#shared/types/auth'
+
+const OTP_TTL_SECONDS = 10 * 60
+const OTP_MAX_ATTEMPTS = 5
+const OTP_RESEND_SECONDS = 60
+
+interface OtpChallenge {
+  code: string
+  userId: string
+  channel: LoginChannel
+  identifier: string
+  expiresAt: number
+  attempts: number
+}
+
+interface OtpResult {
+  expiresInSeconds: number
+  resendAfterSeconds: number
+}
+
+type OtpVerification =
+  | { status: 'ok'; userId: string }
+  | { status: 'invalid' }
+  | { status: 'expired' }
+  | { status: 'attempts_exceeded' }
+
+// Nitro re-evaluates server modules during development reloads. Keeping the
+// challenges on globalThis preserves active codes across those reloads.
+const otpGlobal = globalThis as typeof globalThis & {
+  __newPlatformOtpChallenges?: Map<string, OtpChallenge>
+}
+
+function challenges(): Map<string, OtpChallenge> {
+  if (!otpGlobal.__newPlatformOtpChallenges) {
+    otpGlobal.__newPlatformOtpChallenges = new Map()
+  }
+
+  return otpGlobal.__newPlatformOtpChallenges
+}
+
+function challengeKey(channel: LoginChannel, identifier: string): string {
+  return `${channel}:${identifier}`
+}
+
+function removeExpiredChallenges(now: number): void {
+  for (const [key, challenge] of challenges()) {
+    if (challenge.expiresAt <= now) {
+      challenges().delete(key)
+    }
+  }
+}
+
+export function issueOtp(
+  channel: LoginChannel,
+  identifier: string,
+  userId: string,
+): OtpResult {
+  const now = Date.now()
+  removeExpiredChallenges(now)
+
+  const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
+
+  challenges().set(challengeKey(channel, identifier), {
+    code,
+    userId,
+    channel,
+    identifier,
+    expiresAt: now + OTP_TTL_SECONDS * 1000,
+    attempts: 0,
+  })
+
+  if (import.meta.dev) {
+    // Development placeholder: a real email/SMS provider will replace this.
+    console.info(
+      `[auth] OTP for ${channel} ${identifier}: ${code} (valid for ${OTP_TTL_SECONDS / 60} minutes)`,
+    )
+  }
+
+  return {
+    expiresInSeconds: OTP_TTL_SECONDS,
+    resendAfterSeconds: OTP_RESEND_SECONDS,
+  }
+}
+
+export function verifyOtp(
+  channel: LoginChannel,
+  identifier: string,
+  code: string,
+): OtpVerification {
+  const key = challengeKey(channel, identifier)
+  const challenge = challenges().get(key)
+
+  if (!challenge) {
+    return { status: 'expired' }
+  }
+
+  if (challenge.expiresAt <= Date.now()) {
+    challenges().delete(key)
+    return { status: 'expired' }
+  }
+
+  if (challenge.attempts >= OTP_MAX_ATTEMPTS) {
+    challenges().delete(key)
+    return { status: 'attempts_exceeded' }
+  }
+
+  const expected = Buffer.from(challenge.code)
+  const received = Buffer.from(code)
+  const matches =
+    expected.length === received.length && timingSafeEqual(expected, received)
+
+  if (!matches) {
+    challenge.attempts += 1
+
+    if (challenge.attempts >= OTP_MAX_ATTEMPTS) {
+      challenges().delete(key)
+      return { status: 'attempts_exceeded' }
+    }
+
+    return { status: 'invalid' }
+  }
+
+  challenges().delete(key)
+
+  return { status: 'ok', userId: challenge.userId }
+}

@@ -1,0 +1,1186 @@
+# Platform Features & Business Requirements
+
+## 1. Platform Overview
+
+The platform is a counterfeit-protection and customer-loyalty system.
+
+The company purchases products in production batches, generates QR codes and unique security codes, attaches them to physical products, and distributes those products through an external retailer network.
+
+Customers can scan products to:
+
+1. View basic product information.
+    
+2. Verify whether the product is genuine.
+    
+3. Join the loyalty program after successful verification.
+    
+4. Earn loyalty points for eligible product claims.
+    
+
+The platform also provides a public product catalogue, expert-written reviews, a loyalty shop, customer accounts, and an administrative dashboard.
+
+The platform initially supports two languages:
+
+- English (`en`)
+    
+- Arabic (`ar`)
+    
+
+All public-facing and administrative functionality must support both languages, including right-to-left Arabic and left-to-right English layouts.
+
+## 2. Product Catalogue
+
+Products represent the actual products sold by the company.
+
+Each product has:
+
+- Name.
+    
+- Slug.
+    
+- SKU.
+    
+- Description.
+    
+- Brand.
+    
+- Categories.
+    
+- Active/archived status.
+    
+
+Product name, slug, and description are localized. SKU and brand are not inherently language-dependent.
+
+Products exist independently of production batches.
+
+A product can appear in multiple batches.
+
+### Public functionality
+
+- Browse products.
+    
+- Search products.
+    
+- Filter products by category.
+    
+- View product details.
+    
+- Navigate to related reviews.
+    
+
+### Administrative functionality
+
+- Create products.
+    
+- Edit product information.
+    
+- Archive products.
+    
+- Manage product categories.
+    
+- Manage product translations.
+    
+
+A product can have one translation per supported locale. The same product must not be duplicated to support another language.
+
+Refer to `Data Model.md` for the product schema and translation relationships.
+
+## 3. Production & Batch Management
+
+### Batches
+
+A batch represents a production run.
+
+A batch can contain multiple items, and each item references one product.
+
+A batch can have a localized label. Its batch number and operational data are language-independent.
+
+### Items
+
+An item represents the inclusion of a product in a particular batch.
+
+An item defines:
+
+- The product being manufactured.
+    
+- The total physical production quantity.
+    
+- Whether the loyalty program is enabled.
+    
+- The loyalty points awarded per successful claim.
+    
+
+### Segments
+
+An item can be divided into multiple segments.
+
+A segment is a technical subdivision of an item used for QR-code and security-code generation.
+
+Each segment has:
+
+- A unique identity.
+    
+- A defined physical-unit quantity.
+    
+- A cryptographic key version.
+    
+- An algorithm version.
+    
+- An active or invalidated status.
+    
+
+Initial configuration:
+
+|Setting|Value|
+|---|---|
+|Maximum physical units per segment|50,000|
+|Security-code redundancy|10%|
+|Security-code length|4 characters|
+|Security-code alphabet|`A-Z`, `0-9`|
+|Code radix|36|
+
+The maximum segment size refers to physical units, not generated security codes.
+
+The segment's total code quantity includes the reserve codes calculated using the redundancy percentage.
+
+For example:
+
+- Physical quantity: 50,000.
+    
+- Redundancy: 10%.
+    
+- Reserve codes: 5,000.
+    
+- Total code quantity: 55,000.
+    
+- Valid code-slot range: `1..55,000`.
+    
+
+The code quantity must always be an integer, rounded up using `Math.ceil()`.
+
+Every integer in the resulting range must represent an allocated code slot. No undefined or unused gaps are permitted.
+
+## 4. QR Codes & Security Codes
+
+Every segment has one QR identity.
+
+All physical units belonging to the segment share the same QR URL.
+
+Each physical unit has its own unique four-character security code.
+
+The QR code identifies the segment, while the security code identifies the individual physical unit.
+
+### QR URL
+
+The public route is:
+
+`/verify/:segmentId`
+
+The segment identifier is already present in the URL.
+
+Opening the page retrieves basic product information through:
+
+`segment → item → product`
+
+The QR identifier does not itself prove authenticity.
+
+### Security-code generation
+
+Use a vetted AES-FF1 Format-Preserving Encryption implementation.
+
+The algorithm transforms a code-slot number into a random-looking four-character base-36 string.
+
+Requirements:
+
+- Fixed-length output of four characters.
+    
+- Alphabet `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`.
+    
+- Radix 36.
+    
+- Unique output for every distinct code slot within a segment.
+    
+- Deterministic generation.
+    
+- Reversible verification without storing every generated code.
+    
+- Segment-specific cryptographic context.
+    
+- Versioned key and algorithm configuration.
+    
+
+Derive segment-specific keys using HKDF-SHA256 from a master secret held outside the database.
+
+The master secret must never be exposed to the browser.
+
+Do not implement AES-FF1 manually, truncate encrypted values, or use modulo-based mappings that can introduce collisions.
+
+The full four-character domain contains 1,679,616 possible codes.
+
+### Printer exports
+
+The system must generate a complete printer export containing:
+
+- Segment identification.
+    
+- Physical unit number.
+    
+- Generated security code.
+    
+- Code-slot information needed for reconciliation.
+    
+
+The generated codes do not need to be permanently stored in the database.
+
+The export must be reproducible using the same segment identity, key version, algorithm version, and configuration.
+
+## 5. Redundancy & Replacement Codes
+
+The system generates reserve codes to handle:
+
+- Accidentally exposed security codes.
+    
+- Mistakenly unsealed products returned by retailers.
+    
+- Compromised or copied security codes.
+    
+- Other cases where a physical unit requires a replacement code.
+    
+
+Reserve codes must not represent additional physical products.
+
+### Code ranges
+
+For an item containing 50,000 physical units:
+
+- Original code slots: `1..50,000`.
+    
+- Reserve code slots: `50,001..55,000`.
+    
+
+The original code slots map directly to physical unit numbers.
+
+Reserve slots must be explicitly assigned to existing physical units.
+
+### Replacement workflow
+
+If unit 120 has a compromised security code:
+
+1. Invalidate the original security code.
+    
+2. Select an unused reserve code slot.
+    
+3. Assign that slot to physical unit 120.
+    
+4. Generate the replacement security code.
+    
+5. Print and attach the replacement code.
+    
+6. Ensure the original code can no longer authenticate.
+    
+
+A physical unit can only have one active security code at a time.
+
+A replacement code must resolve to the original physical unit, not a new unit.
+
+The assignment history must be preserved.
+
+The implementation requires a code-assignment structure, documented in the data model, to track reserve-slot assignments and their active/inactive state.
+
+## 6. Customer Verification
+
+### Customer journey
+
+1. Customer scans the product QR code.
+    
+2. The application opens `/verify/:segmentId`.
+    
+3. The application retrieves basic product information.
+    
+4. The customer sees the product information and a verification interface.
+    
+5. The customer enters the four-character security code.
+    
+6. The application verifies the code.
+    
+7. The application displays whether the product is genuine.
+    
+8. If the product is genuine and eligible, the customer can join the loyalty program.
+    
+
+### Verification process
+
+The backend must:
+
+1. Resolve the segment.
+    
+2. Confirm that the segment exists.
+    
+3. Confirm that the segment is active.
+    
+4. Validate the security-code format.
+    
+5. Load the segment's key and algorithm versions.
+    
+6. Derive the appropriate segment key.
+    
+7. Decrypt the security code using AES-FF1.
+    
+8. Confirm that the resulting code slot belongs to the segment's valid range.
+    
+9. Resolve the code slot to its physical unit:
+    
+    - Original slot: direct mapping.
+        
+    - Reserve slot: active code assignment.
+        
+10. Check whether the physical unit is invalidated.
+    
+11. Check whether the physical unit has already been claimed.
+    
+12. Record the verification attempt.
+    
+13. Return the verification result.
+    
+
+A successful verification identifies one physical unit.
+
+A valid security code alone does not mean the unit has been claimed.
+
+### Verification history
+
+Every submitted verification attempt must be recorded.
+
+Record:
+
+- Segment.
+    
+- Resolved unit number, if available.
+    
+- Success/failure.
+    
+- Attempt timestamp.
+    
+- User agent.
+    
+- IP address.
+    
+- Failure reason.
+    
+
+Possible failure reasons:
+
+- `invalid_security_code`
+    
+- `invalid_segment`
+    
+- `invalidated_segment`
+    
+- `invalidated_unit`
+    
+- `already_claimed`
+    
+
+The unit number is nullable because an invalid security code may not resolve to a physical unit.
+
+Verification history must be separate from claims.
+
+## 7. Product Invalidation
+
+The system supports invalidating individual physical units and entire segments.
+
+### Individual unit invalidation
+
+An individual physical unit can be invalidated because of:
+
+- Theft.
+    
+- Excessive scans.
+    
+- Suspected counterfeit.
+    
+- Manual administrative action.
+    
+
+The invalidation record contains:
+
+- Segment.
+    
+- Physical unit number.
+    
+- Reason.
+    
+- Optional notes.
+    
+- Creation timestamp.
+    
+- Administrator responsible.
+    
+
+Once invalidated:
+
+- All security codes assigned to that physical unit must stop authenticating.
+    
+- Future claims must be rejected.
+    
+- Historical verification attempts and claims must remain intact.
+    
+
+Replacing a security code does not reverse the physical unit's invalidation.
+
+### Segment-wide invalidation
+
+An administrator can invalidate an entire segment.
+
+This is handled by changing the segment status.
+
+When invalidated:
+
+- Every physical unit in the segment becomes invalid.
+    
+- Original codes stop working.
+    
+- Reserve codes stop working.
+    
+- Future verification attempts must fail.
+    
+- Future claims must be rejected.
+    
+
+Do not create thousands of individual invalidation records when invalidating an entire segment.
+
+## 8. Claims & Loyalty Program
+
+The loyalty program incentivizes customers to consistently scan and verify the products they purchase.
+
+A claim represents a customer successfully claiming one physical product unit.
+
+### Claim flow
+
+After a successful verification:
+
+1. Offer the customer the option to join the loyalty program.
+    
+2. Ask for their phone number.
+    
+3. Validate and normalize the Saudi phone number.
+    
+4. Find an existing user by phone number.
+    
+5. If no user exists, create a provisional user.
+    
+6. Associate the claim with the customer.
+    
+7. Award loyalty points if the item's loyalty program is enabled.
+    
+
+### Claim constraints
+
+A physical unit can only be claimed once.
+
+Enforce:
+
+`UNIQUE (segment_id, unit_number)`
+
+This must be a database constraint, not merely an application-level check.
+
+The claim and its corresponding loyalty transaction must be committed atomically.
+
+Store the points awarded on the claim as a historical snapshot.
+
+If loyalty is disabled for an item, successful verification must still work, but no loyalty points should be awarded.
+
+### User registration
+
+Users can enter the platform through different paths:
+
+- Customer joining the loyalty program.
+    
+- Standard account registration.
+    
+- Administrative account creation.
+    
+
+A provisional user can later complete registration.
+
+Preserve existing user data and claims when upgrading a provisional account.
+
+Phone numbers and email addresses must be normalized and unique when present.
+
+## 9. Users & Accounts
+
+The platform supports customers, editors, administrators, and other operational users.
+
+A user can have:
+
+- Email.
+    
+- Phone number.
+    
+- Full name.
+    
+- Password hash, when applicable.
+    
+- Email verification status.
+    
+- Phone verification status.
+    
+- Registration status.
+    
+- Account status.
+    
+- Available loyalty points.
+    
+- Assigned role/class.
+    
+
+Account statuses:
+
+- `active`
+    
+- `suspended`
+    
+- `disabled`
+    
+
+Registration statuses:
+
+- `provisional`
+    
+- `registered`
+    
+
+Customers can access:
+
+- Account overview.
+    
+- Profile management.
+    
+- Loyalty points balance.
+    
+- Loyalty transactions.
+    
+- Claimed products.
+    
+- Purchased rewards and inventory.
+    
+- Order history.
+    
+
+### Authentication requirements
+
+Sign-in depends on the account type:
+
+- Staff sign in with an email address. Staff accounts are created by administrators.
+- Customers sign in with a Saudi mobile phone number. Customer accounts are created through a successful product claim.
+- There is no public self-registration route for either staff or customers.
+- An identifier that does not match an active account cannot sign in.
+
+For the initial implementation:
+
+- Accept syntactically valid email addresses.
+    
+- Support Saudi mobile phone numbers only.
+    
+- Phone numbers must use international format, such as `+966596784528`.
+    
+- Normalize identifiers before looking up users.
+    
+- Actual OTP, email, or SMS delivery is not required. The server logs the OTP as a development placeholder.
+    
+- A successful login preserves a safe internal redirect target so users return to the page they requested.
+    
+
+Simulated authentication must not incorrectly mark an email address or phone number as genuinely verified. Actual verification state must remain distinct from the placeholder login process.
+
+## 10. Reviews & Editorial Content
+
+The platform has an editorial section called **Reviews**.
+
+Experts write reviews about:
+
+- Individual products.
+    
+- Product categories.
+    
+- Relevant product-related subjects.
+    
+
+Review content is localized. Each review can have separate titles, slugs, descriptions, and editorial content for each supported locale.
+
+### Public functionality
+
+- Browse reviews.
+    
+- Search reviews.
+    
+- Filter by category.
+    
+- View individual reviews.
+    
+- Navigate to related products.
+    
+
+### Administrative functionality
+
+- Create reviews.
+    
+- Edit reviews.
+    
+- Publish reviews.
+    
+- Archive reviews.
+    
+- Manage categories and metadata.
+    
+- Manage review translations.
+    
+
+### Nuxt Studio
+
+Editors will use Nuxt Studio to create and manage review content.
+
+Media assets are stored in Cloudflare R2.
+
+The editorial system should keep review content and transactional business data appropriately separated.
+
+A review must not be considered fully published for a locale unless its required localized content is available.
+
+## 11. Categories
+
+Categories organize the public product catalogue and review content.
+
+Category names, slugs, and descriptions are localized.
+
+A category is a single entity shared across locales, not a separate category per language.
+
+### Administrative functionality
+
+- Create categories.
+    
+- Edit categories.
+    
+- Archive categories.
+    
+- Manage associated products and reviews.
+    
+- Manage category translations.
+    
+
+### Public functionality
+
+- Browse categories.
+    
+- Filter products and reviews by category.
+    
+
+## 12. Localization
+
+Localization is a foundational platform requirement, not a later enhancement.
+
+The initial supported locales are:
+
+|Locale|Language|Direction|
+|---|---|---|
+|`en`|English|LTR|
+|`ar`|Arabic|RTL|
+
+The platform must support both locales across public pages, customer accounts, verification, the loyalty shop, and the administrative dashboard.
+
+### User interface translations
+
+All predefined user-facing interface text must be localized.
+
+This includes:
+
+- Page titles and headings.
+    
+- Buttons and form labels.
+    
+- Navigation menus.
+    
+- Table columns and filters.
+    
+- Validation messages.
+    
+- Empty states.
+    
+- Loading states.
+    
+- Error and success messages.
+    
+- Status labels.
+    
+- Notifications.
+    
+- Confirmation dialogs.
+    
+- Authentication messages.
+    
+
+Do not hardcode user-facing interface strings in Vue components.
+
+Use centralized locale message files as the source of truth for predefined interface text.
+
+### Language selection and routing
+
+Use Nuxt i18n for locale management and localized routing.
+
+The platform must:
+
+- Support English and Arabic routes.
+    
+- Preserve the selected locale during navigation.
+    
+- Display the appropriate text direction for the active locale.
+    
+- Use English as the configured fallback locale.
+    
+- Validate server-side locale values against the supported locale list.
+    
+
+Localized public URLs should use localized slugs where applicable. For example:
+
+- `/en/products/face-wash`
+    
+- `/ar/products/غسول-الوجه`
+    
+
+Use one set of application pages with locale-aware routing. Do not duplicate page implementations for each language.
+
+### Database content translations
+
+User-facing content stored in the database must use relational translation records rather than JSON translation blobs or duplicated parent entities.
+
+The following entities require translations:
+
+|Entity|Localized fields|
+|---|---|
+|Products|Name, slug, description|
+|Batches|Label|
+|Reviews|Title, slug, description, editorial content reference|
+|Categories|Name, slug, description|
+|Shop items|Name, description, redemption instructions|
+
+Each parent entity can have one translation per supported locale.
+
+Localized slugs must be unique within their locale.
+
+Operational identifiers, enums, permission keys, security-code data, and business logic must remain language-independent.
+
+User-provided data, such as names and profile information, must not be automatically translated.
+
+### Translation availability and fallback
+
+English is the fallback locale when a translation is unavailable.
+
+Fallback must not result in silently missing content or blank pages.
+
+Publishing must be blocked for a locale when its required translation is incomplete.
+
+The application should clearly distinguish between:
+
+- Content that has a translation in the active locale.
+    
+- Content being displayed through the fallback locale.
+    
+
+The fallback mechanism must not create duplicate database entities or alter the original content.
+
+### RTL and LTR support
+
+The interface must adapt to the active locale's writing direction.
+
+Requirements:
+
+- Arabic pages use RTL direction.
+    
+- English pages use LTR direction.
+    
+- Use CSS logical properties instead of hardcoded left/right positioning wherever possible.
+    
+- Navigation, forms, tables, dialogs, icons, and layouts must be tested in both directions.
+    
+- Locale-aware date, number, and currency formatting must be used where applicable.
+    
+
+### Notifications
+
+Notifications must store a notification type and structured data rather than a fixed English or Arabic sentence.
+
+The application should render notification text using the active locale's message files.
+
+## 13. Loyalty Shop
+
+The platform includes a shop where customers can redeem loyalty points.
+
+Shop item types:
+
+- Coupon.
+    
+- Voucher.
+    
+- Gift card.
+    
+- Physical item.
+    
+- Other.
+    
+
+Each shop item can have:
+
+- Name.
+    
+- Description.
+    
+- Redemption instructions.
+    
+- Image.
+    
+- Type.
+    
+- Stock quantity, if stock tracking is enabled.
+    
+- Price in loyalty points.
+    
+- Status.
+    
+
+Name, description, and redemption instructions are localized.
+
+Customers can:
+
+- Browse available rewards.
+    
+- View item details.
+    
+- Redeem points.
+    
+- View purchase history.
+    
+- View their inventory.
+    
+- Redeem available rewards.
+    
+
+### Administrative functionality
+
+- Manage shop items.
+    
+- Manage shop item translations.
+    
+- Manage stock.
+    
+- View orders.
+    
+- Manage inventory.
+    
+- View loyalty transactions.
+    
+
+### Loyalty transactions
+
+Every points movement must be represented in the loyalty transaction ledger.
+
+Transaction types:
+
+- Product verification earning.
+    
+- Shop purchase.
+    
+- Shop refund.
+    
+- Manual adjustment.
+    
+
+Available points are calculated from earned points, redeemed points, and adjustments.
+
+Any stored balance must remain consistent with the transaction ledger.
+
+## 14. Notifications
+
+The platform supports user notifications.
+
+Users can view their notifications and whether they have been seen.
+
+Notifications can later support:
+
+- Loyalty events.
+    
+- Claim confirmations.
+    
+- Order updates.
+    
+- Account events.
+    
+- Administrative announcements.
+    
+
+Actual email/SMS delivery is not required in the initial implementation.
+
+Notification messages must be rendered in the user's active locale using the notification type and structured data.
+
+## 15. Administrative Dashboard
+
+The admin dashboard is the operational control center.
+
+It must provide access to:
+
+- Dashboard statistics.
+    
+- Products.
+    
+- Batches.
+    
+- Items.
+    
+- Segments.
+    
+- Security-code generation and exports.
+    
+- Reserve-code assignments.
+    
+- Verifications.
+    
+- Claims.
+    
+- Invalidations.
+    
+- Users.
+    
+- Classes and permissions.
+    
+- Reviews.
+    
+- Categories.
+    
+- Loyalty shop.
+    
+- Orders.
+    
+- Inventory.
+    
+- Loyalty transactions.
+    
+
+Administrators should be able to navigate from a batch to its items, from an item to its segments, and from a segment to its verification history, claims, and invalidations.
+
+All administrative functionality must be available in English and Arabic.
+
+Administrative forms and tables must use localized labels, validation messages, status labels, and feedback messages.
+
+## 16. Role-Based Permissions
+
+The platform uses a predefined class-based permission system.
+
+Classes define which operations a user is allowed to perform.
+
+Examples include:
+
+- Reading and managing products.
+    
+- Reading and managing batches.
+    
+- Managing batch items and segments.
+    
+- Generating security codes.
+    
+- Assigning replacement codes.
+    
+- Reading and revoking tokens/segments.
+    
+- Reading verification history.
+    
+- Managing claims and invalidations.
+    
+- Managing users.
+    
+- Assigning roles.
+    
+- Managing reviews and categories.
+    
+- Managing shop items.
+    
+- Reading orders and inventory.
+    
+- Adjusting loyalty transactions.
+    
+
+Permissions must be enforced on the backend for every protected operation.
+
+Frontend navigation and UI visibility should reflect permissions, but they are not security boundaries.
+
+### Root permission
+
+A root class has unrestricted access.
+
+Users cannot modify users at the same permission level or users with root privileges. Root users can perform all administrative operations.
+
+The database permission model, TypeScript permission types, and predefined classes must have one consistent source of truth.
+
+Permission identifiers must remain language-independent. Permission labels displayed in the interface must be localized.
+
+## 17. Initial Implementation Priorities
+
+Implement the platform incrementally in the following order.
+
+### Phase 1 — Infrastructure
+
+- Environment validation.
+    
+- PostgreSQL connection.
+    
+- Drizzle ORM.
+    
+- Database schemas and migrations.
+    
+- ESLint and Prettier.
+    
+- Typechecking and build scripts.
+    
+- Custom commit script.
+    
+- Basic Nuxt UI layout.
+    
+- Nuxt i18n configuration.
+    
+- English and Arabic locale configuration.
+    
+- RTL/LTR support and locale-aware formatting.
+    
+
+### Phase 2 — Authentication & Authorization
+
+- Email login placeholder.
+    
+- Saudi phone login placeholder.
+    
+- User creation and lookup.
+    
+- Provisional and registered account handling.
+    
+- Classes and permissions.
+    
+- Server-side permission enforcement.
+    
+- Localized authentication and validation messages.
+    
+
+### Phase 3 — Product & Production Management
+
+- Product management.
+    
+- Product translations.
+    
+- Batch management.
+    
+- Batch translations.
+    
+- Batch items.
+    
+- Segment management.
+    
+- Production quantity validation.
+    
+- Localized administrative interfaces.
+    
+
+### Phase 4 — Verification Engine
+
+- Shared verification configuration.
+    
+- AES-FF1 integration.
+    
+- Segment-specific key derivation.
+    
+- Deterministic security-code generation.
+    
+- Printer exports.
+    
+- Reserve-code allocation and replacement.
+    
+- Public verification page.
+    
+- Verification history.
+    
+- Individual and segment-wide invalidation.
+    
+- Localized verification experience.
+    
+
+### Phase 5 — Claims & Loyalty
+
+- Customer claim flow.
+    
+- Provisional user creation.
+    
+- Duplicate claim prevention.
+    
+- Loyalty transaction ledger.
+    
+- Points awarding.
+    
+- Localized claim and loyalty messages.
+    
+
+### Phase 6 — Public Content
+
+- Public product catalogue.
+    
+- Categories and category translations.
+    
+- Reviews and review translations.
+    
+- Localized public content routes.
+    
+- Nuxt Studio integration.
+    
+- Cloudflare R2 media integration.
+    
+
+### Phase 7 — Loyalty Shop
+
+- Shop items and translations.
+    
+- Orders.
+    
+- Stock management.
+    
+- Customer inventory.
+    
+- Redemption flow.
+    
+- Refunds and loyalty transactions.
+    
+- Localized shop experience.
+    
+
+### Phase 8 — Administration & Reporting
+
+- Dashboard statistics.
+    
+- Global verification and claim reporting.
+    
+- Invalidation management.
+    
+- User activity.
+    
+- Operational reporting.
+    
+- Complete English and Arabic administrative experience.
+    
+
+## 18. Source of Truth
+
+Use the following documents together:
+
+- `Architecture/Initialization.md` — technical stack, conventions, infrastructure, and development workflow.
+    
+- `Architecture/Features.md` — functional requirements and business processes.
+    
+- `Architecture/Data Model.md` — entities, fields, relationships, and database constraints.
+    
+
+When implementing a feature, consult all relevant documents first.
+
+If an implementation decision changes a business rule or data relationship, update the appropriate documentation rather than allowing the code and specifications to drift apart.
