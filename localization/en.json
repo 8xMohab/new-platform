@@ -322,12 +322,12 @@
     },
     "form": {
       "title": "Verify your product",
-      "description": "Enter the four-character security code printed on your product to check whether it is genuine.",
+      "description": "Enter the six-character security code printed on your product to check whether it is genuine.",
       "label": "Security code",
-      "placeholder": "K8Q2",
-      "hint": "Four characters from A-Z and 0-9.",
+      "placeholder": "K8Q2M4",
+      "hint": "Six characters from A-Z and 0-9.",
       "submit": "Verify product",
-      "empty": "Enter the four-character security code."
+      "empty": "Enter the six-character security code."
     },
     "result": {
       "successTitle": "Original product verified",

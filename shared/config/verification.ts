@@ -11,7 +11,7 @@ export const verificationConfig = {
   /** Maximum physical units per segment (not counting reserve codes). */
   maxSegmentSize: 50_000,
   redundancyPercentage: 10,
-  securityCodeLength: 4,
+  securityCodeLength: 6,
   securityCodeAlphabet: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   securityCodeRadix: 36,
   /** Versions stamped on newly created segments. */

@@ -118,11 +118,11 @@ export function resolveSecurityCodeUnit(
 }
 
 /**
- * Verifies a four-character security code for a segment and records every
- * attempt. Claiming is independent from verification, so a claimed unit still
- * verifies successfully and reports its claim status and successful scan
- * history. A missing segment is recorded with a null segment reference because
- * the route identity does not resolve to a stored segment.
+ * Verifies a security code for a segment and records every attempt. Claiming
+ * is independent from verification, so a claimed unit still verifies
+ * successfully and reports its claim status and successful scan history. A
+ * missing segment is recorded with a null segment reference because the route
+ * identity does not resolve to a stored segment.
  */
 export async function verifySecurityCode(
   input: VerifySecurityCodeInput,

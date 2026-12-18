@@ -155,7 +155,7 @@ Initial configuration:
 |---|---|
 |Maximum physical units per segment|50,000|
 |Security-code redundancy|10%|
-|Security-code length|4 characters|
+|Security-code length|6 characters|
 |Security-code alphabet|`A-Z`, `0-9`|
 |Code radix|36|
 
@@ -186,7 +186,7 @@ Every segment has one QR identity.
 
 All physical units belonging to the segment share the same QR URL.
 
-Each physical unit has its own unique four-character security code.
+Each physical unit has its own unique six-character security code.
 
 The QR code identifies the segment, while the security code identifies the individual physical unit.
 
@@ -208,11 +208,11 @@ The QR identifier does not itself prove authenticity.
 
 Use a vetted AES-FF1 Format-Preserving Encryption implementation.
 
-The algorithm transforms a code-slot number into a random-looking four-character base-36 string.
+The algorithm transforms a code-slot number into a random-looking six-character base-36 string.
 
 Requirements:
 
-- Fixed-length output of four characters.
+- Fixed-length output of six characters.
     
 - Alphabet `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`.
     
@@ -235,7 +235,7 @@ The master secret must never be exposed to the browser.
 
 Do not implement AES-FF1 manually, truncate encrypted values, or use modulo-based mappings that can introduce collisions.
 
-The full four-character domain contains 1,679,616 possible codes.
+The full six-character domain contains 2,176,782,336 possible codes.
 
 ### Printer exports
 
@@ -321,7 +321,7 @@ The implementation requires a code-assignment structure, documented in the data 
     
 4. The customer sees the product information and a verification interface.
     
-5. The customer enters the four-character security code.
+5. The customer enters the six-character security code.
     
 6. The application verifies the code.
     

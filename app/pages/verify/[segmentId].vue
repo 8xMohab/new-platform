@@ -648,7 +648,7 @@ useSeoMeta({
               <UInput
                 v-model="securityCodeInput"
                 type="text"
-                maxlength="4"
+                maxlength="6"
                 autocomplete="off"
                 autocapitalize="characters"
                 spellcheck="false"

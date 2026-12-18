@@ -6,7 +6,7 @@ The product verification system allows customers to verify individual physical p
 
 - A public QR URL identifying a segment.
     
-- A unique four-character security code printed on each physical unit.
+- A unique six-character security code printed on each physical unit.
     
 
 All units belonging to the same segment share the same QR URL, but each unit has its own security code.
@@ -54,7 +54,7 @@ Initial configuration:
 export const verificationConfig = {
   maxSegmentSize: 50_000,
   redundancyPercentage: 10,
-  securityCodeLength: 4,
+  securityCodeLength: 6,
   securityCodeAlphabet: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
   securityCodeRadix: 36,
 } as const;
@@ -101,13 +101,13 @@ The maximum segment size refers to physical units, not the total number of gener
 
 ### Requirements
 
-Every physical unit must have a unique, four-character security code.
+Every physical unit must have a unique, six-character security code.
 
 The code must:
 
 - Contain only `A-Z` and `0-9`.
     
-- Always be exactly four characters.
+- Always be exactly six characters.
     
 - Look random and have no visible sequential relationship to the physical unit number.
     
@@ -121,7 +121,7 @@ The code must:
 The total available code space is:
 
 ```
-36^4 = 1,679,616 possible codes
+36^6 = 2,176,782,336 possible codes
 ```
 
 ### Algorithm
@@ -141,16 +141,16 @@ Physical/code slot number
     AES-FF1
         |
         v
-Four-character security code
+Six-character security code
 ```
 
-For example, a sequential number such as `0001` could produce a code like `K8Q2`, while `0002` produces an entirely different-looking code.
+For example, a sequential number such as `0001` could produce a code like `K8Q2M4`, while `0002` produces an entirely different-looking code.
 
-The output remains four characters and belongs to the same base-36 alphabet.
+The output remains six characters and belongs to the same base-36 alphabet.
 
 ### Mapping rules
 
-Use the full four-character base-36 domain as the FPE domain.
+Use the full six-character base-36 domain as the FPE domain.
 
 Do not truncate encrypted values, use modulo operations, or implement a custom conversion that can introduce collisions or bias.
 
@@ -166,7 +166,7 @@ For a segment containing 50,000 physical units and 10% redundancy:
 1 .. 55,000
 ```
 
-FF1 encrypts these values into unique four-character codes.
+FF1 encrypts these values into unique six-character codes.
 
 When decrypting, the resulting number must be checked against the segment's valid code range.
 
@@ -330,7 +330,7 @@ The customer can navigate to `/products` for full product information. That func
 
 ### Verification interaction
 
-The customer enters their four-character security code.
+The customer enters their six-character security code.
 
 The application submits it to the verification endpoint.
 
@@ -340,7 +340,7 @@ Conceptually:
 POST /api/verify/:segmentId
 
 {
-  "securityCode": "K8Q2"
+  "securityCode": "K8Q2M4"
 }
 ```
 
@@ -354,7 +354,7 @@ POST /api/verify/:segmentId
     
 4. Validate the security code format:
     
-    - Exactly four characters.
+    - Exactly six characters.
         
     - Only characters from `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`.
         
@@ -477,7 +477,7 @@ POST /api/claims/request-otp
 
 {
   "segmentId": "<segment-id>",
-  "securityCode": "K8Q2",
+  "securityCode": "K8Q2M4",
   "phone": "+9665XXXXXXXX"
 }
 
@@ -617,10 +617,10 @@ Keep verification history separate from claims. A unit can be verified multiple 
 |Maximum physical units per segment|50,000|
 |Redundancy percentage|10%|
 |Maximum generated codes per segment|55,000|
-|Security code length|4 characters|
+|Security code length|6 characters|
 |Alphabet|`A-Z`, `0-9`|
 |Radix|36|
-|Total possible codes|1,679,616|
+|Total possible codes|2,176,782,336|
 |Code-generation algorithm|AES-FF1|
 |Key derivation|HKDF-SHA256|
 
