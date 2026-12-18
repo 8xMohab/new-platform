@@ -137,12 +137,55 @@
     "detail": {
       "back": "All products",
       "categoriesLabel": "Categories",
+      "content": {
+        "title": "More about this product"
+      },
       "reviews": {
         "title": "Reviews from the same category",
         "description": "Expert reviews about products in this category.",
         "emptyTitle": "No reviews yet",
         "emptyDescription": "Expert reviews about products in this category will appear here once they are published."
       }
+    },
+    "management": {
+      "eyebrow": "Content management",
+      "title": "Product content",
+      "description": "Manage each product's translations and link its long-form Markdown content.",
+      "searchPlaceholder": "Search by name, SKU, brand, or slug…",
+      "errorTitle": "Products could not be loaded",
+      "emptyTitle": "No products yet",
+      "emptyDescription": "Products will appear here once they are created.",
+      "noResultsTitle": "No matching products",
+      "noResultsDescription": "Try a different search term.",
+      "sku": "SKU",
+      "brand": "Brand",
+      "status": "Status",
+      "active": "Active",
+      "archived": "Archived",
+      "noTranslations": "No translations",
+      "edit": "Manage content",
+      "updated": "Last updated {date}",
+      "back": "All products",
+      "editTitle": "Edit product content",
+      "productInfo": "Product information",
+      "contentEnabled": "Detailed Markdown content",
+      "contentHint": "Create and edit this file in Nuxt Studio. Development indexes content changes automatically.",
+      "contentPreview": "Content preview",
+      "contentMissing": "No Markdown document was found at this path yet.",
+      "openStudio": "Open Nuxt Studio",
+      "studioDevHint": "Use the Nuxt Studio button in the bottom-left corner to edit Markdown content in development.",
+      "name": "Name",
+      "slug": "Slug",
+      "description": "Short description",
+      "required": "Fill in the name, slug, and short description, or clear the translation entirely.",
+      "save": "Save translations",
+      "saved": "Product translations were saved."
+    },
+    "errors": {
+      "notFound": "This product does not exist.",
+      "slugTaken": "This slug is already used by another product in the same language.",
+      "contentPathInvalid": "The content path must follow products/[product-id]/[locale].md.",
+      "contentNotFound": "No Markdown document exists at that content path. Create it in Nuxt Studio first."
     }
   },
   "batches": {

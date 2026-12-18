@@ -19,7 +19,7 @@ Do not infer complete business requirements from this memory file.
 
 ## Current milestone
 
-**Phase 1 foundation and database, Phase 2 authentication, the navigation shell, the public product pages, production batches/items/segments, the basic verification engine, the customer claiming flow with phone OTP and loyalty points, and QR/security-code printer exports are complete. Next up are invalidation/replacement management and the remaining administrative tools.**
+**Phase 1 foundation and database, Phase 2 authentication, the navigation shell, the public product pages, production batches/items/segments, the basic verification engine, the customer claiming flow with phone OTP and loyalty points, QR/security-code printer exports, and multilingual product content are complete. Next up are invalidation/replacement management, the review feature, and the remaining administrative tools.**
 
 The repository began as the minimal Nuxt starter. The foundation was added without recreating the application.
 
@@ -38,9 +38,10 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 | Permission registry               | Initialized                                     | `shared/permissions.ts` is the single source of truth for permission keys                                                                                                                                                                |
 | Authentication/authorization      | Initialized and smoke-tested                    | OTP login, sealed sessions, root user, route guards, permission-aware navigation                                                                                                                                                         |
 | Public product pages              | Implemented and verified                        | Catalogue with infinite scroll, product detail page, English fallback, keyset paging                                                                                                                                                     |
-| Product and production features   | Batch and segment tools in place                | Public product pages, batches, items page, item deletion, and segment deactivation done; product admin pages, catalogue search, and filtering pending                                                                                    |
+| Product and production features   | Batch and segment tools in place                | Public product pages, batches, items page, item deletion, segment deactivation, and product content management done; product creation/edit, catalogue search, and filtering pending                                                      |
 | Verification and loyalty features | Verification, claims, loyalty, and exports done | AES-FF1/HKDF verification, public verify page, phone-OTP claiming, provisional customers, transactional points, and QR/security-code ZIP exports done; invalidations, reserve assignments, and admin verification/claim listings pending |
-| Nuxt Studio and Cloudflare R2     | Not started                                     | Later editorial/media milestone                                                                                                                                                                                                          |
+| Editorial content and Studio      | Product content done; reviews infrastructure    | Nuxt Content collections, Git-managed Markdown, Nuxt Studio module, product translation/content admin pages; review UI and publication workflow pending                                                                                  |
+| Cloudflare R2                     | Not started                                     | Later media milestone                                                                                                                                                                                                                    |
 
 ## Important foundation files
 
@@ -99,6 +100,12 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - `server/services/segments.ts` — segment deactivation with row lock
 - `server/api/admin/items/[id].get.ts`, `server/api/admin/items/[id].delete.ts`, `server/api/admin/segments/[id]/deactivate.post.ts` — item/segment APIs guarded by `batches_read`, `batches_update`, and `tokens_revoke`
 - `app/composables/useApiError.ts` — maps stable API error codes to localized messages
+- `app/composables/useEditorialContent.ts` — resolves a database content path against the `products` or `reviews` Nuxt Content collection
+- `shared/utils/content.ts` — content-path construction, parsing, and Nuxt Content query-path conversion
+- `content.config.ts`, `content/products/`, `content/reviews/` — Nuxt Content collections and Git-managed Markdown
+- `app/pages/admin/products/index.vue`, `app/pages/admin/products/[id]/edit.vue` — product content listing and per-locale translation/content editor
+- `server/api/admin/products/`, `server/services/admin-products.ts` — permission-guarded product content APIs and translation/content persistence
+- `app/assets/css/editorial.css` — shared long-form Markdown typography
 - `shared/config/locales.ts` — single source of truth for locale metadata and validation
 - `localization/en.json` — English UI messages
 - `localization/ar.json` — Arabic UI messages
@@ -163,6 +170,13 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - The catalogue pages with keyset cursors on `(created_at, id)`, both truncated to milliseconds so rows sharing a millisecond are never skipped. Do not switch it to offset paging.
 - The product page's review section lists published reviews linked to any of the product's categories. Reviews linked directly through `review_products` are not included yet, and there are no published reviews or review detail page yet (the route is a placeholder).
 - Product images are a CSS placeholder in `ProductImage.vue`; the products table has no image column yet. R2 and an R2 simulator for development are planned.
+- Nuxt Content and Nuxt Studio are installed. The `products` and `reviews` collections read Git-managed Markdown from `content/<collection>/**/*.md`, and the content index uses Node's native SQLite connector (`.data/content/contents.sqlite`, Git-ignored).
+- Editorial Markdown is edited through Nuxt Studio and committed to Git; the application never writes content files at runtime. Development exposes Studio through its injected floating element. The `/_studio` admin route requires repository and authentication configuration, so production Studio setup is still pending.
+- Content paths are stored per translation (`product_translations.content_path`; `review_translations.content_path` already existed) and follow `<collection>/<entity-id>/<locale>.md`, using stable entity IDs rather than slugs. Product content is optional: a null path or a missing document renders the product without detailed content. A product content path must resolve to an indexed Markdown document before it can be linked.
+- `useEditorialContent()` centralises content-path resolution for both collections. Review content infrastructure is configured, but no review UI or publication workflow is implemented yet; the existing review schema is unchanged.
+- Admin product content pages require `products_read`, and saving requires `products_update`. The save API replaces the product's translation set, enforces one translation per locale, and maps duplicate locale slugs to `409 PRODUCTS_SLUG_TAKEN`.
+- Two demo products have English and Arabic Markdown examples. `db:seed:demo-products` preserves existing content links when refreshing translations. Demo Markdown is keyed by the local demo product IDs, so a fresh database with new IDs needs new example files.
+- Nuxt Studio addresses content by its document path (`/products/<product-id>/<locale>`). A sibling catch-all page (`app/pages/products/[...path].vue`) redirects those editorial paths to the canonical localized product slug, and `[slug].vue` canonicalizes one-segment ID URLs. Content paths stay ID-based as the architecture guide requires.
 - The local database currently holds the demo catalogue (4 categories, 18 products, two without an Arabic translation). Remove it with `pnpm db:seed:demo-products -- --clean`.
 - Batches: the batch number is entered by staff and must be unique (`409 BATCHES_NUMBER_TAKEN`). The batch list is a plain card grid capped at 100 batches until paging and filtering exist.
 - Adding a product to a batch creates the item and its segments in one transaction. The quantity is split by `splitQuantityIntoSegments()` into segments of at most `verificationConfig.maxSegmentSize` (50,000). Each new segment is stamped with `currentKeyVersion` and `currentAlgorithmVersion`.
@@ -171,13 +185,13 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - Segments cannot be deleted directly. Deactivating a segment sets `status = false`; this invalidates every unit in the segment and preserves its history. Segment deactivation requires `tokens_revoke`; viewing requires `batches_read`.
 - An item can be deleted only when none of its segments has a claim, verification, or invalidation, and its batch is active. Deleting an item removes the item and all of its segments in one transaction. Deletion requires `batches_update`, locks the item's segments before the item, and rejects archived batches (`ITEMS_BATCH_ARCHIVED`) or history (`ITEMS_HAS_RECORDS`).
 - Security codes use `@noble/ciphers` FF1 over the full six-character base-36 domain, mapping code slots `1..codeQuantity` directly to encrypted codes. Per-segment keys are derived with HKDF-SHA256 from the versioned master secret, binding key version, algorithm version, and segment ID. Algorithm version 1 is the only implemented configuration; unknown versions or missing key versions fail rather than silently verifying.
-- `POST /api/verify/:segmentId` accepts `{ securityCode }` and returns `{ success, failureReason, claimed, scanCount, scanDates }` without exposing unit numbers or slots. Verification is independent from claiming: anyone can verify a unit any number of times, including after it has been claimed. Every attempt is recorded in `verifications`, including invalid/malformed codes, invalidated segments, invalidated units, and nonexistent segments (recorded with `segment_id = null`). Successful attempts for a resolved unit form its public scan history (count and dates). `GET /api/verify/:segmentId?locale=...` returns basic product info with active-locale → English fallback and `404 SEGMENTS_NOT_FOUND` for a missing segment.
+- `POST /api/verify/:segmentId` accepts `{ securityCode }` and returns `{ success, failureReason, claimed, scanCount, scanDates }` without exposing unit numbers or slots. Verification is independent from claiming: anyone can verify a unit any number of times, including after it has been claimed. Every attempt is recorded in `verifications`, including invalid/malformed codes, invalidated segments, invalidated units, and nonexistent segments (recorded with `segment_id = null`). Successful attempts for a resolved unit form its public scan history (count and dates). `GET /api/verify/:segmentId?locale=...` returns basic product info with active-locale → English fallback and `404 SEGMENTS_NOT_FOUND` for a missing segment. The response also includes the resolved translation's `contentPath`, and the verify page renders the product's long-form Markdown below the verification and claim forms.
 - Claiming uses two public endpoints: `POST /api/claims/request-otp` accepts `{ segmentId, securityCode, phone }`, checks code/unit eligibility and customer-account rules, normalizes the Saudi phone, and issues a six-digit claim OTP bound server-side to the segment and code. `POST /api/claims/verify-otp` accepts `{ phone, code }`, consumes the claim OTP, runs one transaction to recheck eligibility, find or create a provisional customer, insert the claim, record the loyalty transaction, and credit points, then loads the user and sets the session only after commit. A failed transaction rolls back a newly created customer and no session is established.
 - Claim error codes are `CLAIMS_PHONE_INVALID`, `CLAIMS_SEGMENT_INVALID`, `CLAIMS_SEGMENT_INVALIDATED`, `CLAIMS_INVALID_SECURITY_CODE`, `CLAIMS_UNIT_INVALIDATED`, `CLAIMS_ALREADY_CLAIMED`, `CLAIMS_PHONE_UNAVAILABLE`, and `CLAIMS_LOYALTY_DISABLED`. Staff phone numbers are rejected, inactive existing customers get `403 AUTH_ACCOUNT_INACTIVE`, and OTP failures reuse the login OTP error codes. Claim OTP challenges are separate from login OTP challenges.
 - Public verification info returns `loyaltyProgram`. When it is disabled, `/verify/:segmentId` still verifies successfully but does not show the claim section, and claim API requests are rejected with `409 CLAIMS_LOYALTY_DISABLED` both before OTP and again inside the claim transaction.
 - A successful claim shows a localized toast with the awarded loyalty points (or a generic claim success if zero points) before navigating to `/account`.
 - The verify page shows the unit's scan count and scan dates after successful verification, and escalates the result alert: success up to 10 scans, a warning above 10, and an error above 50 suggesting a possible fake product using a stolen code. When the unit is already claimed (or a claim attempt returns `CLAIMS_ALREADY_CLAIMED`), it hides the claim form while keeping verification available. A claim belongs to one customer; other visitors still verify successfully but cannot claim it again.
-- `server/db/migrations/` currently holds `0000_busy_prism`, `0001_numerous_warstar`, `0002_loyalty_program_points`, and `0003_verification_independent_from_claims`.
+- `server/db/migrations/` currently holds `0000_busy_prism`, `0001_numerous_warstar`, `0002_loyalty_program_points`, `0003_verification_independent_from_claims`, and `0004_product_content_path`.
 - New customers created by claiming remain `registration_status = provisional`, `phone_verified = false`, and `staff = false`; simulated OTP still does not mark an identifier as genuinely verified. Loyalty points are snapshotted on the claim and written as a `product_verification_earning` credit ledger entry only when the item's loyalty program is enabled and points are greater than zero.
 - The public `/verify/:segmentId` page renders basic product info, verifies the six-character code, shows localized failure reasons, and after success shows the unit's scan count and scan dates plus the claim form (phone then OTP) when the unit is unclaimed and loyalty is enabled, navigating to `/account` signed in after a claim. It supports English and Arabic RTL and was browser-smoke-tested in both locales.
 - Item pages show a download control for all segments and a download control on each segment card. Both require `batches_generate_tokens`; the API returns server-generated data and the browser creates the ZIP with JSZip. Exports include one QR SVG per segment (the shared public `/verify/:segmentId` URL) and `security-codes.csv` for physical unit code slots `1..quantity` only; reserve slots are excluded. Each segment folder also has `manifest.json` with metadata but not the raw SVG/CSV payloads.
@@ -185,6 +199,24 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - The item page download controls were browser-smoke-tested in English/Arabic with ZIP content checks on 2026-12-18; the verification endpoint and earlier item/segment flows were also smoke-tested with temporary rows removed afterward.
 
 ## Last verified state
+
+After the product content changes on 2026-12-19, all of these commands passed:
+
+```bash
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
+Product content was smoke-tested on 2026-12-19 with a temporary product and Markdown document removed afterward:
+
+- Migration `0004_product_content_path` was generated, renamed, and applied to add `product_translations.content_path`.
+- Admin content API checks covered the product list, customer permission rejection, translation detail, content-path convention enforcement, rejection of a missing Markdown document, saving translations with a linked document, public `contentPath` exposure, rendered Markdown on the public product page, and duplicate locale-slug rejection (`409 PRODUCTS_SLUG_TAKEN`). The unique-violation helper now walks Drizzle's wrapped error causes.
+- Browser checks covered the prefilled per-locale editor, the development Studio hint, live Markdown preview after enabling content, the save toast, persisted English/Arabic translation rows, public Markdown rendering, Arabic RTL and localization, mobile no-overflow, and no client exceptions or console errors.
+- English and Arabic demo product pages rendered their seeded Markdown, and the admin product search was verified to filter the card list.
+- Nuxt Studio content paths (`/products/<product-id>/<locale>`) and one-segment product-ID URLs were verified to redirect to the canonical localized product slug, for both English and Arabic.
+- Six verify-content checks confirmed the public verification info returns the resolved content path, the verify page renders the product Markdown as HTML below the verification form, and the Arabic page renders the Arabic content in RTL.
 
 After the verification/claim independence changes on 2026-12-18, all of these commands passed:
 

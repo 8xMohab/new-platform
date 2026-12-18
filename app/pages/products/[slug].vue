@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { isUuid } from '#shared/utils/uuid'
+
 const route = useRoute()
 const { t, locale, localeProperties } = useI18n()
 const localePath = useLocalePath()
@@ -21,12 +23,38 @@ if (error.value || !product.value) {
   throwProductError()
 }
 
+// Nestudio can address a product by its stable ID; canonicalize it to the
+// localized slug URL instead of rendering an ID-based page.
+watch(
+  [slug, product],
+  async () => {
+    if (
+      product.value &&
+      isUuid(slug.value) &&
+      product.value.slug !== slug.value
+    ) {
+      await navigateTo(localePath(`/products/${product.value.slug}`), {
+        redirectCode: 302,
+        replace: true,
+      })
+    }
+  },
+  { immediate: true },
+)
+
 // The same page component is reused when navigating between products.
 watch(error, (value) => {
   if (value) {
     throwProductError()
   }
 })
+
+const productContentPath = computed(() => product.value?.contentPath ?? null)
+
+const { data: productContent } = await useEditorialContent(
+  'products',
+  productContentPath,
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -96,6 +124,19 @@ useSeoMeta({
           </p>
         </div>
       </div>
+
+      <section
+        v-if="productContent"
+        class="mt-12 max-w-3xl border-t border-default pt-8"
+        aria-labelledby="product-content-heading"
+      >
+        <h2 id="product-content-heading" class="text-2xl font-semibold">
+          {{ t('products.detail.content.title') }}
+        </h2>
+        <div class="editorial-prose mt-6">
+          <ContentRenderer :value="productContent" />
+        </div>
+      </section>
     </div>
 
     <section

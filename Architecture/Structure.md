@@ -9,13 +9,13 @@
 
 ### Products
 
-- `pages/admin/products/index.vue` — Products listing, search, filtering, and pagination.
+- `pages/admin/products/index.vue` — Products listing, search, filtering, and pagination. Currently a permission-aware searchable card list.
     
-- `pages/admin/products/create.vue` — Create a new product.
+- `pages/admin/products/create.vue` — Create a new product. Not implemented yet.
     
-- `pages/admin/products/[id].vue` — Product details and information, including associated batches.
+- `pages/admin/products/[id].vue` — Product details and information, including associated batches. Not implemented yet.
     
-- `pages/admin/products/[id]/edit.vue` — Edit product information.
+- `pages/admin/products/[id]/edit.vue` — Edit product information. Currently edits the English and Arabic translations and links optional Markdown content from `content/products/<product-id>/<locale>.md`.
     
 
 ### Batches
@@ -196,4 +196,4 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Public Verification
 
-- `pages/verify/[segmentId].vue` — Public product verification page. Displays basic product information resolved through the segment and its associated item/product. Allows the customer to enter their six-character security code, displays the verification result together with the unit's scan count and scan dates, and after successful verification lets them claim the unit through Saudi phone number plus OTP confirmation when the item's loyalty program is enabled and the unit has not been claimed. Verification remains available any number of times, including after a claim.
+- `pages/verify/[segmentId].vue` — Public product verification page. Displays basic product information resolved through the segment and its associated item/product. Allows the customer to enter their six-character security code, displays the verification result together with the unit's scan count and scan dates, and after successful verification lets them claim the unit through Saudi phone number plus OTP confirmation when the item's loyalty program is enabled and the unit has not been claimed. Verification remains available any number of times, including after a claim. The product's long-form Markdown content is rendered below the verification and claim forms when a content document is linked.

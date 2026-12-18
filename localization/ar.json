@@ -137,12 +137,55 @@
     "detail": {
       "back": "جميع المنتجات",
       "categoriesLabel": "الفئات",
+      "content": {
+        "title": "المزيد عن هذا المنتج"
+      },
       "reviews": {
         "title": "مراجعات من الفئة نفسها",
         "description": "مراجعات الخبراء عن المنتجات في هذه الفئة.",
         "emptyTitle": "لا توجد مراجعات بعد",
         "emptyDescription": "ستظهر هنا مراجعات الخبراء عن المنتجات في هذه الفئة فور نشرها."
       }
+    },
+    "management": {
+      "eyebrow": "إدارة المحتوى",
+      "title": "محتوى المنتجات",
+      "description": "أدر ترجمات كل منتج واربط محتواه التفصيلي المكتوب بصيغة Markdown.",
+      "searchPlaceholder": "ابحث بالاسم أو رمز SKU أو العلامة أو الرابط…",
+      "errorTitle": "تعذر تحميل المنتجات",
+      "emptyTitle": "لا توجد منتجات بعد",
+      "emptyDescription": "ستظهر المنتجات هنا بعد إنشائها.",
+      "noResultsTitle": "لا توجد منتجات مطابقة",
+      "noResultsDescription": "جرّب كلمة بحث مختلفة.",
+      "sku": "رمز SKU",
+      "brand": "العلامة التجارية",
+      "status": "الحالة",
+      "active": "نشط",
+      "archived": "مؤرشف",
+      "noTranslations": "لا توجد ترجمات",
+      "edit": "إدارة المحتوى",
+      "updated": "آخر تحديث {date}",
+      "back": "جميع المنتجات",
+      "editTitle": "تعديل محتوى المنتج",
+      "productInfo": "معلومات المنتج",
+      "contentEnabled": "محتوى Markdown تفصيلي",
+      "contentHint": "أنشئ هذا الملف وحرره في Nuxt Studio. تُفهرس تغييرات المحتوى تلقائيًا في بيئة التطوير.",
+      "contentPreview": "معاينة المحتوى",
+      "contentMissing": "لم يتم العثور على مستند Markdown في هذا المسار بعد.",
+      "openStudio": "فتح Nuxt Studio",
+      "studioDevHint": "استخدم زر Nuxt Studio في الزاوية السفلية اليسرى لتحرير محتوى Markdown في بيئة التطوير.",
+      "name": "الاسم",
+      "slug": "الرابط",
+      "description": "الوصف المختصر",
+      "required": "أكمل الاسم والرابط والوصف المختصر، أو امسح الترجمة بالكامل.",
+      "save": "حفظ الترجمات",
+      "saved": "تم حفظ ترجمات المنتج."
+    },
+    "errors": {
+      "notFound": "هذا المنتج غير موجود.",
+      "slugTaken": "هذا الرابط مستخدم لمنتج آخر باللغة نفسها.",
+      "contentPathInvalid": "يجب أن يتبع مسار المحتوى الصيغة products/[product-id]/[locale].md.",
+      "contentNotFound": "لا يوجد مستند Markdown في مسار المحتوى هذا. أنشئه في Nuxt Studio أولًا."
     }
   },
   "batches": {

@@ -1,11 +1,26 @@
 interface PostgresError {
   code?: string
   constraint_name?: string
+  cause?: unknown
 }
 
-/** Lets services turn a database uniqueness violation into a stable API error. */
+/**
+ * Lets services turn a database uniqueness violation into a stable API error.
+ * Drizzle wraps driver errors, so the PostgreSQL details can live in `cause`.
+ */
 export function isUniqueViolation(error: unknown, constraint: string): boolean {
-  const candidate = error as PostgresError | null
+  let candidate: PostgresError | null = (error as PostgresError) ?? null
 
-  return candidate?.code === '23505' && candidate.constraint_name === constraint
+  for (let depth = 0; candidate && depth < 5; depth += 1) {
+    if (
+      candidate.code === '23505' &&
+      candidate.constraint_name === constraint
+    ) {
+      return true
+    }
+
+    candidate = (candidate.cause as PostgresError | undefined) ?? null
+  }
+
+  return false
 }

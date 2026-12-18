@@ -37,6 +37,7 @@ export const productTranslations = pgTable(
     name: text('name').notNull(),
     slug: text('slug').notNull(),
     description: text('description').notNull(),
+    contentPath: text('content_path'),
   },
   (table) => [
     unique('product_translations_product_locale_unique').on(

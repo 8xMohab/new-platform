@@ -29,6 +29,8 @@ export interface PublicReview {
 
 export interface PublicProductDetail extends PublicProduct {
   description: string
+  /** Markdown content path for the resolved translation, when one is linked. */
+  contentPath: string | null
   /** Published reviews linked to any of the product's categories. */
   reviews: PublicReview[]
 }

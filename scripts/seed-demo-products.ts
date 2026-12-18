@@ -466,18 +466,42 @@ async function seed() {
         })
         .returning({ id: products.id })
 
+      // Content links are editorial state owned by Nuxt Content; refreshing
+      // the demo catalogue must not unlink existing Markdown.
+      const previousContentPaths = new Map(
+        (
+          await tx
+            .select({
+              locale: productTranslations.locale,
+              contentPath: productTranslations.contentPath,
+            })
+            .from(productTranslations)
+            .where(eq(productTranslations.productId, row.id))
+        ).map((translation) => [translation.locale, translation.contentPath]),
+      )
+
       await tx
         .delete(productTranslations)
         .where(eq(productTranslations.productId, row.id))
 
-      await tx
-        .insert(productTranslations)
-        .values([
-          { productId: row.id, locale: 'en', ...product.en },
-          ...(product.ar
-            ? [{ productId: row.id, locale: 'ar', ...product.ar }]
-            : []),
-        ])
+      await tx.insert(productTranslations).values([
+        {
+          productId: row.id,
+          locale: 'en',
+          ...product.en,
+          contentPath: previousContentPaths.get('en') ?? null,
+        },
+        ...(product.ar
+          ? [
+              {
+                productId: row.id,
+                locale: 'ar',
+                ...product.ar,
+                contentPath: previousContentPaths.get('ar') ?? null,
+              },
+            ]
+          : []),
+      ])
 
       await tx
         .delete(productCategories)

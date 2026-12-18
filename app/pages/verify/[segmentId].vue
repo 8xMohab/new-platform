@@ -9,6 +9,7 @@ interface VerificationProductInfo {
   segmentId: string
   active: boolean
   loyaltyProgram: boolean
+  contentPath: string | null
   product: {
     id: string
     brand: string
@@ -79,6 +80,13 @@ const backIcon = computed(() =>
 
 const productName = computed(
   () => info.value?.product.name ?? info.value?.product.brand ?? '',
+)
+
+const productContentPath = computed(() => info.value?.contentPath ?? null)
+
+const { data: productContent } = await useEditorialContent(
+  'products',
+  productContentPath,
 )
 
 const securityCode = ref('')
@@ -681,5 +689,18 @@ useSeoMeta({
         </template>
       </UCard>
     </div>
+
+    <section
+      v-if="productContent"
+      class="mt-12 max-w-3xl border-t border-default pt-10"
+      aria-labelledby="verify-product-content-heading"
+    >
+      <h2 id="verify-product-content-heading" class="text-2xl font-semibold">
+        {{ t('products.detail.content.title') }}
+      </h2>
+      <div class="editorial-prose mt-6">
+        <ContentRenderer :value="productContent" />
+      </div>
+    </section>
   </UContainer>
 </template>

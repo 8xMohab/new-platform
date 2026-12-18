@@ -133,6 +133,7 @@ Constraints:
     name: string
     slug: string (url friendly)
     description: text
+    content path: string, nullable (Git-managed Markdown document under content/products)
     unique: (product, locale)
     unique: (locale, slug)
 

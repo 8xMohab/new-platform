@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { fallbackLocale } from '../config/locales'
+import { fallbackLocale, supportedLocales } from '../config/locales'
 import { localeSchema } from './locale'
 
 export { localeSchema, localeQuerySchema } from './locale'
@@ -21,3 +21,37 @@ export const listProductsQuerySchema = z.object({
 export const productSlugParamsSchema = z.object({
   slug: z.string().trim().min(1).max(200),
 })
+
+export const adminProductIdParamsSchema = z.object({
+  id: z.uuid(),
+})
+
+export const adminProductTranslationSchema = z.object({
+  locale: localeSchema,
+  name: z.string().trim().min(1).max(200),
+  slug: z.string().trim().min(1).max(200),
+  description: z.string().trim().min(1).max(10_000),
+  contentPath: z.string().trim().max(500).nullable(),
+})
+
+export const updateAdminProductSchema = z
+  .object({
+    translations: z
+      .array(adminProductTranslationSchema)
+      .max(supportedLocales.length),
+  })
+  .superRefine((value, context) => {
+    const seen = new Set<string>()
+
+    for (const [index, translation] of value.translations.entries()) {
+      if (seen.has(translation.locale)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['translations', index, 'locale'],
+          message: 'Duplicate locale.',
+        })
+      }
+
+      seen.add(translation.locale)
+    }
+  })

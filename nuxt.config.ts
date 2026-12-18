@@ -8,8 +8,22 @@ import {
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxtjs/i18n', 'nuxt-auth-utils'],
+  modules: [
+    '@nuxt/eslint',
+    '@nuxt/ui',
+    '@nuxt/content',
+    '@nuxtjs/i18n',
+    'nuxt-auth-utils',
+    'nuxt-studio',
+  ],
   css: ['~/assets/css/main.css'],
+  content: {
+    // Node 22 ships a native SQLite driver; avoid a native build dependency.
+    experimental: { sqliteConnector: 'native' },
+  },
+  studio: {
+    route: '/_studio',
+  },
   ui: {
     fonts: false,
     eslint: {
