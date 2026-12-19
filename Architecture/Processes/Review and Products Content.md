@@ -174,6 +174,8 @@ Product content paths are nullable. Review translation content paths are require
 
 ### Markdown content
 
+Use `##` as the highest heading inside Markdown: the page already renders the entity title as `h1`. Heading levels are normalized during content processing so the document's top-most heading renders as `h2` and deeper headings keep their relative hierarchy.
+
 Markdown files contain long-form content only.
 
 Example:

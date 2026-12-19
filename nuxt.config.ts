@@ -3,6 +3,7 @@ import {
   fallbackLocale,
   supportedLocales,
 } from './shared/config/locales'
+import { normalizeMarkdownHeadings } from './server/utils/content-headings'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -20,6 +21,15 @@ export default defineNuxtConfig({
   content: {
     // Node 22 ships a native SQLite driver; avoid a native build dependency.
     experimental: { sqliteConnector: 'native' },
+  },
+  hooks: {
+    // The page already renders the entity title as h1, so editorial Markdown
+    // starts at h2. Raw Markdown is adjusted before Nuxt Content parses it.
+    'content:file:beforeParse'(context) {
+      if (context.file.path?.endsWith('.md')) {
+        context.file.body = normalizeMarkdownHeadings(context.file.body)
+      }
+    },
   },
   studio: {
     route: '/_studio',

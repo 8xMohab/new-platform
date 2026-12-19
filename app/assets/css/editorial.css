@@ -53,10 +53,17 @@
   margin-block-start: 0.375rem;
 }
 
-.editorial-prose a {
+.editorial-prose :where(p, li, td, th, blockquote) a {
   color: var(--ui-primary);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Heading anchors are structural (permalink) links, not editorial links. */
+.editorial-prose :is(h1, h2, h3, h4, h5, h6) a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
 }
 
 .editorial-prose blockquote {
