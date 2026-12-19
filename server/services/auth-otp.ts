@@ -1,6 +1,7 @@
 import { randomInt, timingSafeEqual } from 'node:crypto'
 import type { SupportedLocale } from '#shared/config/locales'
 import type { LoginChannel } from '#shared/types/auth'
+import { getServerEnv } from '../utils/env'
 import { sendOtpEmail } from './email'
 
 const OTP_TTL_SECONDS = 10 * 60
@@ -74,6 +75,22 @@ function challengeKey(
   return `${purpose}:${channel}:${identifier}`
 }
 
+function otpEmailRecipient(channel: LoginChannel, identifier: string): string {
+  if (channel === 'email') {
+    return identifier
+  }
+
+  // Phone OTPs (customer logins and claims) have no email address, so they go
+  // to the root account's inbox.
+  const rootEmail = getServerEnv().ROOT_USER_EMAIL
+
+  if (!rootEmail) {
+    throw new Error('ROOT_USER_EMAIL is required to deliver phone OTP emails.')
+  }
+
+  return rootEmail
+}
+
 function removeExpiredChallenges(now: number): void {
   for (const [key, challenge] of challenges()) {
     if (challenge.expiresAt <= now) {
@@ -117,6 +134,7 @@ async function issueChallenge(
       code,
       expiresInSeconds: OTP_TTL_SECONDS,
       locale,
+      recipient: otpEmailRecipient(channel, identifier),
     })
   }
 

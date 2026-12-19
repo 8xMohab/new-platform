@@ -24,6 +24,7 @@ interface OtpEmailDelivery {
   code: string
   expiresInSeconds: number
   locale: SupportedLocale
+  recipient: string
 }
 
 function escapeHtml(value: string): string {
@@ -100,7 +101,6 @@ function getSmtpConfig() {
         ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD }
         : undefined,
     from: env.SMTP_FROM,
-    recipient: env.OTP_EMAIL_RECIPIENT,
   }
 }
 
@@ -134,13 +134,14 @@ async function getDkimConfig() {
 }
 
 /**
- * Sends an OTP by email. Until real recipient delivery is wired up, every OTP
- * (email logins, phone logins, and claims) goes to OTP_EMAIL_RECIPIENT.
+ * Sends an OTP by email to the resolved recipient: the sign-in email address
+ * for email logins, or the root user's email for phone logins and claims.
  */
 export async function sendOtpEmail({
   code,
   expiresInSeconds,
   locale,
+  recipient,
 }: OtpEmailDelivery): Promise<void> {
   const smtp = getSmtpConfig()
   const dkim = await getDkimConfig()
@@ -156,7 +157,7 @@ export async function sendOtpEmail({
   try {
     await transporter.sendMail({
       from: smtp.from,
-      to: smtp.recipient,
+      to: recipient,
       subject: rendered.subject,
       text: rendered.text,
       html: rendered.html,

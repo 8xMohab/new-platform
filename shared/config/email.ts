@@ -1,6 +1,3 @@
-/** Temporary inbox for every OTP until real recipient delivery is enabled. */
-export const defaultOtpEmailRecipient = 'it.nrsen@gmail.com'
-
 /** Default DKIM key selector used by the mail DNS script and SMTP signing. */
 export const defaultDkimSelector = 'mail'
 

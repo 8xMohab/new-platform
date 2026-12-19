@@ -69,7 +69,7 @@ SMTP_FROM="Verify & Reward <no-reply@example.com>"
 
 `SMTP_USER` and `SMTP_PASSWORD` must be set together. `SMTP_SECURE` defaults to `true` when the port is 465 and `false` otherwise.
 
-Until real production recipient delivery is enabled, every OTP (staff email login, customer phone login, and product claims) is sent to `OTP_EMAIL_RECIPIENT`, which defaults to `it.nrsen@gmail.com`. The email is localized to the active English or Arabic locale. If SMTP delivery fails, the API returns `503 AUTH_OTP_DELIVERY_FAILED` and does not store the challenge.
+OTP emails go to the email address used for staff sign-in. Customer phone logins and product claims have no email address, so their OTPs are delivered to `ROOT_USER_EMAIL` instead. The email is localized to the active English or Arabic locale. If SMTP delivery fails, the API returns `503 AUTH_OTP_DELIVERY_FAILED` and does not store the challenge.
 
 Generate the mail DNS records and a new DKIM key:
 

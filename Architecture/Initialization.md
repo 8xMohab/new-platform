@@ -355,7 +355,7 @@ Implement the authentication flow with OTP delivery separated from account looku
 
 - OTP challenges are generated server-side and are never exposed in API responses.
 - In development, the server logs the OTP and does not send email. Non-development builds send the OTP by email through SMTP using `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`.
-- Until real production recipient delivery is enabled, every OTP (email login, phone login, and claim) is sent to `OTP_EMAIL_RECIPIENT`, which defaults to `it.nrsen@gmail.com`.
+- OTP emails are delivered to the email address used for staff sign-in. Phone logins and claims have no email address, so their OTPs are delivered to `ROOT_USER_EMAIL` (the root account's address).
 - OTP emails are rendered in the active English or Arabic locale from the localized message files and include both plain-text and HTML bodies.
 - `scripts/generate-mail-dns.ts` (`pnpm mail:dns`) generates a new 2048-bit DKIM key pair on every run, writes the private key to `DKIM_PRIVATE_KEY_PATH` (default `secrets/dkim/<selector>.private.pem`), and prints SPF, DKIM, and DMARC TXT records from `MAIL_DOMAIN`, `MAIL_HOST`, `DKIM_SELECTOR`, `DMARC_RUA`, and `DMARC_POLICY`. When `DKIM_PRIVATE_KEY_PATH` is set for the app, outgoing OTP mail is DKIM-signed with that key; otherwise the provided mail server may sign with the generated key.
 - A failed OTP delivery returns the stable server error code `AUTH_OTP_DELIVERY_FAILED` without storing the challenge.
