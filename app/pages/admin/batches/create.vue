@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  requiredPermission: 'batches_create',
+})
+
 const { t, localeProperties } = useI18n()
 const localePath = useLocalePath()
 const getErrorMessage = useApiError()

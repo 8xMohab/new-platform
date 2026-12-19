@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  requiredPermission: 'batches_read',
+})
+
 const { t, d, n } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()

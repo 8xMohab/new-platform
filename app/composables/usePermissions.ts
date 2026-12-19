@@ -10,7 +10,7 @@ export function usePermissions() {
   )
 
   function can(permission: Permission): boolean {
-    return isRoot.value || permissions.value.has(permission)
+    return isRoot.value || (isStaff.value && permissions.value.has(permission))
   }
 
   return {

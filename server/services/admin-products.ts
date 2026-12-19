@@ -1,5 +1,5 @@
 import { and, desc, eq, notInArray } from 'drizzle-orm'
-import type { SupportedLocale } from '#shared/config/locales'
+import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
 import { buildContentPath } from '#shared/utils/content'
 import { getDb } from '../db'
 import { productTranslations, products } from '../db/schema'
@@ -92,6 +92,18 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
     }
 
     grouped.set(row.id, product)
+  }
+
+  const localeOrder = new Map(
+    supportedLocales.map(({ code }, index) => [code, index] as const),
+  )
+
+  for (const product of grouped.values()) {
+    product.translations.sort(
+      (first, second) =>
+        (localeOrder.get(first.locale) ?? Number.MAX_SAFE_INTEGER) -
+        (localeOrder.get(second.locale) ?? Number.MAX_SAFE_INTEGER),
+    )
   }
 
   return [...grouped.values()]

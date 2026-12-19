@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
 import { buildContentPath } from '#shared/utils/content'
+import { pickTranslation } from '#shared/utils/translation'
+
+definePageMeta({
+  requiredPermission: 'products_update',
+})
 
 interface AdminProductTranslation {
   locale: SupportedLocale
@@ -30,12 +35,22 @@ interface TranslationDraft {
 type TranslationDrafts = Record<SupportedLocale, TranslationDraft>
 
 const route = useRoute()
-const { t, localeProperties, d } = useI18n()
+const { t, locale, localeProperties, d } = useI18n()
 const localePath = useLocalePath()
 const toast = useToast()
 const getErrorMessage = useApiError()
 
 const productId = computed(() => String(route.params.id ?? ''))
+
+const displayName = computed(() => {
+  const value = product.value
+
+  if (!value) {
+    return ''
+  }
+
+  return pickTranslation(value.translations, locale.value)?.name ?? value.brand
+})
 const isDev = import.meta.dev
 
 const {
@@ -215,7 +230,7 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
           {{ t('products.management.eyebrow') }}
         </p>
         <h1 class="mt-1 text-3xl font-bold tracking-tight text-balance">
-          {{ product.translations[0]?.name ?? product.brand }}
+          {{ displayName }}
         </h1>
         <p class="mt-2 text-sm text-muted">
           {{ t('products.management.sku') }}: {{ product.sku }} ·

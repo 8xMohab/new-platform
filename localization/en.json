@@ -114,6 +114,277 @@
     },
     "backHome": "Back to home"
   },
+  "permissions": {
+    "resources": {
+      "products": "Products",
+      "batches": "Batches",
+      "tokens": "Tokens",
+      "verifications": "Verifications",
+      "partners": "Partners",
+      "reviews": "Reviews",
+      "users": "Users",
+      "roles": "Roles",
+      "categories": "Categories",
+      "shop_items": "Shop items",
+      "shop_orders": "Shop orders",
+      "user_inventory": "Customer inventory",
+      "user_transactions": "Customer transactions",
+      "loyalty_transactions": "Loyalty transactions"
+    },
+    "actions": {
+      "products": {
+        "read": "Read products",
+        "create": "Create products",
+        "update": "Update products",
+        "archive": "Archive products",
+        "delete": "Delete products"
+      },
+      "batches": {
+        "read": "Read batches",
+        "create": "Create batches",
+        "update": "Update batches",
+        "archive": "Archive batches",
+        "delete": "Delete batches",
+        "generate_tokens": "Generate tokens"
+      },
+      "tokens": {
+        "read": "Read tokens",
+        "revoke": "Revoke tokens"
+      },
+      "verifications": {
+        "read": "Read verifications"
+      },
+      "partners": {
+        "read": "Read partners",
+        "create": "Create partners",
+        "update": "Update partners",
+        "archive": "Archive partners",
+        "delete": "Delete partners"
+      },
+      "reviews": {
+        "read": "Read reviews",
+        "create": "Create reviews",
+        "update": "Update reviews",
+        "archive": "Archive reviews",
+        "delete": "Delete reviews"
+      },
+      "users": {
+        "read": "Read users",
+        "create": "Create users",
+        "update": "Update users",
+        "suspend": "Suspend users",
+        "delete": "Delete users",
+        "assign_role": "Assign roles"
+      },
+      "roles": {
+        "read": "Read roles",
+        "create": "Create roles",
+        "update": "Update roles",
+        "delete": "Delete roles"
+      },
+      "categories": {
+        "read": "Read categories",
+        "create": "Create categories",
+        "update": "Update categories",
+        "archive": "Archive categories",
+        "delete": "Delete categories"
+      },
+      "shop_items": {
+        "read": "Read shop items",
+        "create": "Create shop items",
+        "update": "Update shop items",
+        "archive": "Archive shop items",
+        "delete": "Delete shop items"
+      },
+      "shop_orders": {
+        "read": "Read shop orders",
+        "refund": "Refund shop orders"
+      },
+      "user_inventory": {
+        "read": "Read customer inventory"
+      },
+      "user_transactions": {
+        "read": "Read customer transactions"
+      },
+      "loyalty_transactions": {
+        "adjust": "Adjust loyalty transactions"
+      }
+    }
+  },
+  "roles": {
+    "eyebrow": "Administration",
+    "list": {
+      "title": "Roles & permissions",
+      "description": "Create permission classes and control which operations each staff role can perform.",
+      "searchPlaceholder": "Search roles…",
+      "errorTitle": "Roles could not be loaded",
+      "emptyTitle": "No roles yet",
+      "emptyDescription": "Create a role to start assigning permissions to staff accounts.",
+      "noResultsTitle": "No matching roles",
+      "noResultsDescription": "Try a different search term."
+    },
+    "card": {
+      "level": "Level {level}",
+      "permissions": "Permissions: {count}",
+      "assignedUsers": "Assigned users: {count}",
+      "updated": "Last updated {date}"
+    },
+    "actions": {
+      "create": "New role",
+      "view": "View role",
+      "edit": "Edit role",
+      "delete": "Delete role",
+      "back": "All roles",
+      "cancel": "Cancel",
+      "save": "Save role"
+    },
+    "fields": {
+      "label": "Role name",
+      "labelPlaceholder": "Operations manager",
+      "level": "Administrative level",
+      "levelHint": "Higher levels represent greater authority. Non-root managers can only create and manage roles below their own level.",
+      "permissions": "Permissions",
+      "permissionsDescription": "Enable the operations this role can perform. New roles start with every permission disabled."
+    },
+    "create": {
+      "title": "New role",
+      "description": "Name the permission class, set its administrative level, and select its permissions.",
+      "submit": "Create role"
+    },
+    "edit": {
+      "title": "Edit role",
+      "description": "Update this role's name, level, and permissions.",
+      "submit": "Save role",
+      "noPermission": "You can only edit roles below your administrative level."
+    },
+    "detail": {
+      "created": "Created {date}",
+      "updated": "Last updated {date}",
+      "permissionsTitle": "Permissions",
+      "permissionsSummary": "{enabled} of {total} permissions enabled",
+      "assignedUsersTitle": "Assigned users",
+      "assignedUsersDescription": "Staff accounts currently using this role.",
+      "noAssignedUsers": "No users are assigned to this role."
+    },
+    "delete": {
+      "title": "Delete role",
+      "description": "Delete the role \"{label}\"? This cannot be undone.",
+      "inUse": "This role is assigned to users. Reassign those users before deleting the role.",
+      "submit": "Delete role"
+    },
+    "messages": {
+      "saved": "Role saved.",
+      "deleted": "Role deleted."
+    },
+    "form": {
+      "invalid": "Enter a role name and a non-negative administrative level."
+    },
+    "errors": {
+      "notFound": "This role does not exist.",
+      "labelTaken": "A role with this name already exists.",
+      "inUse": "This role is still assigned to users and cannot be deleted."
+    }
+  },
+  "users": {
+    "eyebrow": "Administration",
+    "list": {
+      "title": "Users",
+      "description": "Manage staff accounts, customers created through claims, roles, and account status.",
+      "searchPlaceholder": "Search by name, email, or phone…",
+      "errorTitle": "Users could not be loaded",
+      "emptyTitle": "No users yet",
+      "emptyDescription": "Staff accounts you create will appear here.",
+      "noResultsTitle": "No matching users",
+      "noResultsDescription": "Try changing your search or filters."
+    },
+    "filters": {
+      "accountType": "Account type",
+      "status": "Status",
+      "role": "Role",
+      "allTypes": "All account types",
+      "allStatuses": "All statuses",
+      "allRoles": "All roles",
+      "noRole": "No role"
+    },
+    "types": {
+      "staff": "Staff",
+      "customer": "Customer",
+      "root": "Root"
+    },
+    "card": {
+      "role": "Role: {role}",
+      "none": "No role",
+      "created": "Created {date}",
+      "updated": "Last updated {date}"
+    },
+    "actions": {
+      "create": "New staff user",
+      "back": "All users",
+      "cancel": "Cancel",
+      "view": "View user",
+      "edit": "Edit user",
+      "delete": "Delete user",
+      "setStatus": "Set {status}",
+      "save": "Save changes"
+    },
+    "fields": {
+      "email": "Email address",
+      "fullName": "Full name",
+      "fullNamePlaceholder": "Sara Ahmed",
+      "jobTitle": "Job title",
+      "jobTitlePlaceholder": "Operations coordinator",
+      "role": "Role",
+      "status": "Account status",
+      "phone": "Phone number",
+      "registration": "Registration status",
+      "points": "Available loyalty points",
+      "created": "Created",
+      "updated": "Last updated",
+      "emailVerified": "Email verification",
+      "phoneVerified": "Phone verification",
+      "noRole": "No role",
+      "notVerified": "Not verified",
+      "verified": "Verified"
+    },
+    "create": {
+      "title": "New staff user",
+      "description": "Create a staff account and assign its role. The user signs in with an email OTP.",
+      "staffNotice": "Only staff accounts can be created here. Customer accounts are created when a customer claims a product.",
+      "submit": "Create staff user"
+    },
+    "edit": {
+      "title": "Edit user",
+      "description": "Update this account's details, role assignment, and status."
+    },
+    "detail": {
+      "detailsTitle": "Account information",
+      "accessTitle": "Access and role",
+      "rootNotice": "Root users bypass ordinary role permissions.",
+      "customerNotice": "Customer accounts cannot be assigned roles.",
+      "noEditableFields": "You do not have permission to change any fields on this account."
+    },
+    "delete": {
+      "title": "Delete user",
+      "description": "Delete \"{name}\"? This cannot be undone.",
+      "submit": "Delete user"
+    },
+    "messages": {
+      "saved": "User saved.",
+      "statusUpdated": "User status updated.",
+      "deleted": "User deleted."
+    },
+    "form": {
+      "invalid": "Enter a full name and valid email address."
+    },
+    "errors": {
+      "notFound": "This user does not exist.",
+      "emailTaken": "This email address is already used by another account.",
+      "hasRecords": "This user has related history and cannot be deleted.",
+      "customerRole": "Customer accounts cannot be assigned roles.",
+      "selfDelete": "You cannot delete your own account.",
+      "selfStatus": "You cannot suspend or disable your own account."
+    }
+  },
   "products": {
     "meta": {
       "title": "Products",

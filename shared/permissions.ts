@@ -137,3 +137,10 @@ export const allPermissions = (
     (action) => `${resource}_${action}` as Permission,
   ),
 )
+
+/** Converts a registry permission key to its PostgreSQL/Drizzle field name. */
+export function permissionColumnKey(permission: Permission): string {
+  return permission.replace(/_([a-z])/g, (_, letter: string) =>
+    letter.toUpperCase(),
+  )
+}

@@ -1,6 +1,9 @@
 import { and, eq } from 'drizzle-orm'
-import type { Permission } from '#shared/permissions'
-import { allPermissions } from '#shared/permissions'
+import {
+  allPermissions,
+  permissionColumnKey,
+  type Permission,
+} from '#shared/permissions'
 import type { AuthUser, LoginChannel } from '#shared/types/auth'
 import { getDb } from '../db'
 import { roles, users } from '../db/schema'
@@ -13,12 +16,6 @@ interface UserWithRole {
   role: RoleRow | null
 }
 
-function permissionColumn(permission: Permission): string {
-  return permission.replace(/_([a-z])/g, (_, letter: string) =>
-    letter.toUpperCase(),
-  )
-}
-
 export function getRolePermissions(role: RoleRow | null): Permission[] {
   if (!role) {
     return []
@@ -27,7 +24,7 @@ export function getRolePermissions(role: RoleRow | null): Permission[] {
   const values = role as Record<string, unknown>
 
   return allPermissions.filter(
-    (permission) => values[permissionColumn(permission)] === true,
+    (permission) => values[permissionColumnKey(permission)] === true,
   )
 }
 

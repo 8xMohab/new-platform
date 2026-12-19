@@ -19,7 +19,7 @@ Do not infer complete business requirements from this memory file.
 
 ## Current milestone
 
-**Phase 1 foundation and database, Phase 2 authentication, the navigation shell, the public product pages, production batches/items/segments, the basic verification engine, the customer claiming flow with phone OTP and loyalty points, QR/security-code printer exports, and multilingual product content are complete. Next up are invalidation/replacement management, the review feature, and the remaining administrative tools.**
+**Phase 1 foundation and database, Phase 2 authentication and RBAC administration, the navigation shell, the public product pages, production batches/items/segments, the basic verification engine, the customer claiming flow with phone OTP and loyalty points, QR/security-code printer exports, and multilingual product content are complete. Next up are invalidation/replacement management, the review feature, and the remaining administrative tools.**
 
 The repository began as the minimal Nuxt starter. The foundation was added without recreating the application.
 
@@ -36,12 +36,23 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 | Custom commit script              | Initialized                                     | Runs lint, typecheck, and build before Git commit                                                                                                                                                                                        |
 | PostgreSQL/Drizzle                | Initialized and migrated                        | Full schema from `Architecture/Data Model.md`; initial migration applied to local DB                                                                                                                                                     |
 | Permission registry               | Initialized                                     | `shared/permissions.ts` is the single source of truth for permission keys                                                                                                                                                                |
-| Authentication/authorization      | Initialized and smoke-tested                    | OTP login, sealed sessions, root user, route guards, permission-aware navigation                                                                                                                                                         |
+| Authentication/authorization      | Initialized and smoke-tested                    | OTP login, sealed sessions, root user, route guards, permission-aware navigation, role and staff-user administration                                                                                                                     |
 | Public product pages              | Implemented and verified                        | Catalogue with infinite scroll, product detail page, English fallback, keyset paging                                                                                                                                                     |
 | Product and production features   | Batch and segment tools in place                | Public product pages, batches, items page, item deletion, segment deactivation, and product content management done; product creation/edit, catalogue search, and filtering pending                                                      |
 | Verification and loyalty features | Verification, claims, loyalty, and exports done | AES-FF1/HKDF verification, public verify page, phone-OTP claiming, provisional customers, transactional points, and QR/security-code ZIP exports done; invalidations, reserve assignments, and admin verification/claim listings pending |
 | Editorial content and Studio      | Product content done; reviews infrastructure    | Nuxt Content collections, Git-managed Markdown, Nuxt Studio module, product translation/content admin pages; review UI and publication workflow pending                                                                                  |
 | Cloudflare R2                     | Not started                                     | Later media milestone                                                                                                                                                                                                                    |
+
+Permission verification on 2026-12-19 (29 live checks, temporary role/staff rows removed afterward) confirmed: all protected admin APIs reject unauthenticated requests with `401 AUTH_REQUIRED` and unauthorized staff/customers with `403 AUTH_FORBIDDEN`; role permission changes, user suspension, and customer denial apply immediately on existing sessions; staff page guards enforce `products_read`, `products_update`, `batches_read`, and `batches_create` with SSR redirects to `/admin`; root bypasses frontend and backend checks; stale SSR sessions refresh permissions and the sealed cookie from `/api/auth/me` on navigation without re-login; and the product listing hides edit links without `products_update`.
+
+Users and Roles administration was implemented on 2026-12-19: role CRUD (`server/services/admin-roles.ts`, `server/api/admin/roles/`), staff-user CRUD (`server/services/admin-users.ts`, `server/api/admin/users/`), and localized pages under `app/pages/admin/{roles,users}/`. The local database now has three seeded roles and staff accounts: `Platform Manager` (level 80, all permissions; Nourah Al-Harbi), `Catalog Editor` (level 40; Omar Al-Qahtani), and `Operations Coordinator` (level 20; Layla Al-Zahrani). A staff member signs in with an email OTP.
+
+RBAC administration was verified on 2026-12-19 (121 API assertions plus 64 browser checks; temporary role/user rows removed afterward):
+
+- API: unauthenticated `401`, customers and staff without the permission `403`; role label/email uniqueness `409`; missing role `404`; role deletion blocked with `409 ROLES_IN_USE` while assigned; user deletion blocked with `409 USERS_HAS_RECORDS` when related history exists; customers cannot be assigned roles; self status/delete protections.
+- Hierarchy: non-root actors cannot manage roles at or above their own level (including their own role), cannot create or move roles to their own level, cannot grant permissions they lack, cannot assign roles above their level or with unowned permissions, and cannot modify same/higher-level, root, or self users. Root bypasses ordinary hierarchy checks.
+- Browser (headless Chrome via CDP): English/Arabic/RTL pages for role and user lists, details, create, and edit; hierarchy-aware buttons (manager cannot edit its own level-80 role but can edit level-40; manager cannot edit root or self; `users_read`-only staff sees no create/edit/status controls and is redirected from edit pages); delete modal warns when a role is in use; no horizontal overflow on any of the 16 role/user pages at 390px width.
+- `USelect` items must not use an empty string as a value (the role pickers now use a `NO_ROLE` sentinel mapped to `null`).
 
 ## Important foundation files
 
@@ -60,6 +71,7 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - `app/composables/usePermissions.ts` — root-aware frontend permission checks
 - `app/composables/useAppNavigation.ts` — public, customer, and permission-filtered staff navigation
 - `app/middleware/auth.ts`, `app/middleware/staff.ts`, `app/middleware/guest.ts` — protected-route and login guards
+- `app/middleware/auth-refresh.global.ts`, `app/middleware/permission.global.ts`, `app/types/page-meta.d.ts` — session refresh from `/api/auth/me` and permission-aware page guards (`requiredPermission`)
 - `app/pages/login.vue` — OTP request/verify flow with redirect handling
 - `app/pages/admin.vue`, `app/pages/account.vue`, `app/pages/notifications.vue` — protected route parents/pages
 - `server/api/auth/request-otp.post.ts`, `server/api/auth/verify-otp.post.ts`, `server/api/auth/me.get.ts` — authentication API
@@ -315,7 +327,7 @@ After that, implement role/permission management following `Architecture/Permiss
 Follow the phases in `Architecture/Features.md` rather than building large portions of the application at once:
 
 1. Infrastructure — complete
-2. Authentication and authorization — authentication complete; role management pending
+2. Authentication and authorization — complete (authentication, roles, and staff-user administration)
 3. Product and production management — public pages complete; admin pages next
 4. Verification engine — verification and claims complete; invalidations, replacements, and admin listings pending
 5. Claims and loyalty — claiming and points complete; customer account history pages pending

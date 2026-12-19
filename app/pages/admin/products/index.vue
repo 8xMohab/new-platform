@@ -1,7 +1,17 @@
 <script setup lang="ts">
-const { t, d } = useI18n()
+import { resolveComponent } from 'vue'
+import type { SupportedLocale } from '#shared/config/locales'
+import { pickTranslation } from '#shared/utils/translation'
+
+definePageMeta({
+  requiredPermission: 'products_read',
+})
+
+const { t, d, locale } = useI18n()
 const localePath = useLocalePath()
+const { can } = usePermissions()
 const getErrorMessage = useApiError()
+const editLinkComponent = resolveComponent('NuxtLink')
 
 const {
   data: products,
@@ -11,6 +21,15 @@ const {
 } = await useFetch('/api/admin/products')
 
 const search = ref('')
+
+function displayName(product: {
+  brand: string
+  translations: { locale: SupportedLocale; name: string }[]
+}): string {
+  return (
+    pickTranslation(product.translations, locale.value)?.name ?? product.brand
+  )
+}
 
 const filteredProducts = computed(() => {
   const term = search.value.trim().toLocaleLowerCase()
@@ -117,9 +136,18 @@ useSeoMeta({ title: () => t('products.management.title') })
 
     <ul v-else class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
       <li v-for="product in filteredProducts" :key="product.id">
-        <NuxtLink
-          :to="localePath(`/admin/products/${product.id}/edit`)"
-          class="group flex h-full flex-col gap-4 rounded-lg bg-default p-5 ring ring-default transition-colors hover:bg-elevated/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        <component
+          :is="can('products_update') ? editLinkComponent : 'div'"
+          v-bind="
+            can('products_update')
+              ? { to: localePath(`/admin/products/${product.id}/edit`) }
+              : {}
+          "
+          class="group flex h-full flex-col gap-4 rounded-lg bg-default p-5 ring ring-default"
+          :class="{
+            'transition-colors hover:bg-elevated/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary':
+              can('products_update'),
+          }"
         >
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
@@ -127,7 +155,7 @@ useSeoMeta({ title: () => t('products.management.title') })
                 {{ t('products.management.sku') }}: {{ product.sku }}
               </p>
               <h2 class="mt-1 truncate text-lg font-semibold text-highlighted">
-                {{ product.translations[0]?.name ?? product.brand }}
+                {{ displayName(product) }}
               </h2>
               <p class="text-sm text-muted">{{ product.brand }}</p>
             </div>
@@ -174,6 +202,7 @@ useSeoMeta({ title: () => t('products.management.title') })
               })
             }}</span>
             <span
+              v-if="can('products_update')"
               class="flex items-center gap-1 font-medium text-primary group-hover:underline"
             >
               {{ t('products.management.edit') }}
@@ -181,7 +210,7 @@ useSeoMeta({ title: () => t('products.management.title') })
               <UIcon name="i-lucide-arrow-left" class="size-3.5 ltr:hidden" />
             </span>
           </div>
-        </NuxtLink>
+        </component>
       </li>
     </ul>
   </UContainer>

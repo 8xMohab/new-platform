@@ -313,7 +313,7 @@ Expected behavior:
 - Authenticated but unauthorized user: `403 Forbidden`.
 - Inactive or invalid user: reject authentication/authorization.
 
-Always default to denying access when permission data is missing or invalid.
+The current implementation lives in `server/utils/auth.ts` alongside the session helpers. Always default to denying access when permission data is missing or invalid. Ordinary permissions can only be exercised by staff accounts; customer accounts are denied even if stray role data exists.
 
 ### API Usage
 
@@ -441,6 +441,12 @@ Use this composable to:
 The backend remains authoritative even when the frontend hides an action.
 
 Refresh or invalidate the frontend permission state when the user or their assigned class changes.
+
+The current frontend implementation:
+
+- Declares a page requirement with `definePageMeta({ requiredPermission: 'products_read' })` (or an array of acceptable permissions). `app/middleware/permission.global.ts` redirects staff lacking the permission to `/admin`; root users bypass the check, and unauthorized unauthenticated/customer requests are left to the auth/staff middleware.
+- Calls `GET /api/auth/me` on navigation from `app/middleware/auth-refresh.global.ts`, replacing stale session state and forwarding the refreshed sealed session cookie during SSR. This makes role, permission, status, and identity changes take effect on the next navigation without requiring a new login.
+- Uses `usePermissions()` for action and navigation visibility (for example, hiding product edit links without `products_update`).
 
 ---
 

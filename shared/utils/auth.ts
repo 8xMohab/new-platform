@@ -33,6 +33,10 @@ export function normalizeSaudiPhone(value: string): string | null {
   return null
 }
 
+export function isValidEmail(value: string): boolean {
+  return emailPattern.test(value)
+}
+
 export function parseLoginIdentifier(
   value: string,
 ): ParsedLoginIdentifier | null {

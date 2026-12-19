@@ -3,6 +3,23 @@ import type { Permission } from '#shared/permissions'
 import type { AuthUser } from '#shared/types/auth'
 import { findAuthUserById } from '../services/auth'
 
+/** Ordinary permissions belong to active staff accounts; root bypasses them. */
+export function hasPermission(
+  user: Pick<AuthUser, 'isRoot' | 'staff' | 'permissions'>,
+  permission: Permission,
+): boolean {
+  return user.isRoot || (user.staff && user.permissions.includes(permission))
+}
+
+export function assertPermission(
+  user: Pick<AuthUser, 'isRoot' | 'staff' | 'permissions'>,
+  permission: Permission,
+): void {
+  if (!hasPermission(user, permission)) {
+    throwApiError(403, 'AUTH_FORBIDDEN')
+  }
+}
+
 export async function getOptionalAuthUser(
   event: H3Event,
 ): Promise<AuthUser | null> {
@@ -38,9 +55,9 @@ export async function requirePermission(
 ): Promise<AuthUser> {
   const user = await requireAuth(event)
 
-  if (user.isRoot || user.permissions.includes(permission)) {
-    return user
-  }
+  // Ordinary permissions are assigned to staff accounts through roles; a
+  // customer account must never gain admin API access through stray role data.
+  assertPermission(user, permission)
 
-  throwApiError(403, 'AUTH_FORBIDDEN')
+  return user
 }

@@ -2,6 +2,10 @@
 import { verificationConfig } from '#shared/config/verification'
 import { splitQuantityIntoSegments } from '#shared/utils/segments'
 
+definePageMeta({
+  requiredPermission: 'batches_read',
+})
+
 const route = useRoute()
 const { t, locale, localeProperties, d, n } = useI18n()
 const localePath = useLocalePath()
