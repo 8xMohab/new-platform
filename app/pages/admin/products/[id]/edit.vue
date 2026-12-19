@@ -267,18 +267,23 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
             </dl>
           </div>
 
-          <a
-            v-if="!isDev"
-            href="/_studio"
-            class="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-          >
-            <UIcon name="i-lucide-pen-line" class="size-4" />
-            {{ t('products.management.openStudio') }}
-          </a>
-          <p v-else class="flex max-w-xs items-start gap-2 text-sm text-muted">
-            <UIcon name="i-lucide-pen-line" class="mt-0.5 size-4 shrink-0" />
-            {{ t('products.management.studioDevHint') }}
-          </p>
+          <div class="max-w-xs">
+            <a
+              v-if="!isDev"
+              :href="`/_studio?redirect=${encodeURIComponent(route.fullPath)}`"
+              class="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+            >
+              <UIcon name="i-lucide-pen-line" class="size-4" />
+              {{ t('products.management.openStudio') }}
+            </a>
+            <p v-else class="flex items-start gap-2 text-sm text-muted">
+              <UIcon name="i-lucide-pen-line" class="mt-0.5 size-4 shrink-0" />
+              {{ t('products.management.studioDevHint') }}
+            </p>
+            <p class="mt-2 text-xs text-muted">
+              {{ t('products.management.studioPermissionHint') }}
+            </p>
+          </div>
         </div>
       </UCard>
 
@@ -326,7 +331,7 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
           </UFormField>
 
           <UFormField
-            :label="t('products.management.description')"
+            :label="t('products.management.shortDescription')"
             :name="`${code}-description`"
           >
             <UTextarea

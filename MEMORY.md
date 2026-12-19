@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 This is a concise project-state snapshot for future LLMs and coding agents. It is not a replacement for the authoritative guides.
 
@@ -64,6 +64,8 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - `app/pages/admin.vue`, `app/pages/account.vue`, `app/pages/notifications.vue` — protected route parents/pages
 - `server/api/auth/request-otp.post.ts`, `server/api/auth/verify-otp.post.ts`, `server/api/auth/me.get.ts` — authentication API
 - `server/services/auth.ts`, `server/services/auth-otp.ts` — user/session serialization and in-memory OTP challenges
+- `server/services/email.ts`, `server/utils/request-locale.ts`, `shared/config/email.ts` — localized OTP emails, SMTP transport, optional DKIM signing, and request locale detection
+- `scripts/generate-mail-dns.ts` — generates a fresh DKIM key and prints SPF/DKIM/DMARC TXT records (`pnpm mail:dns`)
 - `server/utils/auth.ts` — `requireAuth()` and `requirePermission()`
 - `shared/utils/auth.ts`, `shared/validation/auth.ts`, `shared/types/auth.ts` — shared identifier normalization, schemas, and session types
 - `shared/types/auth-session.d.ts` — augments `nuxt-auth-utils` session user
@@ -134,7 +136,7 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - The locale switcher uses `setLocale()` because Nuxt UI also automatically localizes internal link targets.
 - `useLocaleHead({ seo: false })` currently supplies language and direction only. Enable full locale SEO links only after configuring a real public site URL.
 - Nuxt UI's external font integration is disabled for now.
-- The defined environment variables are `DATABASE_URL`, optional `NUXT_APP_SECRET` (minimum 32 characters when set), required `VERIFICATION_MASTER_SECRETS`, and optional `PUBLIC_SITE_URL` (canonical public origin for printed QR codes, falling back to the request origin). `NODE_ENV` selects the runtime mode; Nuxt DevTools is enabled only when it is `development`. `VERIFICATION_MASTER_SECRETS` is a JSON object mapping positive integer key versions to canonical base64 secrets of at least 32 bytes; it must include the current key version and keep old versions for verification/regeneration. Nuxt generates a development app secret automatically, but `.env` contains a local value so sessions survive restarts.
+- The defined environment variables are `DATABASE_URL`, optional `NUXT_APP_SECRET` (minimum 32 characters when set), required `VERIFICATION_MASTER_SECRETS`, optional `PUBLIC_SITE_URL` (canonical public origin for printed QR codes, falling back to the request origin), and optional `ROOT_USER_EMAIL` (required by the root-user setup script). `NODE_ENV` selects the runtime mode; Nuxt DevTools is enabled only when it is `development`. `VERIFICATION_MASTER_SECRETS` is a JSON object mapping positive integer key versions to canonical base64 secrets of at least 32 bytes; it must include the current key version and keep old versions for verification/regeneration. Nuxt generates a development app secret automatically, but `.env` contains a local value so sessions survive restarts.
 - `.env` holds the real local connection string for the `new_platform` database and is Git-ignored. The local server runs PostgreSQL 16.15, and `psql` is not installed, so check connectivity through Node or Drizzle Studio.
 - Environment validation currently checks the PostgreSQL URL syntax/protocol; it does not test connectivity.
 - The database pool is created lazily on the first `getDb()` call. Nothing connects during application startup.
@@ -155,10 +157,13 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - Reserve-code assignments (`code_assignments`) are intentionally deferred to reserve-code replacement implementation. Reserve slots decrypt in range but do not resolve to a physical unit yet, so they fail as `invalid_security_code`.
 - Authentication uses `nuxt-auth-utils` sealed cookie sessions. Staff sign in by email; customers sign in by Saudi phone. There is no registration route.
 - OTP challenges are held in memory with a 10-minute TTL and five-attempt limit. Development logs the code as `[auth] OTP for <channel> <identifier>: <code>`; the API never returns it.
+- Non-development builds send OTPs by email through nodemailer using `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`; `SMTP_USER` and `SMTP_PASSWORD` must be set together. Emails are localized from `auth.otpEmail` in `en.json`/`ar.json` with plain-text and HTML bodies.
+- Every OTP (staff email login, customer phone login, and product claim) is sent to `OTP_EMAIL_RECIPIENT`, which defaults to `it.nrsen@gmail.com`, until real production recipient delivery is enabled. A failed send returns `503 AUTH_OTP_DELIVERY_FAILED` and does not store the challenge.
+- `pnpm mail:dns` generates a new 2048-bit DKIM key on every run, writes it to `DKIM_PRIVATE_KEY_PATH` (default `secrets/dkim/<selector>.private.pem`, mode `600`, git-ignored), and prints SPF/DKIM/DMARC TXT records from `MAIL_DOMAIN`, `MAIL_HOST`, `DKIM_SELECTOR`, `DMARC_RUA`, and `DMARC_POLICY`. Set `DKIM_PRIVATE_KEY_PATH` and `MAIL_DOMAIN` for app-side DKIM signing; otherwise the SMTP server can sign with the generated key.
 - Successful OTP verification does not mark the email or phone as verified, matching the architecture requirement to keep verification state separate from login.
 - Login supports only active accounts: email lookup requires `staff = true`, phone lookup requires `staff = false`.
 - Protected routes preserve a safe internal redirect target. `/admin` requires a staff session; `/account` requires any authenticated user.
-- The root test user is created with `pnpm db:create-root` (default `root@example.com`) and is not seeded by a migration.
+- The root user is created or refreshed with `pnpm db:create-root`, which requires `ROOT_USER_EMAIL`. It updates the existing root user's email when one exists, promotes a matching user, or creates a new root user. `pnpm build` runs it after the Nuxt build, and it is not seeded by a migration.
 - The permission-aware navbar reads effective permissions from the session. Root users bypass ordinary checks. Role/permission management is not built yet.
 - Signed-in users get a persistent top bar at every breakpoint and a desktop sidebar beneath it. The sidebar is part of the page flow (`sticky` under the 4rem top bar); below `xl` the same navigation opens as a start-side slideover. Signed-out visitors get the public header.
 - The desktop sidebar can collapse to an icon rail; the choice is persisted in the `sidebar-collapsed` cookie. Collapsed groups open in popovers/tooltips whose side flips for RTL.
@@ -178,6 +183,7 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - Two demo products have English and Arabic Markdown examples. `db:seed:demo-products` preserves existing content links when refreshing translations. Demo Markdown is keyed by the local demo product IDs, so a fresh database with new IDs needs new example files.
 - Editorial Markdown heading levels are normalized at content build time: the document's top-most heading renders as `h2` (the page owns the `h1`) and deeper headings keep their relative hierarchy. Heading permalink anchors inherit heading styles instead of the editorial link color and underline.
 - Nuxt Studio addresses content by its document path (`/products/<product-id>/<locale>`). A sibling catch-all page (`app/pages/products/[...path].vue`) redirects those editorial paths to the canonical localized product slug, and `[slug].vue` canonicalizes one-segment ID URLs. Content paths stay ID-based as the architecture guide requires.
+- Production Studio authentication bridges the app's own OTP session: `/_studio` requires a signed-in staff user who is root or has `products_update` or `reviews_update`, then creates a Studio session and redirects back. Studio access is global across product and review content because Studio does not enforce per-collection permissions. The Studio session is cleared when the app session disappears or the permission is lost. `NUXT_STUDIO_GIT_GITHUB_TOKEN` is required for publishing and `NUXT_STUDIO_AUTH_SESSION_SECRET` keeps Studio sessions stable; the repository is configured in `nuxt.config.ts`.
 - The local database currently holds the demo catalogue (4 categories, 18 products, two without an Arabic translation). Remove it with `pnpm db:seed:demo-products -- --clean`.
 - Batches: the batch number is entered by staff and must be unique (`409 BATCHES_NUMBER_TAKEN`). The batch list is a plain card grid capped at 100 batches until paging and filtering exist.
 - Adding a product to a batch creates the item and its segments in one transaction. The quantity is split by `splitQuantityIntoSegments()` into segments of at most `verificationConfig.maxSegmentSize` (50,000). Each new segment is stamped with `currentKeyVersion` and `currentAlgorithmVersion`.
@@ -200,6 +206,10 @@ The repository began as the minimal Nuxt starter. The foundation was added witho
 - The item page download controls were browser-smoke-tested in English/Arabic with ZIP content checks on 2026-12-18; the verification endpoint and earlier item/segment flows were also smoke-tested with temporary rows removed afterward.
 
 ## Last verified state
+
+After the OTP email service changes on 2026-12-19, a production build on port 3002 with a local fake SMTP server and a generated DKIM key passed 20 checks: staff and customer OTP requests succeed; both email and phone OTPs are routed to `it.nrsen@gmail.com`; `SMTP_FROM` is used as envelope/header sender; messages are DKIM-signed with the configured domain/selector; English and Arabic (RTL) localized subjects/bodies render; emailed codes are not in API responses and verify successfully; and the mail DNS script's SPF/DKIM/DMARC output and public key match the generated private key. A stopped SMTP server produced `503 AUTH_OTP_DELIVERY_FAILED`, and a dev server logged the OTP without sending email. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` also passed.
+
+After the Studio production authentication changes on 2026-12-19, a production build was run on port 3002 and 11 auth checks passed: unauthenticated entry redirects to login; root receives a Studio session and is redirected into the app; the Studio session endpoint returns the root identity; internal redirects are honored and external ones rejected; customers and staff without content write permission are forbidden; `products_update` and `reviews_update` each grant access; and the Studio session is cleared when the app session disappears. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` also passed.
 
 After the product content changes on 2026-12-19, all of these commands passed:
 

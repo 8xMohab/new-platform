@@ -2,6 +2,7 @@ import { requestOtpSchema } from '#shared/validation/auth'
 import { parseLoginIdentifier } from '#shared/utils/auth'
 import { findLoginUser } from '../../services/auth'
 import { issueOtp } from '../../services/auth-otp'
+import { getRequestLocale } from '../../utils/request-locale'
 
 export default defineEventHandler(async (event) => {
   const body = await readValidatedBody(event, requestOtpSchema.parse)
@@ -21,7 +22,19 @@ export default defineEventHandler(async (event) => {
     throwApiError(403, 'AUTH_ACCOUNT_INACTIVE')
   }
 
-  const challenge = issueOtp(parsed.channel, parsed.identifier, user.id)
+  let challenge: Awaited<ReturnType<typeof issueOtp>>
+
+  try {
+    challenge = await issueOtp(
+      parsed.channel,
+      parsed.identifier,
+      user.id,
+      getRequestLocale(event),
+    )
+  } catch (error) {
+    console.error('[auth] OTP email delivery failed:', error)
+    throwApiError(503, 'AUTH_OTP_DELIVERY_FAILED')
+  }
 
   return {
     channel: parsed.channel,

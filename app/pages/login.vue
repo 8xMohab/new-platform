@@ -41,6 +41,7 @@ const errorKeys: Record<string, string> = {
   AUTH_OTP_INVALID: 'otpInvalid',
   AUTH_OTP_EXPIRED: 'otpExpired',
   AUTH_OTP_ATTEMPTS_EXCEEDED: 'otpAttemptsExceeded',
+  AUTH_OTP_DELIVERY_FAILED: 'otpDeliveryFailed',
 }
 
 function resolveErrorKey(error: unknown): string {
@@ -176,15 +177,9 @@ function changeIdentifier() {
         <h1 class="text-2xl font-bold tracking-tight">
           {{ t('auth.identifier.title') }}
         </h1>
-        <p class="mt-2 text-sm leading-6 text-muted">
-          {{ t('auth.identifier.description') }}
-        </p>
 
         <form class="mt-6 space-y-5" @submit.prevent="submitIdentifier">
-          <UFormField
-            :label="t('auth.identifier.label')"
-            :hint="t('auth.identifier.hint')"
-          >
+          <UFormField :label="t('auth.identifier.label')">
             <UInput
               v-model="identifier"
               type="text"
@@ -292,10 +287,6 @@ function changeIdentifier() {
             {{ t('auth.otp.change') }}
           </UButton>
         </div>
-
-        <p class="mt-4 text-center text-xs text-muted">
-          {{ t('auth.otp.devHint') }}
-        </p>
       </template>
 
       <template #footer>

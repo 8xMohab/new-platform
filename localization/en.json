@@ -67,36 +67,40 @@
   "auth": {
     "meta": {
       "title": "Log in",
-      "description": "Sign in to the platform with your staff email or customer phone number."
+      "description": "Sign in to your account."
     },
     "identifier": {
       "title": "Log in",
-      "description": "Staff sign in with their email address. Customers sign in with their Saudi mobile number.",
       "label": "Email or phone number",
       "placeholder": "Email address or +9665XXXXXXXX",
-      "hint": "Staff use email. Customers use phone.",
       "submit": "Send verification code"
     },
     "otp": {
       "title": "Enter verification code",
-      "description": "We sent a 6-digit code to {identifier}.",
+      "description": "Code sent to {identifier}.",
       "label": "Verification code",
       "placeholder": "000000",
       "submit": "Verify and sign in",
       "resend": "Resend code",
-      "change": "Use a different email or phone",
-      "devHint": "In development, the verification code is printed in the server logs."
+      "change": "Use a different email or phone"
     },
     "info": {
       "codeResent": "A new verification code was sent."
     },
+    "otpEmail": {
+      "subject": "Your verification code",
+      "intro": "Use this verification code to continue:",
+      "expiry": "This code is valid for {minutes} minutes.",
+      "ignore": "If you did not request this code, you can ignore this email."
+    },
     "errors": {
       "identifierInvalid": "Enter a valid email address or Saudi mobile number.",
-      "accountNotFound": "No account matches this identifier. Staff accounts are created by an administrator, and customers join through a product claim.",
-      "accountInactive": "This account is not active. Contact support for help.",
+      "accountNotFound": "No account matches this email or phone number.",
+      "accountInactive": "This account is not active. Contact support.",
       "otpInvalid": "The verification code is incorrect.",
       "otpExpired": "The verification code expired. Request a new one.",
       "otpAttemptsExceeded": "Too many incorrect attempts. Request a new code.",
+      "otpDeliveryFailed": "We could not send the verification code. Please try again later.",
       "generic": "We could not complete the request. Please try again."
     },
     "status": {
@@ -174,9 +178,10 @@
       "contentMissing": "No Markdown document was found at this path yet.",
       "openStudio": "Open Nuxt Studio",
       "studioDevHint": "Use the Nuxt Studio button in the bottom-left corner to edit Markdown content in development.",
+      "studioPermissionHint": "Studio access requires the products_update or reviews_update permission.",
       "name": "Name",
       "slug": "Slug",
-      "description": "Short description",
+      "shortDescription": "Short description",
       "required": "Fill in the name, slug, and short description, or clear the translation entirely.",
       "save": "Save translations",
       "saved": "Product translations were saved."

@@ -1,5 +1,7 @@
 import { randomInt, timingSafeEqual } from 'node:crypto'
+import type { SupportedLocale } from '#shared/config/locales'
 import type { LoginChannel } from '#shared/types/auth'
+import { sendOtpEmail } from './email'
 
 const OTP_TTL_SECONDS = 10 * 60
 const OTP_MAX_ATTEMPTS = 5
@@ -80,14 +82,15 @@ function removeExpiredChallenges(now: number): void {
   }
 }
 
-function issueChallenge(
+async function issueChallenge(
   purpose: OtpPurpose,
   channel: LoginChannel,
   identifier: string,
+  locale: SupportedLocale,
   metadata:
     | { purpose: 'login'; userId: string }
     | { purpose: 'claim'; claim: ClaimOtpContext },
-): OtpResult {
+): Promise<OtpResult> {
   const now = Date.now()
   removeExpiredChallenges(now)
 
@@ -104,14 +107,20 @@ function issueChallenge(
       ? { ...base, purpose: 'login', userId: metadata.userId }
       : { ...base, purpose: 'claim', claim: metadata.claim }
 
-  challenges().set(challengeKey(purpose, channel, identifier), challenge)
-
   if (import.meta.dev) {
-    // Development placeholder: a real email/SMS provider will replace this.
+    // Development logs the code instead of sending email.
     console.info(
       `[auth] OTP for ${channel} ${identifier}: ${code} (valid for ${OTP_TTL_SECONDS / 60} minutes)`,
     )
+  } else {
+    await sendOtpEmail({
+      code,
+      expiresInSeconds: OTP_TTL_SECONDS,
+      locale,
+    })
   }
+
+  challenges().set(challengeKey(purpose, channel, identifier), challenge)
 
   return {
     expiresInSeconds: OTP_TTL_SECONDS,
@@ -167,8 +176,9 @@ export function issueOtp(
   channel: LoginChannel,
   identifier: string,
   userId: string,
-): OtpResult {
-  return issueChallenge('login', channel, identifier, {
+  locale: SupportedLocale,
+): Promise<OtpResult> {
+  return issueChallenge('login', channel, identifier, locale, {
     purpose: 'login',
     userId,
   })
@@ -195,8 +205,12 @@ export function verifyOtp(
 export function issueClaimOtp(
   phone: string,
   claim: ClaimOtpContext,
-): OtpResult {
-  return issueChallenge('claim', 'phone', phone, { purpose: 'claim', claim })
+  locale: SupportedLocale,
+): Promise<OtpResult> {
+  return issueChallenge('claim', 'phone', phone, locale, {
+    purpose: 'claim',
+    claim,
+  })
 }
 
 export function verifyClaimOtp(

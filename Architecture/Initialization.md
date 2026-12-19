@@ -331,8 +331,6 @@ There is no public registration route. Staff accounts are created administrative
     
 - Only active staff accounts can sign in by email.
     
-- No actual email delivery or OTP sending is required initially.
-    
 
 ### Phone authentication
 
@@ -348,20 +346,24 @@ There is no public registration route. Staff accounts are created administrative
     
 - Only active customer accounts can sign in by phone.
     
-- No actual SMS or OTP delivery is required initially.
+- SMS delivery is not implemented yet. Until it is, phone OTPs are delivered through the email service.
     
 
 ### Authentication implementation
 
-Implement the authentication flow so that real OTP/email delivery can be integrated later without redesigning the user model.
+Implement the authentication flow with OTP delivery separated from account lookup and sessions.
 
-- The initial implementation is a development placeholder, not production-grade identity verification.
-- OTP challenges are generated server-side and logged by the development server; they are not exposed in API responses.
+- OTP challenges are generated server-side and are never exposed in API responses.
+- In development, the server logs the OTP and does not send email. Non-development builds send the OTP by email through SMTP using `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`.
+- Until real production recipient delivery is enabled, every OTP (email login, phone login, and claim) is sent to `OTP_EMAIL_RECIPIENT`, which defaults to `it.nrsen@gmail.com`.
+- OTP emails are rendered in the active English or Arabic locale from the localized message files and include both plain-text and HTML bodies.
+- `scripts/generate-mail-dns.ts` (`pnpm mail:dns`) generates a new 2048-bit DKIM key pair on every run, writes the private key to `DKIM_PRIVATE_KEY_PATH` (default `secrets/dkim/<selector>.private.pem`), and prints SPF, DKIM, and DMARC TXT records from `MAIL_DOMAIN`, `MAIL_HOST`, `DKIM_SELECTOR`, `DMARC_RUA`, and `DMARC_POLICY`. When `DKIM_PRIVATE_KEY_PATH` is set for the app, outgoing OTP mail is DKIM-signed with that key; otherwise the provided mail server may sign with the generated key.
+- A failed OTP delivery returns the stable server error code `AUTH_OTP_DELIVERY_FAILED` without storing the challenge.
 - Sessions are sealed cookies managed by `nuxt-auth-utils`.
 - Protected routes preserve the requested internal path and return the user there after login.
 - Login is available at `/login`; there is no `/register` route.
 
-Do not mark an email or phone number as genuinely verified simply because a user entered it. Keep verification state separate from successful completion of the simulated login flow.
+Do not mark an email or phone number as genuinely verified simply because a user entered it or received an OTP. Keep verification state separate from successful authentication.
 
 ### Customer registration
 

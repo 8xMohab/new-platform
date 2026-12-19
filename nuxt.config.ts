@@ -33,6 +33,12 @@ export default defineNuxtConfig({
   },
   studio: {
     route: '/_studio',
+    repository: {
+      provider: 'github',
+      owner: '8xMohab',
+      repo: 'new-platform',
+      branch: 'master',
+    },
   },
   ui: {
     fonts: false,

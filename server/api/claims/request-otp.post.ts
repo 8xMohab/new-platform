@@ -2,6 +2,7 @@ import { requestClaimOtpSchema } from '#shared/validation/claims'
 import { normalizeSaudiPhone } from '#shared/utils/auth'
 import { assertClaimEligible } from '../../services/claims'
 import { issueClaimOtp } from '../../services/auth-otp'
+import { getRequestLocale } from '../../utils/request-locale'
 
 export default defineEventHandler(async (event) => {
   const body = await readValidatedBody(event, requestClaimOtpSchema.parse)
@@ -17,10 +18,21 @@ export default defineEventHandler(async (event) => {
     phone,
   })
 
-  const challenge = issueClaimOtp(phone, {
-    segmentId: body.segmentId,
-    securityCode: body.securityCode,
-  })
+  let challenge: Awaited<ReturnType<typeof issueClaimOtp>>
+
+  try {
+    challenge = await issueClaimOtp(
+      phone,
+      {
+        segmentId: body.segmentId,
+        securityCode: body.securityCode,
+      },
+      getRequestLocale(event),
+    )
+  } catch (error) {
+    console.error('[auth] OTP email delivery failed:', error)
+    throwApiError(503, 'AUTH_OTP_DELIVERY_FAILED')
+  }
 
   return {
     channel: 'phone',

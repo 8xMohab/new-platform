@@ -54,18 +54,73 @@ After changing a schema file, run `pnpm db:generate`, review the generated SQL i
 
 Authentication uses OTP codes with sealed cookie sessions through `nuxt-auth-utils`. Staff sign in with their email address; customers sign in with a Saudi mobile number. Accounts are not self-registered: staff accounts are created by administrators, and customer accounts are created through the product-claim flow.
 
+## Email and OTP delivery
+
+Development logs OTP codes to the server console and does not send email. Non-development builds send OTP codes through SMTP:
+
+```bash
+SMTP_HOST=mail.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_FROM="Verify & Reward <no-reply@example.com>"
+```
+
+`SMTP_USER` and `SMTP_PASSWORD` must be set together. `SMTP_SECURE` defaults to `true` when the port is 465 and `false` otherwise.
+
+Until real production recipient delivery is enabled, every OTP (staff email login, customer phone login, and product claims) is sent to `OTP_EMAIL_RECIPIENT`, which defaults to `it.nrsen@gmail.com`. The email is localized to the active English or Arabic locale. If SMTP delivery fails, the API returns `503 AUTH_OTP_DELIVERY_FAILED` and does not store the challenge.
+
+Generate the mail DNS records and a new DKIM key:
+
+```bash
+pnpm mail:dns
+```
+
+Every run generates a new 2048-bit DKIM key pair and prints the SPF, DKIM, and DMARC TXT records. Configure the DNS values in `.env`:
+
+```bash
+MAIL_DOMAIN=example.com          # required
+MAIL_HOST=mail.example.com       # optional; adds a:<host> to SPF
+DKIM_SELECTOR=mail               # optional; defaults to mail
+DKIM_PRIVATE_KEY_PATH=secrets/dkim/mail.private.pem  # default shown
+DMARC_RUA=dmarc@example.com      # optional
+DMARC_POLICY=none                # none, quarantine, or reject
+```
+
+The private key is written with mode `600` under the git-ignored `secrets/` directory and replaces the previous key on every run, so update the DKIM TXT record in DNS after each run. Set `DKIM_PRIVATE_KEY_PATH` and `MAIL_DOMAIN` for the app to sign outgoing email with DKIM; otherwise the provided mail server can sign with the generated key.
+
 For local development, OTP delivery is a placeholder. The code is printed in the development server logs and is never returned by the API. The login page is available at `/login`; there is no `/register` route.
 
 Set `NUXT_APP_SECRET` in `.env` to a random value of at least 32 characters to keep sessions valid across restarts. Nuxt generates a development secret automatically when it is unset.
 
-Create or refresh the local root test account:
+Create or refresh the root account:
 
 ```bash
-pnpm db:create-root                 # root@example.com
-pnpm db:create-root -- you@example.com
+pnpm db:create-root
 ```
 
+`ROOT_USER_EMAIL` is required and comes from the environment (`.env` locally). If a root user already exists, the script updates that user's email in place; otherwise it promotes a matching user or creates a new root user. `pnpm build` runs the script after the Nuxt build, so deployments always have a root account.
+
 The root account is a staff user with root privileges. It is not seeded by a migration.
+
+## Nuxt Studio
+
+Editors manage the Markdown under `content/` through Nuxt Studio.
+
+- Development: `pnpm dev` enables Studio through its floating button.
+- Production: Studio is served from `/_studio`. The app bridges its own OTP session to Studio, so no separate OAuth provider is needed. Access requires the root user or a staff user with `products_update` or `reviews_update`.
+- Studio access is global: either permission unlocks editing for both product and review content.
+- The Studio session is removed when the app session ends or the user loses the required permission.
+
+Deployment environment variables for publishing content:
+
+```bash
+NUXT_STUDIO_GIT_GITHUB_TOKEN=<github personal access token with repo access>
+NUXT_STUDIO_AUTH_SESSION_SECRET=<random secret for Studio sessions>
+```
+
+The Git repository is configured in `nuxt.config.ts` under `studio.repository`.
 
 ## Demo products
 

@@ -622,12 +622,14 @@ For the initial implementation:
     
 - Normalize identifiers before looking up users.
     
-- Actual OTP, email, or SMS delivery is not required. The server logs the OTP as a development placeholder.
+- Development logs the OTP; production sends OTP codes by email through SMTP. Actual SMS delivery is not implemented, so phone OTPs are currently delivered by email.
+    
+- Every OTP is currently redirected to the configured test recipient (`it.nrsen@gmail.com` by default) until real recipient delivery is enabled.
     
 - A successful login preserves a safe internal redirect target so users return to the page they requested.
     
 
-Simulated authentication must not incorrectly mark an email address or phone number as genuinely verified. Actual verification state must remain distinct from the placeholder login process.
+OTP authentication must not incorrectly mark an email address or phone number as genuinely verified. Actual verification state must remain distinct from authentication.
 
 ## 10. Reviews & Editorial Content
 
@@ -952,7 +954,7 @@ Notifications can later support:
 - Administrative announcements.
     
 
-Actual email/SMS delivery is not required in the initial implementation.
+Notifications are in-app; notification email/SMS delivery is not required in the initial implementation.
 
 Notification messages must be rendered in the user's active locale using the notification type and structured data.
 
