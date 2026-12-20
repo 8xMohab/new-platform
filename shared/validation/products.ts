@@ -26,12 +26,19 @@ export const adminProductIdParamsSchema = z.object({
   id: z.uuid(),
 })
 
+export const MAX_PRODUCT_CONTENT_LENGTH = 100_000
+
 export const adminProductTranslationSchema = z.object({
   locale: localeSchema,
   name: z.string().trim().min(1).max(200),
   slug: z.string().trim().min(1).max(200),
   description: z.string().trim().min(1).max(10_000),
-  contentPath: z.string().trim().max(500).nullable(),
+  content: z.string().max(MAX_PRODUCT_CONTENT_LENGTH).nullable().optional(),
+})
+
+export const updateAdminProductContentSchema = z.object({
+  locale: localeSchema,
+  content: z.string().max(MAX_PRODUCT_CONTENT_LENGTH),
 })
 
 export const updateAdminProductSchema = z

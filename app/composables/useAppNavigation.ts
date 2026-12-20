@@ -47,6 +47,19 @@ export function useAppNavigation() {
 
     groups.push(
       item('navigation.items.dashboard', '/admin', 'i-lucide-layout-dashboard'),
+      {
+        label: t('navigation.groups.publicPages'),
+        icon: 'i-lucide-globe',
+        defaultOpen: true,
+        children: [
+          item('navigation.items.home', '/', 'i-lucide-house'),
+          item('navigation.items.products', '/products', 'i-lucide-package'),
+          item('navigation.items.reviews', '/reviews', 'i-lucide-newspaper'),
+          item('navigation.items.about', '/about', 'i-lucide-info'),
+          item('navigation.items.shop', '/shop', 'i-lucide-shopping-bag'),
+          item('navigation.items.account', '/account', 'i-lucide-user-round'),
+        ],
+      },
     )
 
     const catalog: NavigationItem[] = []

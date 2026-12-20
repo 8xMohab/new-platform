@@ -1,6 +1,5 @@
 import { and, desc, eq, notInArray } from 'drizzle-orm'
 import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
-import { buildContentPath } from '#shared/utils/content'
 import { getDb } from '../db'
 import { productTranslations, products } from '../db/schema'
 import { isUniqueViolation } from '../utils/db-error'
@@ -10,7 +9,7 @@ export interface AdminProductTranslation {
   name: string
   slug: string
   description: string
-  contentPath: string | null
+  content: string | null
 }
 
 export interface AdminProduct {
@@ -28,7 +27,13 @@ export interface UpdateAdminProductTranslationInput {
   name: string
   slug: string
   description: string
-  contentPath: string | null
+  content?: string | null
+}
+
+function normalizeContent(value: string | null | undefined): string | null {
+  const trimmed = value?.trim()
+
+  return trimmed ? trimmed : null
 }
 
 function toAdminTranslation(row: {
@@ -36,7 +41,7 @@ function toAdminTranslation(row: {
   name: string | null
   slug: string | null
   description: string | null
-  contentPath: string | null
+  content: string | null
 }): AdminProductTranslation | null {
   if (!row.locale || !row.name || !row.slug || !row.description) {
     return null
@@ -47,7 +52,7 @@ function toAdminTranslation(row: {
     name: row.name,
     slug: row.slug,
     description: row.description,
-    contentPath: row.contentPath,
+    content: row.content,
   }
 }
 
@@ -64,7 +69,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
       name: productTranslations.name,
       slug: productTranslations.slug,
       description: productTranslations.description,
-      contentPath: productTranslations.contentPath,
+      content: productTranslations.content,
     })
     .from(products)
     .leftJoin(
@@ -135,7 +140,7 @@ export async function getAdminProduct(
       name: productTranslations.name,
       slug: productTranslations.slug,
       description: productTranslations.description,
-      contentPath: productTranslations.contentPath,
+      content: productTranslations.content,
     })
     .from(productTranslations)
     .where(eq(productTranslations.productId, productId))
@@ -151,24 +156,16 @@ export async function getAdminProduct(
 }
 
 /**
- * Replaces the product's translation set and refreshes its content links.
- * Translations omitted from the payload are removed, so the administrative
- * form always submits the complete set it wants to keep.
+ * Replaces the product's translation set. Translations omitted from the
+ * payload are removed, so the administrative form always submits the complete
+ * set it wants to keep. Detailed Markdown content is normalized and stored on
+ * the translation row itself. When a translation omits `content`, any stored
+ * Markdown for that locale is preserved; pass `null` to clear it.
  */
 export async function updateAdminProductTranslations(
   productId: string,
   translations: UpdateAdminProductTranslationInput[],
 ): Promise<AdminProduct> {
-  for (const translation of translations) {
-    if (
-      translation.contentPath &&
-      translation.contentPath !==
-        buildContentPath('products', productId, translation.locale)
-    ) {
-      throwApiError(400, 'PRODUCTS_CONTENT_PATH_INVALID')
-    }
-  }
-
   try {
     await getDb().transaction(async (tx) => {
       const [product] = await tx
@@ -181,6 +178,21 @@ export async function updateAdminProductTranslations(
       if (!product) {
         throwApiError(404, 'PRODUCTS_NOT_FOUND')
       }
+
+      const existingTranslations = await tx
+        .select({
+          locale: productTranslations.locale,
+          content: productTranslations.content,
+        })
+        .from(productTranslations)
+        .where(eq(productTranslations.productId, productId))
+
+      const existingContent = new Map(
+        existingTranslations.map((translation) => [
+          translation.locale,
+          translation.content,
+        ]),
+      )
 
       const locales = translations.map((translation) => translation.locale)
 
@@ -196,16 +208,21 @@ export async function updateAdminProductTranslations(
         )
 
       for (const translation of translations) {
+        const content =
+          translation.content === undefined
+            ? (existingContent.get(translation.locale) ?? null)
+            : normalizeContent(translation.content)
+
         await tx
           .insert(productTranslations)
-          .values({ productId, ...translation })
+          .values({ productId, ...translation, content })
           .onConflictDoUpdate({
             target: [productTranslations.productId, productTranslations.locale],
             set: {
               name: translation.name,
               slug: translation.slug,
               description: translation.description,
-              contentPath: translation.contentPath,
+              content,
             },
           })
       }
@@ -222,6 +239,95 @@ export async function updateAdminProductTranslations(
 
     throw error
   }
+
+  const updated = await getAdminProduct(productId)
+
+  if (!updated) {
+    throwApiError(404, 'PRODUCTS_NOT_FOUND')
+  }
+
+  return updated
+}
+
+/**
+ * Returns the stored Markdown for one product translation together with the
+ * product's existence checks. Used by the inline content editor.
+ */
+export async function getAdminProductTranslationContent(
+  productId: string,
+  locale: SupportedLocale,
+): Promise<{ locale: SupportedLocale; content: string | null }> {
+  const [product] = await getDb()
+    .select({ id: products.id })
+    .from(products)
+    .where(eq(products.id, productId))
+    .limit(1)
+
+  if (!product) {
+    throwApiError(404, 'PRODUCTS_NOT_FOUND')
+  }
+
+  const [translation] = await getDb()
+    .select({ content: productTranslations.content })
+    .from(productTranslations)
+    .where(
+      and(
+        eq(productTranslations.productId, productId),
+        eq(productTranslations.locale, locale),
+      ),
+    )
+    .limit(1)
+
+  if (!translation) {
+    throwApiError(404, 'PRODUCTS_TRANSLATION_NOT_FOUND')
+  }
+
+  return { locale, content: translation.content }
+}
+
+/**
+ * Updates only one translation's detailed Markdown. Used by the inline editor
+ * on the public product page, where metadata stays in the administrative form.
+ */
+export async function updateAdminProductTranslationContent(
+  productId: string,
+  locale: SupportedLocale,
+  content: string | null,
+): Promise<AdminProduct> {
+  const normalized = normalizeContent(content)
+
+  await getDb().transaction(async (tx) => {
+    const [product] = await tx
+      .select({ id: products.id })
+      .from(products)
+      .where(eq(products.id, productId))
+      .limit(1)
+      .for('update')
+
+    if (!product) {
+      throwApiError(404, 'PRODUCTS_NOT_FOUND')
+    }
+
+    const [translation] = await tx
+      .update(productTranslations)
+      .set({ content: normalized })
+      .where(
+        and(
+          eq(productTranslations.productId, productId),
+          eq(productTranslations.locale, locale),
+        ),
+      )
+      .returning({ id: productTranslations.id })
+
+    if (!translation) {
+      throwApiError(404, 'PRODUCTS_TRANSLATION_NOT_FOUND')
+    }
+
+    await tx
+      .update(products)
+      .set({ updatedAt: new Date() })
+      .where(eq(products.id, productId))
+  })
 
   const updated = await getAdminProduct(productId)
 

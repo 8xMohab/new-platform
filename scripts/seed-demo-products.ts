@@ -42,6 +42,119 @@ interface DemoProduct {
   ar?: DemoTranslation
 }
 
+/**
+ * Detailed Markdown content stored on the translation rows. Existing content
+ * that was edited in the app is preserved when the demo data is re-seeded.
+ */
+const demoProductContent: Record<
+  string,
+  Partial<Record<'en' | 'ar', string>>
+> = {
+  'DEMO-AUR-001': {
+    en: `## In the box
+
+- Auris Wireless Headphones
+- USB-C charging cable
+- Travel case
+
+## How to use
+
+1. Charge the headphones with the USB-C cable before the first use.
+2. Hold the power button for two seconds until the indicator light blinks.
+3. Open the Bluetooth settings on your phone or computer and select **Auris Wireless Headphones**.
+4. Use the left earcup controls to switch noise cancellation modes.
+
+## Use cases
+
+- Daily commuting and office calls.
+- Long flights where noise cancellation matters.
+- Listening sessions at home with up to 40 hours of battery life.
+
+## Disclaimers
+
+Battery life depends on volume, noise-cancellation mode, and ambient temperature. Do not expose the headphones to water or extreme heat.
+
+## References
+
+- Product user manual, Auris Audio.
+- Bluetooth SIG specification for wireless audio devices.`,
+    ar: `## محتويات العلبة
+
+- سماعات أوريس اللاسلكية
+- كابل شحن USB-C
+- حقيبة السفر
+
+## طريقة الاستخدام
+
+1. اشحن السماعات بكابل USB-C قبل الاستخدام الأول.
+2. اضغط زر الطاقة لمدة ثانيتين حتى يبدأ ضوء المؤشر بالوميض.
+3. افتح إعدادات البلوتوث في هاتفك أو حاسوبك واختر **سماعات أوريس اللاسلكية**.
+4. استخدم أزرار الأذن اليسرى للتبديل بين أوضاع إلغاء الضوضاء.
+
+## حالات الاستخدام
+
+- التنقل اليومي والمكالمات في المكتب.
+- الرحلات الطويلة التي تحتاج فيها إلى إلغاء الضوضاء.
+- جلسات الاستماع في المنزل مع عمر بطارية يصل إلى 40 ساعة.
+
+## إخلاء المسؤولية
+
+يعتمد عمر البطارية على مستوى الصوت ووضع إلغاء الضوضاء ودرجة الحرارة المحيطة. لا تعرّض السماعات للماء أو الحرارة الشديدة.
+
+## المراجع
+
+- دليل المستخدم، أوريس للصوتيات.
+- مواصفات Bluetooth SIG لأجهزة الصوت اللاسلكية.`,
+  },
+  'DEMO-SNA-003': {
+    en: `## How to use
+
+1. Shake the bottle before use.
+2. Apply a generous amount to exposed skin 15 minutes before sun exposure.
+3. Reapply every two hours, and after swimming or sweating.
+
+## Use cases
+
+- Daily protection for face, neck, and hands.
+- Outdoor exercise and beach days.
+- Layering under makeup because the formula is not greasy.
+
+## Disclaimers
+
+This product does not replace protective clothing, shade, or avoiding the midday sun. Avoid contact with the eyes. Stop using it if irritation develops.
+
+## References
+
+- Product label and ingredient list, Sana Personal Care.
+- Local dermatology guidance on broad-spectrum sun protection.`,
+    ar: `## طريقة الاستخدام
+
+1. رجّ العبوة قبل الاستخدام.
+2. ضع كمية مناسبة على البشرة المعرضة للشمس قبل 15 دقيقة من التعرض.
+3. أعد التطبيق كل ساعتين، وبعد السباحة أو التعرق.
+
+## حالات الاستخدام
+
+- الحماية اليومية للوجه والرقبة واليدين.
+- الأنشطة الخارجية وأيام الشاطئ.
+- الاستخدام تحت المكياج لأن التركيبة غير دهنية.
+
+## إخلاء المسؤولية
+
+لا يغني هذا المنتج عن الملابس الواقية أو الظل أو تجنب شمس منتصف النهار. تجنب ملامسته للعينين. أوقف الاستخدام إذا ظهر تهيج.
+
+## المراجع
+
+- ملصق المنتج وقائمة المكونات، صنا للعناية الشخصية.
+- إرشادات طبية محلية حول الحماية الشاملة من أشعة الشمس.`,
+  },
+  'DEMO-BDR-003': {
+    en: `## This is the product guide
+
+![Raccoon washing its hands](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWRnr2ZFnTOUZJEUbrE27x6QI2fYzS6JJhnLxpkaQYPQ&s=10)`,
+  },
+}
+
 const demoCategories: DemoCategory[] = [
   {
     slug: 'electronics',
@@ -466,19 +579,20 @@ async function seed() {
         })
         .returning({ id: products.id })
 
-      // Content links are editorial state owned by Nuxt Content; refreshing
-      // the demo catalogue must not unlink existing Markdown.
-      const previousContentPaths = new Map(
+      // Detailed content is editorial state; refreshing the demo catalogue
+      // preserves content that was edited in the application.
+      const previousContents = new Map(
         (
           await tx
             .select({
               locale: productTranslations.locale,
-              contentPath: productTranslations.contentPath,
+              content: productTranslations.content,
             })
             .from(productTranslations)
             .where(eq(productTranslations.productId, row.id))
-        ).map((translation) => [translation.locale, translation.contentPath]),
+        ).map((translation) => [translation.locale, translation.content]),
       )
+      const demoContent = demoProductContent[product.sku] ?? {}
 
       await tx
         .delete(productTranslations)
@@ -489,7 +603,7 @@ async function seed() {
           productId: row.id,
           locale: 'en',
           ...product.en,
-          contentPath: previousContentPaths.get('en') ?? null,
+          content: previousContents.get('en') ?? demoContent.en ?? null,
         },
         ...(product.ar
           ? [
@@ -497,7 +611,7 @@ async function seed() {
                 productId: row.id,
                 locale: 'ar',
                 ...product.ar,
-                contentPath: previousContentPaths.get('ar') ?? null,
+                content: previousContents.get('ar') ?? demoContent.ar ?? null,
               },
             ]
           : []),

@@ -48,7 +48,7 @@ Read the following documents before implementing features:
 |Formatting|Prettier|
 |Linting|ESLint|
 |Media storage|Cloudflare R2|
-|Editorial management|Nuxt Studio|
+|Editorial management|Database-backed Markdown with Nuxt UI editor|
 
 The Nuxt repository has already been initialized. Do not recreate the project or replace its existing configuration without a clear reason.
 
@@ -522,13 +522,13 @@ Never skip the checks to make a commit succeed.
 
 The platform has an editorial section called **Reviews**.
 
-Editors will use Nuxt Studio to create and manage review content.
+Product and review content is stored as Markdown in PostgreSQL and rendered server-side. Editors use the Nuxt UI rich editor instead of a Git-based content system.
 
 Media files will be stored in Cloudflare R2.
 
 Requirements:
 
-- Integrate Nuxt Studio for editorial management.
+- Store editorial Markdown on translation rows and render it server-side with raw HTML disabled.
     
 - Configure R2 as the media storage backend.
     
@@ -540,7 +540,7 @@ Requirements:
     
 - Ensure review content and slugs can be managed per locale.
     
-- Do not duplicate editorial content between Nuxt Studio and PostgreSQL.
+- Do not duplicate editorial content between files or external storage and PostgreSQL.
     
 
 Cloudflare will be the future deployment platform. Do not prematurely introduce deployment-specific dependencies into application business logic.

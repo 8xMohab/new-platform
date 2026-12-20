@@ -39,7 +39,8 @@
       "content": "Content",
       "administration": "Administration",
       "loyalty": "Loyalty",
-      "settings": "Settings"
+      "settings": "Settings",
+      "publicPages": "Public pages"
     },
     "settings": {
       "theme": "Theme"
@@ -413,7 +414,14 @@
       "back": "All products",
       "categoriesLabel": "Categories",
       "content": {
-        "title": "More about this product"
+        "title": "More about this product",
+        "edit": "Edit detailed content",
+        "editorLabel": "Detailed product content",
+        "placeholder": "Write the detailed product content using Markdown…",
+        "save": "Save content",
+        "cancel": "Cancel",
+        "saved": "Product content was saved.",
+        "loadError": "The detailed content could not be loaded."
       },
       "reviews": {
         "title": "Reviews from the same category",
@@ -425,7 +433,7 @@
     "management": {
       "eyebrow": "Content management",
       "title": "Product content",
-      "description": "Manage each product's translations and link its long-form Markdown content.",
+      "description": "Manage each product's translations, catalogue details, and detailed Markdown content.",
       "searchPlaceholder": "Search by name, SKU, brand, or slug…",
       "errorTitle": "Products could not be loaded",
       "emptyTitle": "No products yet",
@@ -443,25 +451,168 @@
       "back": "All products",
       "editTitle": "Edit product content",
       "productInfo": "Product information",
-      "contentEnabled": "Detailed Markdown content",
-      "contentHint": "Create and edit this file in Nuxt Studio. Development indexes content changes automatically.",
-      "contentPreview": "Content preview",
-      "contentMissing": "No Markdown document was found at this path yet.",
-      "openStudio": "Open Nuxt Studio",
-      "studioDevHint": "Use the Nuxt Studio button in the bottom-left corner to edit Markdown content in development.",
-      "studioPermissionHint": "Studio access requires the products_update or reviews_update permission.",
       "name": "Name",
       "slug": "Slug",
       "shortDescription": "Short description",
       "required": "Fill in the name, slug, and short description, or clear the translation entirely.",
       "save": "Save translations",
-      "saved": "Product translations were saved."
+      "saved": "Product translations were saved.",
+      "detailedContent": "Detailed Markdown content",
+      "detailedContentHint": "Shown on the public product page. Staff with the products_update permission can also edit it directly from that page."
     },
     "errors": {
       "notFound": "This product does not exist.",
       "slugTaken": "This slug is already used by another product in the same language.",
-      "contentPathInvalid": "The content path must follow products/[product-id]/[locale].md.",
-      "contentNotFound": "No Markdown document exists at that content path. Create it in Nuxt Studio first."
+      "translationNotFound": "This product has no translation in the selected language."
+    }
+  },
+  "reviews": {
+    "meta": {
+      "title": "Reviews",
+      "description": "Browse expert-written reviews on products, categories, and related subjects."
+    },
+    "hero": {
+      "title": "Expert reviews",
+      "description": "Explore in-depth reviews written by experts about our products, categories, and the subjects that matter to you."
+    },
+    "fallbackBadge": "{locale} version",
+    "fallbackNotice": "This review is not available in this language yet, so it is showing the {locale} version.",
+    "filters": {
+      "label": "Filter reviews",
+      "searchLabel": "Search reviews",
+      "searchPlaceholder": "Search reviews…",
+      "categoryLabel": "Filter by category",
+      "allCategories": "All categories"
+    },
+    "list": {
+      "label": "Reviews list",
+      "loading": "Loading reviews…",
+      "errorTitle": "Reviews could not be loaded",
+      "emptyTitle": "No reviews yet",
+      "emptyDescription": "Expert reviews will appear here once they are published.",
+      "noResultsTitle": "No matching reviews",
+      "noResultsDescription": "Try a different search term or category."
+    },
+    "card": {
+      "published": "Published {date}",
+      "categoriesLabel": "Categories",
+      "read": "Read review"
+    },
+    "detail": {
+      "back": "All reviews",
+      "categoriesLabel": "Categories",
+      "published": "Published {date}",
+      "relatedProducts": {
+        "title": "Related products",
+        "description": "Products connected to this review.",
+        "browse": "View product"
+      }
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "statusDescription": {
+      "draft": "Draft reviews are only visible to staff.",
+      "published": "Published reviews are visible on the public website.",
+      "archived": "Archived reviews are hidden from the public website."
+    },
+    "actions": {
+      "create": "New review",
+      "view": "View review",
+      "edit": "Edit review",
+      "delete": "Delete review",
+      "publish": "Publish review",
+      "archive": "Archive review",
+      "cancel": "Cancel",
+      "back": "All reviews",
+      "viewPublic": "View public page"
+    },
+    "fields": {
+      "coverImageUrl": "Cover image URL",
+      "coverImageUrlPlaceholder": "https://example.com/cover.jpg",
+      "categories": "Categories",
+      "categoriesPlaceholder": "Select categories",
+      "categoriesSearch": "Search categories…",
+      "products": "Related products",
+      "productsPlaceholder": "Select products",
+      "productsSearch": "Search products…",
+      "translationHint": "Fill in every field to include this translation, or leave all fields blank to omit it.",
+      "title": "Title",
+      "slug": "Slug",
+      "description": "Short description",
+      "content": "Editorial content",
+      "contentPlaceholder": "Write the review content using Markdown…"
+    },
+    "create": {
+      "title": "New review",
+      "description": "Write the review in one or more languages, choose its categories and related products, then save it as a draft. You can publish it from the review page.",
+      "submit": "Create review"
+    },
+    "edit": {
+      "title": "Edit review",
+      "description": "Update the review's metadata, translations, categories, and related products.",
+      "submit": "Save changes"
+    },
+    "delete": {
+      "title": "Delete review",
+      "description": "Delete \"{title}\"? This cannot be undone.",
+      "submit": "Delete review"
+    },
+    "management": {
+      "eyebrow": "Content",
+      "title": "Reviews",
+      "description": "Write, publish, and manage editorial reviews across languages.",
+      "untitledReview": "Untitled review",
+      "searchPlaceholder": "Search by title, slug, category, or product…",
+      "statusFilterLabel": "Status",
+      "categoryFilterLabel": "Category",
+      "allStatuses": "All statuses",
+      "allCategories": "All categories",
+      "errorTitle": "Reviews could not be loaded",
+      "emptyTitle": "No reviews yet",
+      "emptyDescription": "Create the first review to start publishing editorial content.",
+      "noResultsTitle": "No matching reviews",
+      "noResultsDescription": "Try changing your search or filters.",
+      "updated": "Last updated {date}",
+      "noTranslations": "No translations",
+      "productsCount": "Related products: {count}",
+      "detail": {
+        "publishingTitle": "Publishing",
+        "created": "Created",
+        "updated": "Last updated",
+        "published": "Published",
+        "notPublished": "Not published yet",
+        "coverImage": "Cover image",
+        "taxonomyTitle": "Categories and products",
+        "categoriesTitle": "Categories",
+        "noCategories": "No categories linked.",
+        "productsTitle": "Related products",
+        "noProducts": "No related products linked.",
+        "translationsTitle": "Translations",
+        "contentLength": "Content length: {count} characters",
+        "noTranslation": "No {locale} translation."
+      }
+    },
+    "messages": {
+      "saved": "Review saved.",
+      "published": "Review published.",
+      "archived": "Review archived.",
+      "deleted": "Review deleted."
+    },
+    "form": {
+      "invalidTranslation": "Complete the title, slug, description, and content for the {locale} translation, or clear all of its fields.",
+      "translationRequired": "Add at least one translation before saving the review.",
+      "invalidCoverImage": "Enter a valid http(s) image URL for the cover image."
+    },
+    "errors": {
+      "notFound": "This review does not exist.",
+      "slugTaken": "This slug is already used by another review in the same language.",
+      "categoryInvalid": "One or more selected categories are not available.",
+      "productInvalid": "One or more selected products are not available.",
+      "translationRequired": "Publish requires an English translation with complete content.",
+      "optionsUnavailable": "Review options could not be loaded"
     }
   },
   "batches": {
@@ -788,5 +939,20 @@
       "title": "Roles and permissions",
       "description": "OTP-based staff and customer sign-in is wired with session handling, redirects, and a permission-aware navigation shell."
     }
+  },
+  "editor": {
+    "toolbarLabel": "Formatting toolbar",
+    "heading2": "Heading 2",
+    "heading3": "Heading 3",
+    "bold": "Bold",
+    "italic": "Italic",
+    "strike": "Strikethrough",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "blockquote": "Quote",
+    "codeBlock": "Code block",
+    "horizontalRule": "Divider",
+    "undo": "Undo",
+    "redo": "Redo"
   }
 }

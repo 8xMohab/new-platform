@@ -9,7 +9,7 @@ interface VerificationProductInfo {
   segmentId: string
   active: boolean
   loyaltyProgram: boolean
-  contentPath: string | null
+  contentHtml: string | null
   product: {
     id: string
     brand: string
@@ -82,12 +82,7 @@ const productName = computed(
   () => info.value?.product.name ?? info.value?.product.brand ?? '',
 )
 
-const productContentPath = computed(() => info.value?.contentPath ?? null)
-
-const { data: productContent } = await useEditorialContent(
-  'products',
-  productContentPath,
-)
+const productContentHtml = computed(() => info.value?.contentHtml ?? null)
 
 const securityCode = ref('')
 const securityCodeInput = computed({
@@ -691,16 +686,16 @@ useSeoMeta({
     </div>
 
     <section
-      v-if="productContent"
+      v-if="productContentHtml"
       class="mt-12 max-w-3xl border-t border-default pt-10"
       aria-labelledby="verify-product-content-heading"
     >
       <h2 id="verify-product-content-heading" class="text-2xl font-semibold">
         {{ t('products.detail.content.title') }}
       </h2>
-      <div class="editorial-prose mt-6">
-        <ContentRenderer :value="productContent" />
-      </div>
+      <!-- eslint-disable vue/no-v-html -- rendered server-side from Markdown with raw HTML disabled -->
+      <div class="editorial-prose mt-6" v-html="productContentHtml" />
+      <!-- eslint-enable vue/no-v-html -->
     </section>
   </UContainer>
 </template>

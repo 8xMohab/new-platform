@@ -36,6 +36,20 @@
       "when": 1797632259730,
       "tag": "0004_product_content_path",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797796890047,
+      "tag": "0005_add_translation_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797796897009,
+      "tag": "0006_drop_content_path",
+      "breakpoints": true
     }
   ]
 }

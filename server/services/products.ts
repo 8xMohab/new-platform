@@ -10,15 +10,14 @@ import {
 } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { fallbackLocale, type SupportedLocale } from '#shared/config/locales'
+import type { PublicCategory } from '#shared/types/categories'
 import type {
-  PublicCategory,
   PublicProduct,
   PublicProductDetail,
   PublicProductPage,
-  PublicReview,
 } from '#shared/types/products'
+import type { PublicReview } from '#shared/types/reviews'
 import { createExcerpt } from '#shared/utils/text'
-import { isUuid } from '#shared/utils/uuid'
 import { getDb } from '../db'
 import {
   categories,
@@ -31,6 +30,7 @@ import {
   reviews,
 } from '../db/schema'
 import type { TimestampCursor } from '../utils/cursor'
+import { renderMarkdownContent } from '../utils/markdown'
 
 const SHORT_DESCRIPTION_LENGTH = 160
 const RELATED_REVIEWS_LIMIT = 6
@@ -42,7 +42,7 @@ interface ProductRow {
   name: string
   slug: string
   description: string
-  contentPath: string | null
+  content: string | null
   locale: SupportedLocale
 }
 
@@ -83,10 +83,10 @@ function publicProductQuery(
         fallback.description,
         'description',
       ),
-      contentPath: sql<
+      content: sql<
         string | null
-      >`case when ${active.productId} is not null then ${active.contentPath} else ${fallback.contentPath} end`.as(
-        'content_path',
+      >`case when ${active.productId} is not null then ${active.content} else ${fallback.content} end`.as(
+        'content',
       ),
       locale:
         sql<SupportedLocale>`coalesce(${active.locale}, ${fallback.locale})`.as(
@@ -305,10 +305,7 @@ export async function listPublicProducts(
 
 export interface GetPublicProductInput {
   locale: SupportedLocale
-  /**
-   * Localized slug, or a product UUID used by editorial previews to resolve
-   * the canonical slug.
-   */
+  /** Localized slug of the product. */
   slug: string
 }
 
@@ -322,12 +319,10 @@ export async function getPublicProductBySlug(
       and(
         ...isPubliclyReadable(sources),
         // Slugs are localized, so a product can be reached by the slug of
-        // either the active translation or the fallback one. Editorial
-        // previews address the product by its stable ID instead.
+        // either the active translation or the fallback one.
         or(
           eq(sources.active.slug, input.slug),
           eq(sources.fallback.slug, input.slug),
-          isUuid(input.slug) ? eq(products.id, input.slug) : undefined,
         ),
       ),
     )
@@ -345,7 +340,7 @@ export async function getPublicProductBySlug(
   return {
     ...toPublicProduct(product, categoryList),
     description: product.description,
-    contentPath: product.contentPath,
+    contentHtml: renderMarkdownContent(product.content),
     reviews: await getRelatedReviews(
       categoryList.map((category) => category.id),
       input.locale,

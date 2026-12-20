@@ -133,7 +133,7 @@ Constraints:
     name: string
     slug: string (url friendly)
     description: text
-    content path: string, nullable (Git-managed Markdown document under content/products)
+    content: text, nullable (Markdown detailed content)
     unique: (product, locale)
     unique: (locale, slug)
 
@@ -266,7 +266,7 @@ A published review must have both `published_at` and `published_by`.
     title: string
     slug: string (url friendly)
     description: text
-    content path: string, unique
+    content: text (Markdown editorial content)
     unique: (review, locale)
     unique: (locale, slug)
 

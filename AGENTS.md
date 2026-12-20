@@ -32,7 +32,7 @@ The stack is:
 - PostgreSQL with Drizzle ORM and Drizzle Kit
 - Zod for environment and server-input validation
 - ESLint and Prettier
-- Cloudflare R2 and Nuxt Studio for later editorial/media work
+- Cloudflare R2 for later media storage
 
 Use Node.js 22 and pnpm 10. Prefer Nuxt conventions and existing dependencies. Do not recreate the Nuxt application or replace its configuration without a clear reason.
 

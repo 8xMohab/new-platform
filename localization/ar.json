@@ -39,7 +39,8 @@
       "content": "المحتوى",
       "administration": "الإدارة",
       "loyalty": "الولاء",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "publicPages": "الصفحات العامة"
     },
     "settings": {
       "theme": "المظهر"
@@ -413,7 +414,14 @@
       "back": "جميع المنتجات",
       "categoriesLabel": "الفئات",
       "content": {
-        "title": "المزيد عن هذا المنتج"
+        "title": "المزيد عن هذا المنتج",
+        "edit": "تعديل المحتوى التفصيلي",
+        "editorLabel": "المحتوى التفصيلي للمنتج",
+        "placeholder": "اكتب المحتوى التفصيلي للمنتج باستخدام Markdown…",
+        "save": "حفظ المحتوى",
+        "cancel": "إلغاء",
+        "saved": "تم حفظ محتوى المنتج.",
+        "loadError": "تعذر تحميل المحتوى التفصيلي."
       },
       "reviews": {
         "title": "مراجعات من الفئة نفسها",
@@ -425,7 +433,7 @@
     "management": {
       "eyebrow": "إدارة المحتوى",
       "title": "محتوى المنتجات",
-      "description": "أدر ترجمات كل منتج واربط محتواه التفصيلي المكتوب بصيغة Markdown.",
+      "description": "أدر ترجمات كل منتج وبيانات الكتالوج ومحتواه التفصيلي المكتوب بصيغة Markdown.",
       "searchPlaceholder": "ابحث بالاسم أو رمز SKU أو العلامة أو الرابط…",
       "errorTitle": "تعذر تحميل المنتجات",
       "emptyTitle": "لا توجد منتجات بعد",
@@ -443,25 +451,168 @@
       "back": "جميع المنتجات",
       "editTitle": "تعديل محتوى المنتج",
       "productInfo": "معلومات المنتج",
-      "contentEnabled": "محتوى Markdown تفصيلي",
-      "contentHint": "أنشئ هذا الملف وحرره في Nuxt Studio. تُفهرس تغييرات المحتوى تلقائيًا في بيئة التطوير.",
-      "contentPreview": "معاينة المحتوى",
-      "contentMissing": "لم يتم العثور على مستند Markdown في هذا المسار بعد.",
-      "openStudio": "فتح Nuxt Studio",
-      "studioDevHint": "استخدم زر Nuxt Studio في الزاوية السفلية اليسرى لتحرير محتوى Markdown في بيئة التطوير.",
-      "studioPermissionHint": "يتطلب الوصول إلى Studio صلاحية products_update أو reviews_update.",
       "name": "الاسم",
       "slug": "الرابط",
       "shortDescription": "الوصف المختصر",
       "required": "أكمل الاسم والرابط والوصف المختصر، أو امسح الترجمة بالكامل.",
       "save": "حفظ الترجمات",
-      "saved": "تم حفظ ترجمات المنتج."
+      "saved": "تم حفظ ترجمات المنتج.",
+      "detailedContent": "محتوى Markdown التفصيلي",
+      "detailedContentHint": "يظهر في صفحة المنتج العامة. ويمكن للموظفين الحاصلين على صلاحية products_update تعديله مباشرةً من تلك الصفحة."
     },
     "errors": {
       "notFound": "هذا المنتج غير موجود.",
       "slugTaken": "هذا الرابط مستخدم لمنتج آخر باللغة نفسها.",
-      "contentPathInvalid": "يجب أن يتبع مسار المحتوى الصيغة products/[product-id]/[locale].md.",
-      "contentNotFound": "لا يوجد مستند Markdown في مسار المحتوى هذا. أنشئه في Nuxt Studio أولًا."
+      "translationNotFound": "لا توجد ترجمة لهذا المنتج باللغة المحددة."
+    }
+  },
+  "reviews": {
+    "meta": {
+      "title": "المراجعات",
+      "description": "تصفح مراجعات الخبراء حول المنتجات والفئات والموضوعات ذات الصلة."
+    },
+    "hero": {
+      "title": "مراجعات الخبراء",
+      "description": "استكشف مراجعات معمقة يكتبها الخبراء حول منتجاتنا وفئاتها والموضوعات التي تهمك."
+    },
+    "fallbackBadge": "النسخة {locale}",
+    "fallbackNotice": "هذه المراجعة غير متاحة بهذه اللغة بعد، لذلك يتم عرض النسخة {locale}.",
+    "filters": {
+      "label": "تصفية المراجعات",
+      "searchLabel": "البحث في المراجعات",
+      "searchPlaceholder": "ابحث في المراجعات…",
+      "categoryLabel": "التصفية حسب الفئة",
+      "allCategories": "كل الفئات"
+    },
+    "list": {
+      "label": "قائمة المراجعات",
+      "loading": "جارٍ تحميل المراجعات…",
+      "errorTitle": "تعذر تحميل المراجعات",
+      "emptyTitle": "لا توجد مراجعات بعد",
+      "emptyDescription": "ستظهر مراجعات الخبراء هنا بمجرد نشرها.",
+      "noResultsTitle": "لا توجد مراجعات مطابقة",
+      "noResultsDescription": "جرّب كلمة بحث أو فئة مختلفة."
+    },
+    "card": {
+      "published": "نُشرت في {date}",
+      "categoriesLabel": "الفئات",
+      "read": "اقرأ المراجعة"
+    },
+    "detail": {
+      "back": "كل المراجعات",
+      "categoriesLabel": "الفئات",
+      "published": "نُشرت في {date}",
+      "relatedProducts": {
+        "title": "منتجات ذات صلة",
+        "description": "منتجات مرتبطة بهذه المراجعة.",
+        "browse": "عرض المنتج"
+      }
+    },
+    "status": {
+      "draft": "مسودة",
+      "published": "منشورة",
+      "archived": "مؤرشفة"
+    },
+    "statusDescription": {
+      "draft": "المراجعات المسودة مرئية للموظفين فقط.",
+      "published": "المراجعات المنشورة مرئية على الموقع العام.",
+      "archived": "المراجعات المؤرشفة مخفية عن الموقع العام."
+    },
+    "actions": {
+      "create": "مراجعة جديدة",
+      "view": "عرض المراجعة",
+      "edit": "تعديل المراجعة",
+      "delete": "حذف المراجعة",
+      "publish": "نشر المراجعة",
+      "archive": "أرشفة المراجعة",
+      "cancel": "إلغاء",
+      "back": "كل المراجعات",
+      "viewPublic": "عرض الصفحة العامة"
+    },
+    "fields": {
+      "coverImageUrl": "رابط صورة الغلاف",
+      "coverImageUrlPlaceholder": "https://example.com/cover.jpg",
+      "categories": "الفئات",
+      "categoriesPlaceholder": "اختر الفئات",
+      "categoriesSearch": "ابحث في الفئات…",
+      "products": "المنتجات ذات الصلة",
+      "productsPlaceholder": "اختر المنتجات",
+      "productsSearch": "ابحث في المنتجات…",
+      "translationHint": "املأ كل الحقول لتضمين هذه الترجمة، أو اترك جميع الحقول فارغة لاستبعادها.",
+      "title": "العنوان",
+      "slug": "المعرّف",
+      "description": "الوصف المختصر",
+      "content": "المحتوى التحريري",
+      "contentPlaceholder": "اكتب محتوى المراجعة باستخدام Markdown…"
+    },
+    "create": {
+      "title": "مراجعة جديدة",
+      "description": "اكتب المراجعة بلغة واحدة أو أكثر، واختر فئاتها ومنتجاتها ذات الصلة، ثم احفظها كمسودة. يمكنك نشرها من صفحة المراجعة.",
+      "submit": "إنشاء المراجعة"
+    },
+    "edit": {
+      "title": "تعديل المراجعة",
+      "description": "حدّث بيانات المراجعة وترجماتها وفئاتها ومنتجاتها ذات الصلة.",
+      "submit": "حفظ التغييرات"
+    },
+    "delete": {
+      "title": "حذف المراجعة",
+      "description": "حذف \"{title}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+      "submit": "حذف المراجعة"
+    },
+    "management": {
+      "eyebrow": "المحتوى",
+      "title": "المراجعات",
+      "description": "اكتب المراجعات التحريرية وانشرها وأدرها بجميع اللغات.",
+      "untitledReview": "مراجعة بدون عنوان",
+      "searchPlaceholder": "ابحث بالعنوان أو المعرّف أو الفئة أو المنتج…",
+      "statusFilterLabel": "الحالة",
+      "categoryFilterLabel": "الفئة",
+      "allStatuses": "كل الحالات",
+      "allCategories": "كل الفئات",
+      "errorTitle": "تعذر تحميل المراجعات",
+      "emptyTitle": "لا توجد مراجعات بعد",
+      "emptyDescription": "أنشئ أول مراجعة لبدء نشر المحتوى التحريري.",
+      "noResultsTitle": "لا توجد مراجعات مطابقة",
+      "noResultsDescription": "جرّب تغيير البحث أو عوامل التصفية.",
+      "updated": "آخر تحديث {date}",
+      "noTranslations": "لا توجد ترجمات",
+      "productsCount": "المنتجات ذات الصلة: {count}",
+      "detail": {
+        "publishingTitle": "النشر",
+        "created": "تاريخ الإنشاء",
+        "updated": "آخر تحديث",
+        "published": "تاريخ النشر",
+        "notPublished": "لم تُنشر بعد",
+        "coverImage": "صورة الغلاف",
+        "taxonomyTitle": "الفئات والمنتجات",
+        "categoriesTitle": "الفئات",
+        "noCategories": "لا توجد فئات مرتبطة.",
+        "productsTitle": "المنتجات ذات الصلة",
+        "noProducts": "لا توجد منتجات ذات صلة.",
+        "translationsTitle": "الترجمات",
+        "contentLength": "طول المحتوى: {count} حرفًا",
+        "noTranslation": "لا توجد ترجمة {locale}."
+      }
+    },
+    "messages": {
+      "saved": "تم حفظ المراجعة.",
+      "published": "تم نشر المراجعة.",
+      "archived": "تمت أرشفة المراجعة.",
+      "deleted": "تم حذف المراجعة."
+    },
+    "form": {
+      "invalidTranslation": "أكمل العنوان والمعرّف والوصف والمحتوى لترجمة {locale}، أو امسح جميع حقولها.",
+      "translationRequired": "أضف ترجمة واحدة على الأقل قبل حفظ المراجعة.",
+      "invalidCoverImage": "أدخل رابط صورة صالحًا يبدأ بـ http(s) لصورة الغلاف."
+    },
+    "errors": {
+      "notFound": "هذه المراجعة غير موجودة.",
+      "slugTaken": "هذا المعرّف مستخدم بالفعل لمراجعة أخرى باللغة نفسها.",
+      "categoryInvalid": "واحدة أو أكثر من الفئات المختارة غير متاحة.",
+      "productInvalid": "واحد أو أكثر من المنتجات المختارة غير متاحة.",
+      "translationRequired": "يتطلب النشر ترجمة إنجليزية بمحتوى مكتمل.",
+      "optionsUnavailable": "تعذر تحميل خيارات المراجعة"
     }
   },
   "batches": {
@@ -788,5 +939,20 @@
       "title": "الأدوار والصلاحيات",
       "description": "تم ربط تسجيل الدخول عبر رمز التحقق للموظفين والعملاء مع إدارة الجلسة وإعادة التوجيه وقائمة تنقل تراعي الصلاحيات."
     }
+  },
+  "editor": {
+    "toolbarLabel": "شريط التنسيق",
+    "heading2": "عنوان 2",
+    "heading3": "عنوان 3",
+    "bold": "غامق",
+    "italic": "مائل",
+    "strike": "يتوسطه خط",
+    "bulletList": "قائمة نقطية",
+    "orderedList": "قائمة مرقمة",
+    "blockquote": "اقتباس",
+    "codeBlock": "كتلة شيفرة",
+    "horizontalRule": "فاصل",
+    "undo": "تراجع",
+    "redo": "إعادة"
   }
 }

@@ -1,5 +1,16 @@
+import MarkdownIt from 'markdown-it'
+
 const headingPattern = /^(#{1,6})(\s+.*)$/
 const fencePattern = /^\s*(`{3,}|~{3,})/
+
+/**
+ * Markdown is stored as authored in the database. Raw HTML is disabled so
+ * editors can only produce the structured Markdown the renderer understands.
+ */
+const markdown = new MarkdownIt({
+  html: false,
+  linkify: true,
+})
 
 /**
  * Editorial content is always embedded in a page that already owns the h1
@@ -7,8 +18,8 @@ const fencePattern = /^\s*(`{3,}|~{3,})/
  * so its top-most heading renders as h2 and deeper headings keep their
  * relative hierarchy. Headings inside fenced code blocks are untouched.
  */
-export function normalizeMarkdownHeadings(markdown: string): string {
-  const lines = markdown.split('\n')
+export function normalizeMarkdownHeadings(markdownSource: string): string {
+  const lines = markdownSource.split('\n')
   const headings: { index: number; depth: number }[] = []
   let openFence: string | null = null
 
@@ -39,14 +50,14 @@ export function normalizeMarkdownHeadings(markdown: string): string {
   }
 
   if (headings.length === 0) {
-    return markdown
+    return markdownSource
   }
 
   const minDepth = Math.min(...headings.map((heading) => heading.depth))
   const shift = 2 - minDepth
 
   if (shift === 0) {
-    return markdown
+    return markdownSource
   }
 
   for (const heading of headings) {
@@ -56,4 +67,20 @@ export function normalizeMarkdownHeadings(markdown: string): string {
   }
 
   return lines.join('\n')
+}
+
+/**
+ * Renders stored Markdown to HTML for server-rendered pages. Returns null for
+ * empty or whitespace-only content so pages can hide the content section.
+ */
+export function renderMarkdownContent(
+  source: string | null | undefined,
+): string | null {
+  const trimmed = source?.trim()
+
+  if (!trimmed) {
+    return null
+  }
+
+  return markdown.render(normalizeMarkdownHeadings(trimmed))
 }

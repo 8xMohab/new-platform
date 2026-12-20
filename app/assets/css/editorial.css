@@ -1,4 +1,4 @@
-/* Long-form Markdown rendered from Nuxt Content collections. */
+/* Long-form Markdown stored in PostgreSQL and rendered server-side. */
 .editorial-prose {
   line-height: 1.75;
 }

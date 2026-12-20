@@ -77,12 +77,24 @@ ssh "$REMOTE" "
   mv -Tf '${REMOTE_APP_DIR}/current.new' '${REMOTE_APP_DIR}/current'
 "
 
+# Restart the Nuxt server so the new release is served
+echo
+echo "==> Restarting the application service..."
+ssh "$REMOTE" "sudo systemctl restart new-platform"
+
+# Confirm the service came back up
+echo
+echo "==> Verifying service status..."
+ssh "$REMOTE" "
+  systemctl is-active --quiet new-platform &&
+  echo 'Service new-platform is active.'
+"
+
 echo
 echo "========================================"
-echo "  Deployment upload completed!"
+echo "  Deployment completed!"
 echo "========================================"
 echo "Release: ${RELEASE_ID}"
 echo "Remote:  ${REMOTE_RELEASE}"
 echo "Current: ${REMOTE_APP_DIR}/current"
-echo
-echo "Note: The running application has NOT been restarted."
+echo "Service: new-platform (restarted)"

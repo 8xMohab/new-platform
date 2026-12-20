@@ -369,11 +369,11 @@ Do not require the user to have separate permissions for every internal database
 
 Where necessary, add dedicated permissions for important business capabilities rather than reusing unrelated CRUD permissions.
 
-### Editorial content in Nuxt Studio
+### Editorial content permissions
 
-Product and review Markdown describes a parent entity rather than being a row in it. Nuxt Studio access is therefore granted to root users and to staff with either `products_update` or `reviews_update`. This reuses write access to the owning domain without inventing separate permissions.
+Product and review Markdown content is part of its owning domain rather than a separate resource type. Editing product content therefore requires `products_update`, whether it happens on the admin product page or inline on the public product page. Review content editing will require `reviews_update` when implemented.
 
-Studio access is global: a user with either permission can edit both product and review content. Per-collection enforcement inside Studio is not implemented.
+The server enforces these checks on content read and write endpoints; hiding the inline edit control in the UI is not authorization.
 
 ---
 

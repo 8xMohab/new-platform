@@ -59,7 +59,7 @@ export const reviewTranslations = pgTable(
     title: text('title').notNull(),
     slug: text('slug').notNull(),
     description: text('description').notNull(),
-    contentPath: text('content_path').notNull().unique(),
+    content: text('content').notNull(),
   },
   (table) => [
     unique('review_translations_review_locale_unique').on(

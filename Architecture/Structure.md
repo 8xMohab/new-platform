@@ -15,7 +15,7 @@
     
 - `pages/admin/products/[id].vue` — Product details and information, including associated batches. Not implemented yet.
     
-- `pages/admin/products/[id]/edit.vue` — Edit product information. Currently edits the English and Arabic translations and links optional Markdown content from `content/products/<product-id>/<locale>.md`.
+- `pages/admin/products/[id]/edit.vue` — Edit product information. Edits the English and Arabic translations and their detailed Markdown content stored on the translation rows.
     
 
 ### Batches
@@ -104,13 +104,13 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Reviews
 
-- `pages/admin/reviews/index.vue` — Reviews listing with status and category filters.
+- `pages/admin/reviews/index.vue` — Reviews listing with status, category, and title search filters; create action only for `reviews_create`.
     
-- `pages/admin/reviews/create.vue` — Create a review.
+- `pages/admin/reviews/create.vue` — Create a review with cover image URL, English/Arabic Markdown translations, categories, and related products, saved as a draft.
     
-- `pages/admin/reviews/[id].vue` — Review details and publishing information.
+- `pages/admin/reviews/[id]/index.vue` — Review details, translation summary, categories/products, publishing state, and status actions (publish, archive, delete) gated by permissions.
     
-- `pages/admin/reviews/[id]/edit.vue` — Edit review content and metadata.
+- `pages/admin/reviews/[id]/edit.vue` — Edit review content and metadata, categories, and related products.
     
 
 ### Categories
@@ -165,9 +165,9 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Reviews
 
-- `pages/reviews/index.vue` — Public reviews listing.
+- `pages/reviews/index.vue` — Public listing of published reviews with search, category filtering, and fallback-locale indication when a review lacks the active language.
     
-- `pages/reviews/[slug].vue` — Individual review details.
+- `pages/reviews/[slug].vue` — Individual published review details with rendered Markdown content, categories, related products, and active-locale → English fallback.
     
 
 ### Loyalty Shop

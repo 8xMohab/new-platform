@@ -1,12 +1,6 @@
 import type { SupportedLocale } from '../config/locales'
-
-/** Name and slug of a translated entity, in the locale that actually resolved. */
-export interface PublicCategory {
-  id: string
-  name: string
-  slug: string
-  locale: SupportedLocale
-}
+import type { PublicCategory } from './categories'
+import type { PublicReview } from './reviews'
 
 export interface PublicProduct {
   id: string
@@ -19,18 +13,10 @@ export interface PublicProduct {
   categories: PublicCategory[]
 }
 
-export interface PublicReview {
-  id: string
-  title: string
-  slug: string
-  locale: SupportedLocale
-  description: string
-}
-
 export interface PublicProductDetail extends PublicProduct {
   description: string
-  /** Markdown content path for the resolved translation, when one is linked. */
-  contentPath: string | null
+  /** Rendered detailed Markdown content for the resolved translation, if any. */
+  contentHtml: string | null
   /** Published reviews linked to any of the product's categories. */
   reviews: PublicReview[]
 }

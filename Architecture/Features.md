@@ -674,15 +674,20 @@ Review content is localized. Each review can have separate titles, slugs, descri
 - Manage review translations.
     
 
-### Nuxt Studio
+### Content editing
 
-Editors will use Nuxt Studio to create and manage review content.
+Editorial content is stored as Markdown in PostgreSQL and edited with the Nuxt UI rich editor. There is no Nuxt Studio or filesystem content collection.
+
+- Staff with `products_update` can edit detailed product Markdown on the admin product page and inline directly from the public product page through a pin control.
+- Product metadata (name, slug, and short description) is edited only on the admin product page.
+- Markdown is rendered server-side with raw HTML disabled and heading levels normalized beneath the page title.
+- Review Markdown, titles, slugs, and descriptions are edited on the admin review pages under `reviews_update` using the same server-rendered Markdown approach as products.
 
 Media assets are stored in Cloudflare R2.
 
 The editorial system should keep review content and transactional business data appropriately separated.
 
-A review must not be considered fully published for a locale unless its required localized content is available.
+Publishing a review requires a complete English translation; other translations are optional and fall back to English with a clear fallback indication.
 
 ## 11. Categories
 
@@ -796,7 +801,7 @@ The following entities require translations:
 |---|---|
 |Products|Name, slug, description|
 |Batches|Label|
-|Reviews|Title, slug, description, editorial content reference|
+|Reviews|Title, slug, description, editorial Markdown content|
 |Categories|Name, slug, description|
 |Shop items|Name, description, redemption instructions|
 
@@ -1171,7 +1176,7 @@ Implement the platform incrementally in the following order.
     
 - Localized public content routes.
     
-- Nuxt Studio integration.
+- Database-backed Markdown product content and Nuxt UI editor.
     
 - Cloudflare R2 media integration.
     

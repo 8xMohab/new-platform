@@ -104,23 +104,15 @@ pnpm db:create-root
 
 The root account is a staff user with root privileges. It is not seeded by a migration.
 
-## Nuxt Studio
+## Product content
 
-Editors manage the Markdown under `content/` through Nuxt Studio.
+Product and review content is stored as Markdown in PostgreSQL on translation rows; there is no filesystem content collection.
 
-- Development: `pnpm dev` enables Studio through its floating button.
-- Production: Studio is served from `/_studio`. The app bridges its own OTP session to Studio, so no separate OAuth provider is needed. Access requires the root user or a staff user with `products_update` or `reviews_update`.
-- Studio access is global: either permission unlocks editing for both product and review content.
-- The Studio session is removed when the app session ends or the user loses the required permission.
-
-Deployment environment variables for publishing content:
-
-```bash
-NUXT_STUDIO_GIT_GITHUB_TOKEN=<github personal access token with repo access>
-NUXT_STUDIO_AUTH_SESSION_SECRET=<random secret for Studio sessions>
-```
-
-The Git repository is configured in `nuxt.config.ts` under `studio.repository`.
+- Administrators with `products_update` edit detailed product content on the product management page.
+- The same staff can edit the detailed content inline from the public product page using the pin control next to the content section.
+- Product metadata (name, slug, short description) is edited only on the product management page.
+- Markdown is rendered server-side with raw HTML disabled.
+- There is no Nuxt Studio or `NUXT_STUDIO_*` environment configuration.
 
 ## Demo products
 

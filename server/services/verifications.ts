@@ -16,6 +16,7 @@ import {
   decryptSecurityCodeSlot,
   isWellFormedSecurityCode,
 } from '../utils/verification-crypto'
+import { renderMarkdownContent } from '../utils/markdown'
 
 export type VerificationFailureReason =
   | 'invalid_security_code'
@@ -243,8 +244,8 @@ export interface VerificationProductInfo {
   segmentId: string
   active: boolean
   loyaltyProgram: boolean
-  /** Markdown content path for the resolved product translation, if linked. */
-  contentPath: string | null
+  /** Rendered Markdown content for the resolved product translation, if any. */
+  contentHtml: string | null
   product: {
     id: string
     brand: string
@@ -285,7 +286,7 @@ export async function getVerificationProductInfo(
     .select({
       locale: productTranslations.locale,
       name: productTranslations.name,
-      contentPath: productTranslations.contentPath,
+      content: productTranslations.content,
     })
     .from(productTranslations)
     .where(
@@ -307,7 +308,7 @@ export async function getVerificationProductInfo(
     segmentId: row.segmentId,
     active: row.active,
     loyaltyProgram: row.loyaltyProgram,
-    contentPath: resolved?.contentPath ?? null,
+    contentHtml: renderMarkdownContent(resolved?.content),
     product: {
       id: row.productId,
       brand: row.brand,

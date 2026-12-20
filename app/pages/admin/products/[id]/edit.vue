@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
-import { buildContentPath } from '#shared/utils/content'
 import { pickTranslation } from '#shared/utils/translation'
 
 definePageMeta({
@@ -12,7 +11,7 @@ interface AdminProductTranslation {
   name: string
   slug: string
   description: string
-  contentPath: string | null
+  content: string | null
 }
 
 interface AdminProduct {
@@ -29,7 +28,7 @@ interface TranslationDraft {
   name: string
   slug: string
   description: string
-  contentEnabled: boolean
+  content: string
 }
 
 type TranslationDrafts = Record<SupportedLocale, TranslationDraft>
@@ -51,7 +50,6 @@ const displayName = computed(() => {
 
   return pickTranslation(value.translations, locale.value)?.name ?? value.brand
 })
-const isDev = import.meta.dev
 
 const {
   data: product,
@@ -88,7 +86,7 @@ function createDrafts(): TranslationDrafts {
   return Object.fromEntries(
     supportedLocales.map(({ code }) => [
       code,
-      { name: '', slug: '', description: '', contentEnabled: false },
+      { name: '', slug: '', description: '', content: '' },
     ]),
   ) as TranslationDrafts
 }
@@ -109,7 +107,7 @@ watch(
         name: translation.name,
         slug: translation.slug,
         description: translation.description,
-        contentEnabled: Boolean(translation.contentPath),
+        content: translation.content ?? '',
       }
     }
 
@@ -117,37 +115,6 @@ watch(
   },
   { immediate: true },
 )
-
-const contentPaths = computed(
-  () =>
-    Object.fromEntries(
-      supportedLocales.map(({ code }) => [
-        code,
-        drafts.value[code].contentEnabled
-          ? buildContentPath('products', productId.value, code)
-          : null,
-      ]),
-    ) as Record<SupportedLocale, string | null>,
-)
-
-const enContentPath = computed(() => contentPaths.value.en)
-const arContentPath = computed(() => contentPaths.value.ar)
-
-const { data: enContent } = await useEditorialContent(
-  'products',
-  enContentPath,
-  'admin-product-content-en',
-)
-const { data: arContent } = await useEditorialContent(
-  'products',
-  arContentPath,
-  'admin-product-content-ar',
-)
-
-const contentPreviews = computed<Record<SupportedLocale, unknown>>(() => ({
-  en: enContent.value,
-  ar: arContent.value,
-}))
 
 const saving = ref(false)
 const errorMessage = ref<string | null>(null)
@@ -166,7 +133,7 @@ async function save() {
       draft.name.trim() ||
       draft.slug.trim() ||
       draft.description.trim() ||
-      draft.contentEnabled
+      draft.content.trim()
 
     if (!hasAnyValue) {
       continue
@@ -183,9 +150,7 @@ async function save() {
       name: draft.name.trim(),
       slug: draft.slug.trim(),
       description: draft.description.trim(),
-      contentPath: draft.contentEnabled
-        ? buildContentPath('products', productId.value, code)
-        : null,
+      content: draft.content.trim() ? draft.content : null,
     })
   }
 
@@ -249,56 +214,36 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
 
     <div class="mt-8 grid gap-6">
       <UCard>
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-semibold">
-              {{ t('products.management.productInfo') }}
-            </h2>
-            <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-              <div>
-                <dt class="text-muted">
-                  {{ t('products.management.brand') }}
-                </dt>
-                <dd class="font-medium">{{ product.brand }}</dd>
-              </div>
-              <div>
-                <dt class="text-muted">
-                  {{ t('products.management.sku') }}
-                </dt>
-                <dd class="font-medium">{{ product.sku }}</dd>
-              </div>
-              <div>
-                <dt class="text-muted">
-                  {{ t('products.management.status') }}
-                </dt>
-                <dd class="font-medium">
-                  {{
-                    product.status
-                      ? t('products.management.active')
-                      : t('products.management.archived')
-                  }}
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <div class="max-w-xs">
-            <a
-              v-if="!isDev"
-              :href="`/_studio?redirect=${encodeURIComponent(route.fullPath)}`"
-              class="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-            >
-              <UIcon name="i-lucide-pen-line" class="size-4" />
-              {{ t('products.management.openStudio') }}
-            </a>
-            <p v-else class="flex items-start gap-2 text-sm text-muted">
-              <UIcon name="i-lucide-pen-line" class="mt-0.5 size-4 shrink-0" />
-              {{ t('products.management.studioDevHint') }}
-            </p>
-            <p class="mt-2 text-xs text-muted">
-              {{ t('products.management.studioPermissionHint') }}
-            </p>
-          </div>
+        <div>
+          <h2 class="text-lg font-semibold">
+            {{ t('products.management.productInfo') }}
+          </h2>
+          <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+            <div>
+              <dt class="text-muted">
+                {{ t('products.management.brand') }}
+              </dt>
+              <dd class="font-medium">{{ product.brand }}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">
+                {{ t('products.management.sku') }}
+              </dt>
+              <dd class="font-medium">{{ product.sku }}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">
+                {{ t('products.management.status') }}
+              </dt>
+              <dd class="font-medium">
+                {{
+                  product.status
+                    ? t('products.management.active')
+                    : t('products.management.archived')
+                }}
+              </dd>
+            </div>
+          </dl>
         </div>
       </UCard>
 
@@ -357,37 +302,21 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
             />
           </UFormField>
 
-          <div class="rounded-lg border border-default p-4">
-            <USwitch
-              v-model="drafts[code].contentEnabled"
-              :data-testid="`${code}-content`"
-              :label="t('products.management.contentEnabled')"
-            />
+          <div>
+            <p class="text-sm font-medium text-highlighted">
+              {{ t('products.management.detailedContent') }}
+            </p>
+            <p class="mt-1 text-sm text-muted">
+              {{ t('products.management.detailedContentHint') }}
+            </p>
 
-            <template v-if="drafts[code].contentEnabled">
-              <p class="mt-3 text-sm text-muted">
-                {{ t('products.management.contentHint') }}
-              </p>
-              <code
-                class="mt-2 block overflow-x-auto rounded bg-elevated px-3 py-2 text-xs"
-              >
-                content/{{ contentPaths[code] }}
-              </code>
-
-              <div class="mt-4">
-                <p
-                  class="text-xs font-medium tracking-wide text-muted uppercase"
-                >
-                  {{ t('products.management.contentPreview') }}
-                </p>
-                <div v-if="contentPreviews[code]" class="editorial-prose mt-3">
-                  <ContentRenderer :value="contentPreviews[code]" />
-                </div>
-                <p v-else class="mt-2 text-sm text-muted">
-                  {{ t('products.management.contentMissing') }}
-                </p>
-              </div>
-            </template>
+            <div class="mt-3">
+              <MarkdownEditor
+                v-model="drafts[code].content"
+                :placeholder="t('products.detail.content.placeholder')"
+                :test-id="`${code}-content-editor`"
+              />
+            </div>
           </div>
         </div>
       </UCard>
@@ -401,7 +330,12 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
           }}
         </p>
 
-        <UButton icon="i-lucide-save" :loading="saving" @click="save">
+        <UButton
+          icon="i-lucide-save"
+          :loading="saving"
+          data-testid="save-product"
+          @click="save"
+        >
           {{ t('products.management.save') }}
         </UButton>
       </div>

@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { isUuid } from '#shared/utils/uuid'
-
 const route = useRoute()
 const { t, locale, localeProperties } = useI18n()
 const localePath = useLocalePath()
+const toast = useToast()
+const getErrorMessage = useApiError()
+const { can } = usePermissions()
 
 const slug = computed(() => String(route.params.slug ?? ''))
 
-const { data: product, error } = await useFetch(
-  () => `/api/products/${encodeURIComponent(slug.value)}`,
-  { query: { locale } },
-)
+const {
+  data: product,
+  error,
+  refresh,
+} = await useFetch(() => `/api/products/${encodeURIComponent(slug.value)}`, {
+  query: { locale },
+})
 
 function throwProductError() {
   throw createError({
@@ -23,25 +27,6 @@ if (error.value || !product.value) {
   throwProductError()
 }
 
-// Nestudio can address a product by its stable ID; canonicalize it to the
-// localized slug URL instead of rendering an ID-based page.
-watch(
-  [slug, product],
-  async () => {
-    if (
-      product.value &&
-      isUuid(slug.value) &&
-      product.value.slug !== slug.value
-    ) {
-      await navigateTo(localePath(`/products/${product.value.slug}`), {
-        redirectCode: 302,
-        replace: true,
-      })
-    }
-  },
-  { immediate: true },
-)
-
 // The same page component is reused when navigating between products.
 watch(error, (value) => {
   if (value) {
@@ -49,12 +34,85 @@ watch(error, (value) => {
   }
 })
 
-const productContentPath = computed(() => product.value?.contentPath ?? null)
+const canEditContent = computed(() => can('products_update'))
 
-const { data: productContent } = await useEditorialContent(
-  'products',
-  productContentPath,
-)
+const editingContent = ref(false)
+const loadingContent = ref(false)
+const savingContent = ref(false)
+const contentDraft = ref('')
+const contentError = ref<string | null>(null)
+
+async function startEditingContent() {
+  const current = product.value
+
+  if (!current || loadingContent.value) {
+    return
+  }
+
+  loadingContent.value = true
+  contentError.value = null
+
+  try {
+    const result = await $fetch<{ locale: string; content: string | null }>(
+      `/api/admin/products/${encodeURIComponent(current.id)}/content`,
+      { query: { locale: current.locale } },
+    )
+
+    contentDraft.value = result.content ?? ''
+    editingContent.value = true
+  } catch (error) {
+    toast.add({
+      title: t('products.detail.content.loadError'),
+      description: getErrorMessage(error),
+      color: 'error',
+      icon: 'i-lucide-circle-alert',
+    })
+  } finally {
+    loadingContent.value = false
+  }
+}
+
+async function saveContent() {
+  const current = product.value
+
+  if (!current || savingContent.value) {
+    return
+  }
+
+  savingContent.value = true
+  contentError.value = null
+
+  try {
+    await $fetch(
+      `/api/admin/products/${encodeURIComponent(current.id)}/content`,
+      {
+        method: 'PUT',
+        body: { locale: current.locale, content: contentDraft.value },
+      },
+    )
+    await refresh()
+    editingContent.value = false
+    toast.add({
+      title: t('products.detail.content.saved'),
+      color: 'success',
+      icon: 'i-lucide-circle-check',
+    })
+  } catch (error) {
+    contentError.value = getErrorMessage(error, 'errors.validation')
+  } finally {
+    savingContent.value = false
+  }
+}
+
+function cancelEditingContent() {
+  editingContent.value = false
+  contentError.value = null
+}
+
+watch(product, () => {
+  editingContent.value = false
+  contentError.value = null
+})
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -126,16 +184,79 @@ useSeoMeta({
       </div>
 
       <section
-        v-if="productContent"
+        v-if="product.contentHtml || canEditContent"
         class="mt-12 max-w-3xl border-t border-default pt-8"
         aria-labelledby="product-content-heading"
       >
-        <h2 id="product-content-heading" class="text-2xl font-semibold">
-          {{ t('products.detail.content.title') }}
-        </h2>
-        <div class="editorial-prose mt-6">
-          <ContentRenderer :value="productContent" />
+        <div class="flex items-center justify-between gap-4">
+          <h2 id="product-content-heading" class="text-2xl font-semibold">
+            {{ t('products.detail.content.title') }}
+          </h2>
+          <UButton
+            v-if="canEditContent && !editingContent"
+            icon="i-lucide-pin"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            :loading="loadingContent"
+            :aria-label="t('products.detail.content.edit')"
+            :title="t('products.detail.content.edit')"
+            data-testid="product-content-edit"
+            @click="startEditingContent"
+          />
         </div>
+
+        <div v-if="editingContent" class="mt-6">
+          <p class="text-sm font-medium text-muted">
+            {{ t('products.detail.content.editorLabel') }}
+          </p>
+
+          <UAlert
+            v-if="contentError"
+            class="mt-4"
+            color="error"
+            variant="soft"
+            icon="i-lucide-circle-alert"
+            :description="contentError"
+          />
+
+          <div class="mt-3">
+            <MarkdownEditor
+              v-model="contentDraft"
+              :placeholder="t('products.detail.content.placeholder')"
+              test-id="product-content-editor"
+            />
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <UButton
+              icon="i-lucide-save"
+              :loading="savingContent"
+              data-testid="product-content-save"
+              @click="saveContent"
+            >
+              {{ t('products.detail.content.save') }}
+            </UButton>
+            <UButton
+              color="neutral"
+              variant="ghost"
+              :disabled="savingContent"
+              data-testid="product-content-cancel"
+              @click="cancelEditingContent"
+            >
+              {{ t('products.detail.content.cancel') }}
+            </UButton>
+          </div>
+        </div>
+
+        <!-- eslint-disable vue/no-v-html -- rendered server-side from Markdown with raw HTML disabled -->
+        <div
+          v-else-if="product.contentHtml"
+          class="editorial-prose mt-6"
+          data-testid="product-content"
+          v-html="product.contentHtml"
+        />
+        <!-- eslint-enable vue/no-v-html -->
       </section>
     </div>
 
