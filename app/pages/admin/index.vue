@@ -1,7 +1,102 @@
 <script setup lang="ts">
-const { t } = useI18n()
-const { user } = usePermissions()
+import type { AdminCategory } from '#shared/types/categories'
+import { pickTranslation } from '#shared/utils/translation'
+
+interface DashboardEntry {
+  key: string
+  to: string
+  icon: string
+}
+
+interface DashboardGroup {
+  key: string
+  entries: DashboardEntry[]
+}
+
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+const { user, can } = usePermissions()
 const { displayName, roleLabel } = useAuthDisplay()
+
+const canReadCategories = computed(() => can('categories_read'))
+const requestFetch = useRequestFetch()
+
+const { data: categories } = await useAsyncData(
+  'admin-dashboard-categories',
+  async () => {
+    if (!canReadCategories.value) {
+      return []
+    }
+
+    return requestFetch<AdminCategory[]>('/api/admin/categories')
+  },
+)
+
+const groups = computed<DashboardGroup[]>(() => {
+  const result: DashboardGroup[] = []
+
+  function add(key: string, entries: (DashboardEntry | null)[]) {
+    const available = entries.filter(
+      (entry): entry is DashboardEntry => entry !== null,
+    )
+
+    if (available.length) {
+      result.push({ key, entries: available })
+    }
+  }
+
+  add('catalog', [
+    can('products_read')
+      ? { key: 'products', to: '/admin/products', icon: 'i-lucide-package' }
+      : null,
+    can('categories_read')
+      ? { key: 'categories', to: '/admin/categories', icon: 'i-lucide-tags' }
+      : null,
+  ])
+
+  add('content', [
+    can('reviews_read')
+      ? { key: 'reviews', to: '/admin/reviews', icon: 'i-lucide-newspaper' }
+      : null,
+  ])
+
+  add('production', [
+    can('batches_read')
+      ? { key: 'batches', to: '/admin/batches', icon: 'i-lucide-boxes' }
+      : null,
+    can('verifications_read')
+      ? {
+          key: 'verifications',
+          to: '/admin/verifications',
+          icon: 'i-lucide-shield-check',
+        }
+      : null,
+  ])
+
+  add('administration', [
+    can('users_read')
+      ? { key: 'users', to: '/admin/users', icon: 'i-lucide-users' }
+      : null,
+    can('roles_read')
+      ? { key: 'roles', to: '/admin/roles', icon: 'i-lucide-key-round' }
+      : null,
+  ])
+
+  add('loyalty', [
+    can('shop_items_read') || can('shop_orders_read')
+      ? { key: 'shop', to: '/admin/shop', icon: 'i-lucide-store' }
+      : null,
+  ])
+
+  return result
+})
+
+function categoryName(category: AdminCategory): string {
+  return (
+    pickTranslation(category.translations, locale.value)?.name ??
+    t('categories.management.noTranslations')
+  )
+}
 
 useSeoMeta({
   title: () => t('admin.meta.title'),
@@ -52,13 +147,85 @@ useSeoMeta({
       </UCard>
     </div>
 
-    <UAlert
-      class="mt-8"
-      color="neutral"
-      variant="soft"
-      icon="i-lucide-construction"
-      :title="t('admin.next.title')"
-      :description="t('admin.next.description')"
-    />
+    <section class="mt-12" aria-labelledby="admin-quick-access-heading">
+      <h2 id="admin-quick-access-heading" class="text-2xl font-semibold">
+        {{ t('admin.quickAccess.title') }}
+      </h2>
+      <p class="mt-2 max-w-2xl leading-7 text-muted">
+        {{ t('admin.quickAccess.description') }}
+      </p>
+
+      <div class="mt-8 space-y-8">
+        <section
+          v-for="group in groups"
+          :key="group.key"
+          :aria-labelledby="`admin-group-${group.key}`"
+        >
+          <h3
+            :id="`admin-group-${group.key}`"
+            class="text-sm font-semibold tracking-wide text-muted uppercase"
+          >
+            {{ t(`admin.groups.${group.key}.title`) }}
+          </h3>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <NuxtLink
+              v-for="entry in group.entries"
+              :key="entry.key"
+              :to="localePath(entry.to)"
+              class="group"
+            >
+              <UCard
+                class="h-full transition-colors group-hover:bg-elevated/50"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <div class="rounded-lg bg-primary/10 p-3 text-primary">
+                    <UIcon :name="entry.icon" class="block size-6" />
+                  </div>
+                  <UIcon
+                    name="i-lucide-arrow-up-right"
+                    class="size-5 text-dimmed transition-colors group-hover:text-primary"
+                  />
+                </div>
+                <h4 class="mt-4 text-lg font-semibold">
+                  {{ t(`admin.entries.${entry.key}.title`) }}
+                </h4>
+                <p class="mt-2 text-sm leading-6 text-muted">
+                  {{ t(`admin.entries.${entry.key}.description`) }}
+                </p>
+              </UCard>
+            </NuxtLink>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section
+      v-if="categories?.length"
+      class="mt-12"
+      aria-labelledby="admin-categories-heading"
+    >
+      <h2 id="admin-categories-heading" class="text-2xl font-semibold">
+        {{ t('admin.categories.title') }}
+      </h2>
+      <p class="mt-2 max-w-2xl leading-7 text-muted">
+        {{ t('admin.categories.description') }}
+      </p>
+
+      <ul class="mt-6 flex flex-wrap gap-2">
+        <li v-for="category in categories" :key="category.id">
+          <UButton
+            :to="localePath(`/admin/categories/${category.id}`)"
+            color="neutral"
+            variant="soft"
+            size="sm"
+            icon="i-lucide-tag"
+            :trailing-icon="!category.status ? 'i-lucide-archive' : undefined"
+          >
+            {{ categoryName(category) }}
+          </UButton>
+        </li>
+      </ul>
+    </section>
   </UContainer>
 </template>

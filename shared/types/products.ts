@@ -17,8 +17,10 @@ export interface PublicProductDetail extends PublicProduct {
   description: string
   /** Rendered detailed Markdown content for the resolved translation, if any. */
   contentHtml: string | null
-  /** Published reviews linked to any of the product's categories. */
+  /** Latest published reviews: direct product links first, then category links. */
   reviews: PublicReview[]
+  /** Category used for the product page's review suggestions and "view more" link. */
+  reviewCategory: PublicCategory | null
 }
 
 export interface PublicProductPage {

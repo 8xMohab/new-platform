@@ -145,6 +145,7 @@ Long-form content is stored as Markdown text on the translation row itself (`pro
 - **Public product page:** Staff with `products_update` see a pin icon on the detailed content section. It opens an inline rich editor for the resolved translation's Markdown only. Product metadata (name, slug, short description) is changed only on the admin product page.
 - Both editor surfaces use the Nuxt UI rich editor (`UEditor` / `MarkdownEditor`), which reads and writes Markdown. They call server endpoints that enforce `products_update` and validate input with Zod.
 - **Admin review pages (`/admin/reviews/create`, `/admin/reviews/[id]/edit`):** Staff with `reviews_update` edit each translation's title, slug, short description, and Markdown content, together with the review's shared metadata, categories, and related products. Publishing and archiving are separate status actions protected by `reviews_update` and `reviews_archive`.
+- **Public review page:** Staff with `reviews_update` see a pen control on the published review detail page that links to the review's administrative edit page (`/admin/reviews/[id]/edit`), where all translations, metadata, and relations are edited.
 - Empty or whitespace-only product content is stored as `NULL`, which hides the detailed content section on public pages.
 - Review translation content is required and non-empty whenever that translation exists.
 

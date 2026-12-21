@@ -9,10 +9,10 @@ export interface PublicReview {
   slug: string
   locale: SupportedLocale
   description: string
+  coverImageUrl: string | null
 }
 
 export interface PublicReviewSummary extends PublicReview {
-  coverImageUrl: string | null
   publishedAt: string
   categories: PublicCategory[]
 }

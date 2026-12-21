@@ -4,7 +4,7 @@
 
 ### Dashboard
 
-- `pages/admin/index.vue` — Main dashboard with statistics, recent activity, verification statistics, production statistics, and loyalty program overview.
+- `pages/admin/index.vue` — Main dashboard with a status summary, permission-aware quick access cards for administrative areas, and links to each catalogue category.
     
 
 ### Products
@@ -115,13 +115,13 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Categories
 
-- `pages/admin/categories/index.vue` — List categories.
+- `pages/admin/categories/index.vue` — Categories listing with search, status filter, translation/count badges, and permission-gated create/view/edit actions.
     
-- `pages/admin/categories/create.vue` — Create a category.
+- `pages/admin/categories/create.vue` — Create a category with English/Arabic translations and optional linked products and reviews, gated by `categories_create`.
     
-- `pages/admin/categories/[id].vue` — Category details and associated products/reviews.
+- `pages/admin/categories/[id]/index.vue` — Category details, translations, linked products/reviews, public-page link, and status actions (archive, delete) gated by permissions.
     
-- `pages/admin/categories/[id]/edit.vue` — Edit category information.
+- `pages/admin/categories/[id]/edit.vue` — Edit category translations and associated products/reviews, gated by `categories_update`.
     
 
 ### Loyalty Shop
@@ -151,6 +151,10 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ## 2. Customer-facing pages
 
+### Home
+
+- `pages/index.vue` — Public landing page with platform milestones, category shortcuts, and links to the main customer areas.
+
 ### Authentication
 
 - `pages/login.vue` — Staff and customer login using an email or Saudi phone OTP. There is no public registration page.
@@ -160,14 +164,19 @@ Items are created and managed within their parent batch. There is no need for a 
 
 - `pages/products/index.vue` — Public product catalog with search and category filtering. Lists active products with infinite scroll in a responsive card grid; search and category filtering are not implemented yet.
     
-- `pages/products/[slug].vue` — Product details, description, brand, and a section with published reviews from the product's categories.
+- `pages/products/[slug].vue` — Product details, description, brand, category links, and a section with the latest three published reviews (direct product links first, then the product's categories) plus a "view more" link to the category page's reviews section.
+    
+
+### Categories
+
+- `pages/categories/[slug].vue` — Public localized category page with active products and published reviews sections and an `#reviews` anchor. Resolves active-locale → English fallback with an indication and hides archived categories and unpublished reviews.
     
 
 ### Reviews
 
 - `pages/reviews/index.vue` — Public listing of published reviews with search, category filtering, and fallback-locale indication when a review lacks the active language.
     
-- `pages/reviews/[slug].vue` — Individual published review details with rendered Markdown content, categories, related products, and active-locale → English fallback.
+- `pages/reviews/[slug].vue` — Individual published review details with rendered Markdown content, categories, related products, active-locale → English fallback, and a pen link to the administrative edit page for staff with `reviews_update`.
     
 
 ### Loyalty Shop

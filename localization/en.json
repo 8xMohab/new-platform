@@ -424,10 +424,11 @@
         "loadError": "The detailed content could not be loaded."
       },
       "reviews": {
-        "title": "Reviews from the same category",
-        "description": "Expert reviews about products in this category.",
+        "title": "Related reviews",
+        "description": "Expert reviews about this product and others in its category.",
+        "viewMore": "View more reviews",
         "emptyTitle": "No reviews yet",
-        "emptyDescription": "Expert reviews about products in this category will appear here once they are published."
+        "emptyDescription": "Expert reviews about this product and its category will appear here once they are published."
       }
     },
     "management": {
@@ -502,6 +503,7 @@
       "back": "All reviews",
       "categoriesLabel": "Categories",
       "published": "Published {date}",
+      "edit": "Edit review",
       "relatedProducts": {
         "title": "Related products",
         "description": "Products connected to this review.",
@@ -613,6 +615,122 @@
       "productInvalid": "One or more selected products are not available.",
       "translationRequired": "Publish requires an English translation with complete content.",
       "optionsUnavailable": "Review options could not be loaded"
+    }
+  },
+  "categories": {
+    "meta": {
+      "title": "Categories",
+      "description": "Browse products and expert reviews by category."
+    },
+    "detail": {
+      "back": "All products",
+      "fallbackBadge": "{locale} version",
+      "fallbackNotice": "This category is not available in this language yet, so it is showing the {locale} version.",
+      "productsTitle": "Products in this category",
+      "productsDescription": "Browse the products assigned to this category.",
+      "emptyProductsTitle": "No products yet",
+      "emptyProductsDescription": "Products will appear here once they are assigned to this category.",
+      "reviewsTitle": "Reviews in this category",
+      "reviewsDescription": "Expert reviews connected to this category.",
+      "emptyReviewsTitle": "No reviews yet",
+      "emptyReviewsDescription": "Expert reviews for this category will appear here once they are published."
+    },
+    "management": {
+      "eyebrow": "Catalog management",
+      "title": "Categories",
+      "description": "Manage category translations, archive categories, and review linked products and reviews.",
+      "searchPlaceholder": "Search by name or slug…",
+      "statusFilterLabel": "Status",
+      "allStatuses": "All statuses",
+      "active": "Active",
+      "archived": "Archived",
+      "errorTitle": "Categories could not be loaded",
+      "emptyTitle": "No categories yet",
+      "emptyDescription": "Create the first category to organize products and reviews.",
+      "noResultsTitle": "No matching categories",
+      "noResultsDescription": "Try a different search term or status.",
+      "updated": "Last updated {date}",
+      "noTranslations": "No translations",
+      "productCount": "Products: {count}",
+      "reviewCount": "Reviews: {count}",
+      "translations": "Translations",
+      "detail": {
+        "created": "Created",
+        "updated": "Last updated",
+        "statusTitle": "Status",
+        "productsTitle": "Products",
+        "productsDescription": "Products assigned to this category.",
+        "noProducts": "No products linked.",
+        "reviewsTitle": "Reviews",
+        "reviewsDescription": "Reviews assigned to this category.",
+        "noReviews": "No reviews linked.",
+        "translationsTitle": "Translations",
+        "noTranslation": "No {locale} translation."
+      }
+    },
+    "actions": {
+      "create": "New category",
+      "view": "View category",
+      "edit": "Edit category",
+      "archive": "Archive category",
+      "delete": "Delete category",
+      "cancel": "Cancel",
+      "back": "All categories",
+      "viewPublic": "View public page",
+      "save": "Save category"
+    },
+    "fields": {
+      "name": "Name",
+      "slug": "Slug",
+      "description": "Description",
+      "products": "Products",
+      "productsPlaceholder": "Link products to this category",
+      "productsSearch": "Search products…",
+      "reviews": "Reviews",
+      "reviewsPlaceholder": "Link reviews to this category",
+      "reviewsSearch": "Search reviews…",
+      "associationsTitle": "Linked content",
+      "associationsHint": "Selected products and reviews are linked to this category. Public pages only show active products and published reviews.",
+      "translationHint": "Fill in the name and slug to include this translation; description is optional. Leave all fields blank to omit the translation. An English translation is required for public visibility."
+    },
+    "create": {
+      "title": "New category",
+      "description": "Add a category with English and optional Arabic translations.",
+      "submit": "Create category"
+    },
+    "edit": {
+      "title": "Edit category",
+      "description": "Update this category's translations.",
+      "submit": "Save changes"
+    },
+    "archive": {
+      "title": "Archive category",
+      "description": "Archive \"{name}\"? Archived categories are hidden from public pages and cannot be selected for new products or reviews. Existing links are preserved.",
+      "submit": "Archive category"
+    },
+    "delete": {
+      "title": "Delete category",
+      "description": "Delete \"{name}\"? This cannot be undone.",
+      "submit": "Delete category"
+    },
+    "messages": {
+      "saved": "Category saved.",
+      "archived": "Category archived.",
+      "deleted": "Category deleted."
+    },
+    "form": {
+      "invalidTranslation": "Enter the name and slug for the {locale} translation, or clear all of its fields.",
+      "translationRequired": "Add at least one translation, including English.",
+      "englishRequired": "An English translation is required for public visibility."
+    },
+    "errors": {
+      "notFound": "This category does not exist.",
+      "slugTaken": "This slug is already used by another category in the same language.",
+      "translationRequired": "An English translation is required for this category.",
+      "productInvalid": "One or more selected products are not available.",
+      "reviewInvalid": "One or more selected reviews are not available.",
+      "inUse": "This category is still linked to products or reviews. Remove those links before deleting it.",
+      "optionsUnavailable": "Category options could not be loaded"
     }
   },
   "batches": {
@@ -880,7 +998,7 @@
     },
     "eyebrow": "Staff workspace",
     "title": "Welcome, {name}",
-    "description": "You are signed in. Administrative tools will appear here according to your permissions.",
+    "description": "You are signed in. Administrative tools appear here according to your permissions.",
     "labels": {
       "status": "Status",
       "role": "Role",
@@ -889,9 +1007,64 @@
     "values": {
       "allPermissions": "All permissions"
     },
-    "next": {
-      "title": "Roles and permissions are next",
-      "description": "Role management, permission editing, and the full administrative navigation will be implemented in the next phase."
+    "quickAccess": {
+      "title": "Quick access",
+      "description": "Jump to the areas available to your role."
+    },
+    "groups": {
+      "catalog": {
+        "title": "Catalogue"
+      },
+      "content": {
+        "title": "Content"
+      },
+      "production": {
+        "title": "Production"
+      },
+      "administration": {
+        "title": "Administration"
+      },
+      "loyalty": {
+        "title": "Loyalty"
+      }
+    },
+    "entries": {
+      "products": {
+        "title": "Products",
+        "description": "Manage product translations and detailed content."
+      },
+      "categories": {
+        "title": "Categories",
+        "description": "Organize products and reviews into categories."
+      },
+      "reviews": {
+        "title": "Reviews",
+        "description": "Create, edit, publish, and archive editorial reviews."
+      },
+      "batches": {
+        "title": "Batches",
+        "description": "Manage production batches, items, and segments."
+      },
+      "verifications": {
+        "title": "Verifications",
+        "description": "Inspect product verification history."
+      },
+      "users": {
+        "title": "Users",
+        "description": "Manage staff and customer accounts."
+      },
+      "roles": {
+        "title": "Roles",
+        "description": "Configure roles and their permissions."
+      },
+      "shop": {
+        "title": "Loyalty shop",
+        "description": "Manage shop items, orders, and inventory."
+      }
+    },
+    "categories": {
+      "title": "Catalogue categories",
+      "description": "Open a category to review its products, reviews, and translations."
     }
   },
   "account": {
@@ -913,31 +1086,73 @@
   },
   "home": {
     "meta": {
-      "title": "Platform foundation",
-      "description": "The foundation for product verification and customer loyalty."
+      "title": "Platform overview",
+      "description": "Product verification, expert reviews, and customer loyalty in one multilingual platform."
     },
-    "eyebrow": "Authentication foundation",
+    "eyebrow": "Platform overview",
     "title": "Trust every product. Reward every customer.",
-    "description": "A multilingual Nuxt foundation for secure product verification, production management, and loyalty experiences.",
-    "status": "Foundation initialized",
-    "cards": {
-      "verification": {
-        "title": "Product verification",
-        "description": "Ready for secure segment and security-code services."
+    "description": "A multilingual platform for secure product verification, production management, editorial content, and loyalty experiences.",
+    "milestones": {
+      "title": "Platform milestones",
+      "description": "The capabilities that are already live, and what comes next.",
+      "status": {
+        "complete": "Live",
+        "upcoming": "Coming next"
       },
-      "loyalty": {
-        "title": "Customer loyalty",
-        "description": "Ready for claims, points, rewards, and customer accounts."
-      },
-      "localization": {
-        "title": "Built for every language",
-        "description": "English and Arabic routing with automatic LTR and RTL direction."
+      "items": {
+        "foundation": {
+          "title": "Foundation & localization",
+          "description": "Nuxt application, PostgreSQL schema, and English/Arabic routing with LTR and RTL support."
+        },
+        "identity": {
+          "title": "Authentication & permissions",
+          "description": "OTP sign-in for staff and customers, role-based permissions, and administrative user management."
+        },
+        "catalog": {
+          "title": "Catalogue & editorial content",
+          "description": "Product and category pages, searchable reviews, Markdown content, and multilingual translations."
+        },
+        "production": {
+          "title": "Production & verification",
+          "description": "Batches, items, and segments with secure QR codes and six-character security-code verification."
+        },
+        "loyalty": {
+          "title": "Claims & loyalty",
+          "description": "Phone-verified product claims, loyalty points, and customer accounts."
+        },
+        "shop": {
+          "title": "Loyalty shop & reporting",
+          "description": "Redeeming rewards and the remaining administrative reporting tools."
+        }
       }
     },
-    "nextStep": {
-      "label": "Next milestone",
-      "title": "Roles and permissions",
-      "description": "OTP-based staff and customer sign-in is wired with session handling, redirects, and a permission-aware navigation shell."
+    "categories": {
+      "title": "Browse by category",
+      "description": "Jump straight into a product category.",
+      "browseAll": "All products"
+    },
+    "explore": {
+      "title": "Explore the platform",
+      "description": "Shortcuts to the main customer areas.",
+      "open": "Open",
+      "items": {
+        "products": {
+          "title": "Products",
+          "description": "Browse the protected product catalogue."
+        },
+        "reviews": {
+          "title": "Reviews",
+          "description": "Read expert reviews on products and categories."
+        },
+        "shop": {
+          "title": "Loyalty shop",
+          "description": "Redeem your loyalty points for rewards."
+        },
+        "account": {
+          "title": "Your account",
+          "description": "Track your points, claims, and rewards."
+        }
+      }
     }
   },
   "editor": {

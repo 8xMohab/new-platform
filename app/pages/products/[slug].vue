@@ -171,8 +171,15 @@ useSeoMeta({
             :aria-label="t('products.detail.categoriesLabel')"
           >
             <li v-for="category in product.categories" :key="category.id">
-              <UBadge color="primary" variant="subtle">
-                {{ category.name }}
+              <UBadge
+                as="span"
+                color="primary"
+                variant="subtle"
+                class="transition-colors hover:bg-primary/15"
+              >
+                <NuxtLink :to="localePath(`/categories/${category.slug}`)">
+                  {{ category.name }}
+                </NuxtLink>
               </UBadge>
             </li>
           </ul>
@@ -194,7 +201,7 @@ useSeoMeta({
           </h2>
           <UButton
             v-if="canEditContent && !editingContent"
-            icon="i-lucide-pin"
+            icon="i-lucide-pen"
             color="neutral"
             variant="ghost"
             size="sm"
@@ -264,27 +271,75 @@ useSeoMeta({
       class="mt-16 border-t border-default pt-10 @container"
       aria-labelledby="product-reviews-heading"
     >
-      <h2 id="product-reviews-heading" class="text-2xl font-semibold">
-        {{ t('products.detail.reviews.title') }}
-      </h2>
-      <p class="mt-2 leading-7 text-muted">
-        {{ t('products.detail.reviews.description') }}
-      </p>
+      <div
+        class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <div>
+          <h2 id="product-reviews-heading" class="text-2xl font-semibold">
+            {{ t('products.detail.reviews.title') }}
+          </h2>
+          <p class="mt-2 leading-7 text-muted">
+            {{ t('products.detail.reviews.description') }}
+          </p>
+        </div>
+        <UButton
+          v-if="product?.reviewCategory"
+          :to="localePath(`/categories/${product.reviewCategory.slug}#reviews`)"
+          color="neutral"
+          variant="link"
+          trailing-icon="i-lucide-arrow-right"
+          class="shrink-0 self-start sm:self-auto"
+        >
+          {{ t('products.detail.reviews.viewMore') }}
+        </UButton>
+      </div>
 
       <ul
         v-if="product?.reviews.length"
         class="mt-8 grid gap-6 @4xl:grid-cols-2 @6xl:grid-cols-3"
       >
         <li v-for="review in product.reviews" :key="review.id">
-          <UCard>
-            <h3 class="font-semibold text-highlighted">
-              <NuxtLink :to="localePath(`/reviews/${review.slug}`)">
-                {{ review.title }}
-              </NuxtLink>
-            </h3>
-            <p class="mt-2 text-sm leading-6 text-muted">
-              {{ review.description }}
-            </p>
+          <UCard
+            :ui="{
+              root: 'h-full overflow-hidden',
+              body: 'flex h-full flex-col p-0 sm:p-0',
+            }"
+          >
+            <NuxtLink
+              :to="localePath(`/reviews/${review.slug}`)"
+              class="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <ReviewCover :src="review.coverImageUrl" :alt="review.title" />
+            </NuxtLink>
+
+            <div class="flex flex-1 flex-col gap-2 p-4">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-semibold text-highlighted">
+                  <NuxtLink :to="localePath(`/reviews/${review.slug}`)">
+                    {{ review.title }}
+                  </NuxtLink>
+                </h3>
+                <UBadge
+                  v-if="review.locale !== locale"
+                  color="neutral"
+                  variant="subtle"
+                  size="sm"
+                  icon="i-lucide-languages"
+                  class="shrink-0"
+                >
+                  {{
+                    t('reviews.fallbackBadge', {
+                      locale: t(`locales.${review.locale}`),
+                    })
+                  }}
+                </UBadge>
+              </div>
+              <p class="text-sm leading-6 text-muted">
+                {{ review.description }}
+              </p>
+            </div>
           </UCard>
         </li>
       </ul>

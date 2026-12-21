@@ -47,7 +47,7 @@ watch(loggedIn, () => {
     <div class="flex flex-1">
       <aside
         class="sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col border-e border-default bg-elevated/30 transition-[width] duration-200 ease-out motion-reduce:transition-none xl:flex"
-        :class="sidebarCollapsed ? 'w-20' : 'w-72'"
+        :class="sidebarCollapsed ? 'w-16' : 'w-72'"
       >
         <AppSidebarNav :collapsed="sidebarCollapsed" />
       </aside>

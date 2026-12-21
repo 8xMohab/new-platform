@@ -1,11 +1,36 @@
 <script setup lang="ts">
-const { t } = useI18n()
+import type { PublicCategory } from '#shared/types/categories'
 
-const features = [
-  { key: 'verification', icon: 'i-lucide-scan-line' },
-  { key: 'loyalty', icon: 'i-lucide-gift' },
-  { key: 'localization', icon: 'i-lucide-languages' },
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+
+type MilestoneStatus = 'complete' | 'upcoming'
+
+interface Milestone {
+  key: string
+  status: MilestoneStatus
+}
+
+const milestones: Milestone[] = [
+  { key: 'foundation', status: 'complete' },
+  { key: 'identity', status: 'complete' },
+  { key: 'catalog', status: 'complete' },
+  { key: 'production', status: 'complete' },
+  { key: 'loyalty', status: 'complete' },
+  { key: 'shop', status: 'upcoming' },
+]
+
+const exploreEntries = [
+  { key: 'products', to: '/products', icon: 'i-lucide-package' },
+  { key: 'reviews', to: '/reviews', icon: 'i-lucide-newspaper' },
+  { key: 'shop', to: '/shop', icon: 'i-lucide-shopping-bag' },
+  { key: 'account', to: '/account', icon: 'i-lucide-user-round' },
 ] as const
+
+const { data: categories } = await useFetch<PublicCategory[]>(
+  '/api/categories',
+  { query: { locale } },
+)
 
 useSeoMeta({
   title: () => t('home.meta.title'),
@@ -17,7 +42,7 @@ useSeoMeta({
   <UContainer class="py-16 sm:py-24">
     <section class="mx-auto max-w-3xl text-center">
       <UBadge color="primary" variant="soft" size="lg">
-        <UIcon name="i-lucide-circle-check" class="size-4" />
+        <UIcon name="i-lucide-sparkles" class="size-4" />
         {{ t('home.eyebrow') }}
       </UBadge>
 
@@ -33,40 +58,139 @@ useSeoMeta({
       </p>
     </section>
 
-    <section
-      class="mt-16 grid gap-6 md:grid-cols-3"
-      :aria-label="t('home.status')"
-    >
-      <UCard v-for="feature in features" :key="feature.key">
-        <div class="mb-4 w-fit rounded-lg bg-primary/10 p-3 text-primary">
-          <UIcon :name="feature.icon" class="block size-6" />
-        </div>
-        <h2 class="text-lg font-semibold">
-          {{ t(`home.cards.${feature.key}.title`) }}
-        </h2>
-        <p class="mt-2 leading-7 text-muted">
-          {{ t(`home.cards.${feature.key}.description`) }}
-        </p>
-      </UCard>
+    <section class="mt-16" aria-labelledby="home-milestones-heading">
+      <h2 id="home-milestones-heading" class="text-2xl font-semibold">
+        {{ t('home.milestones.title') }}
+      </h2>
+      <p class="mt-2 max-w-2xl leading-7 text-muted">
+        {{ t('home.milestones.description') }}
+      </p>
+
+      <ol class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <li v-for="milestone in milestones" :key="milestone.key">
+          <UCard class="h-full">
+            <div class="flex items-start gap-4">
+              <span
+                class="flex size-10 shrink-0 items-center justify-center rounded-full"
+                :class="
+                  milestone.status === 'complete'
+                    ? 'bg-success/10 text-success'
+                    : 'bg-elevated text-dimmed'
+                "
+                aria-hidden="true"
+              >
+                <UIcon
+                  :name="
+                    milestone.status === 'complete'
+                      ? 'i-lucide-circle-check'
+                      : 'i-lucide-circle-dashed'
+                  "
+                  class="size-5"
+                />
+              </span>
+
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-semibold">
+                    {{ t(`home.milestones.items.${milestone.key}.title`) }}
+                  </h3>
+                  <UBadge
+                    :color="
+                      milestone.status === 'complete' ? 'success' : 'neutral'
+                    "
+                    variant="subtle"
+                    size="sm"
+                  >
+                    {{ t(`home.milestones.status.${milestone.status}`) }}
+                  </UBadge>
+                </div>
+                <p class="mt-2 text-sm leading-6 text-muted">
+                  {{ t(`home.milestones.items.${milestone.key}.description`) }}
+                </p>
+              </div>
+            </div>
+          </UCard>
+        </li>
+      </ol>
     </section>
 
-    <UCard class="mt-12" :ui="{ body: 'sm:p-8' }">
-      <div class="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-        <div class="rounded-full bg-success/10 p-3 text-success">
-          <UIcon name="i-lucide-database" class="block size-7" />
-        </div>
+    <section
+      v-if="categories?.length"
+      class="mt-16"
+      aria-labelledby="home-categories-heading"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p class="text-sm font-medium text-primary">
-            {{ t('home.nextStep.label') }}
-          </p>
-          <h2 class="mt-1 text-2xl font-semibold">
-            {{ t('home.nextStep.title') }}
+          <h2 id="home-categories-heading" class="text-2xl font-semibold">
+            {{ t('home.categories.title') }}
           </h2>
-          <p class="mt-2 max-w-3xl leading-7 text-muted">
-            {{ t('home.nextStep.description') }}
+          <p class="mt-2 max-w-2xl leading-7 text-muted">
+            {{ t('home.categories.description') }}
           </p>
         </div>
+        <UButton
+          :to="localePath('/products')"
+          color="neutral"
+          variant="link"
+          trailing-icon="i-lucide-arrow-right"
+        >
+          {{ t('home.categories.browseAll') }}
+        </UButton>
       </div>
-    </UCard>
+
+      <ul class="mt-6 flex flex-wrap gap-3">
+        <li v-for="category in categories" :key="category.id">
+          <UButton
+            :to="localePath(`/categories/${category.slug}`)"
+            color="neutral"
+            variant="soft"
+            size="lg"
+            icon="i-lucide-tag"
+            :trailing-icon="
+              category.locale !== locale ? 'i-lucide-languages' : undefined
+            "
+          >
+            {{ category.name }}
+          </UButton>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mt-16" aria-labelledby="home-explore-heading">
+      <h2 id="home-explore-heading" class="text-2xl font-semibold">
+        {{ t('home.explore.title') }}
+      </h2>
+      <p class="mt-2 max-w-2xl leading-7 text-muted">
+        {{ t('home.explore.description') }}
+      </p>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <NuxtLink
+          v-for="entry in exploreEntries"
+          :key="entry.key"
+          :to="localePath(entry.to)"
+          class="group"
+        >
+          <UCard class="h-full transition-colors group-hover:bg-elevated/50">
+            <div class="mb-4 w-fit rounded-lg bg-primary/10 p-3 text-primary">
+              <UIcon :name="entry.icon" class="block size-6" />
+            </div>
+            <h3 class="text-lg font-semibold">
+              {{ t(`home.explore.items.${entry.key}.title`) }}
+            </h3>
+            <p class="mt-2 leading-7 text-muted">
+              {{ t(`home.explore.items.${entry.key}.description`) }}
+            </p>
+            <span
+              class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:underline"
+            >
+              {{ t('home.explore.open') }}
+              <UIcon name="i-lucide-arrow-right" class="size-4 rtl:hidden" />
+              <UIcon name="i-lucide-arrow-left" class="size-4 ltr:hidden" />
+            </span>
+          </UCard>
+        </NuxtLink>
+      </div>
+    </section>
   </UContainer>
 </template>

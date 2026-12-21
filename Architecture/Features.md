@@ -73,7 +73,7 @@ A product can appear in multiple batches.
     
 - Navigate to related reviews.
     
-    The product page has a reviews section listing published reviews linked to any of the product's categories. It shows an empty state when none are published.
+    The product page has a reviews section showing the latest three published reviews: reviews linked directly to the product come first, followed by reviews linked to one of the product's categories (without duplicates), plus a link to that category page's reviews section. Category badges on the product page link to the public category page. It shows an empty state when none are published.
     
 
 ### Administrative functionality
@@ -682,6 +682,7 @@ Editorial content is stored as Markdown in PostgreSQL and edited with the Nuxt U
 - Product metadata (name, slug, and short description) is edited only on the admin product page.
 - Markdown is rendered server-side with raw HTML disabled and heading levels normalized beneath the page title.
 - Review Markdown, titles, slugs, and descriptions are edited on the admin review pages under `reviews_update` using the same server-rendered Markdown approach as products.
+- Staff with `reviews_update` can open a published review's administrative edit page from a pen control on the public review page.
 
 Media assets are stored in Cloudflare R2.
 
@@ -707,14 +708,23 @@ A category is a single entity shared across locales, not a separate category per
     
 - Manage associated products and reviews.
     
+    Staff can link or unlink active products and existing reviews from the category create/edit forms and review the associations on the category detail page.
+    
 - Manage category translations.
     
+    Category translations carry a name, slug, and optional description. English is required; Arabic is optional and falls back to English publicly with a fallback indication.
+
+Archived categories are hidden from public endpoints and cannot be selected for new product or review links, while existing links remain intact. A category can be deleted only after its product and review links are removed.
 
 ### Public functionality
 
 - Browse categories.
     
 - Filter products and reviews by category.
+    
+- Browse a category page.
+    
+    `/categories/[slug]` shows the localized category name and description with active products and published reviews sections, including the `#reviews` anchor. It hides archived categories and unpublished reviews, supports active-locale → English fallback with an indication, and links from product pages, review details, and the category's review section.
     
 
 ## 12. Localization

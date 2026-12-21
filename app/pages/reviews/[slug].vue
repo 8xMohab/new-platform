@@ -4,6 +4,7 @@ import type { PublicReviewDetail } from '#shared/types/reviews'
 const route = useRoute()
 const { t, d, locale, localeProperties } = useI18n()
 const localePath = useLocalePath()
+const { can } = usePermissions()
 
 const slug = computed(() => String(route.params.slug ?? ''))
 
@@ -28,6 +29,8 @@ watch(error, (value) => {
     throwReviewError()
   }
 })
+
+const canEditReview = computed(() => can('reviews_update'))
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -61,17 +64,38 @@ useSeoMeta({
           :aria-label="t('reviews.detail.categoriesLabel')"
         >
           <li v-for="item in review.categories" :key="item.id">
-            <UBadge color="primary" variant="subtle">
-              {{ item.name }}
+            <UBadge
+              as="span"
+              color="primary"
+              variant="subtle"
+              class="transition-colors hover:bg-primary/15"
+            >
+              <NuxtLink :to="localePath(`/categories/${item.slug}`)">
+                {{ item.name }}
+              </NuxtLink>
             </UBadge>
           </li>
         </ul>
 
-        <h1
-          class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl"
-        >
-          {{ review.title }}
-        </h1>
+        <div class="mt-4 flex items-start justify-between gap-4">
+          <h1
+            class="text-3xl font-bold tracking-tight text-balance sm:text-4xl"
+          >
+            {{ review.title }}
+          </h1>
+          <UButton
+            v-if="canEditReview"
+            :to="localePath(`/admin/reviews/${review.id}/edit`)"
+            icon="i-lucide-pen"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            class="shrink-0"
+            :aria-label="t('reviews.detail.edit')"
+            :title="t('reviews.detail.edit')"
+            data-testid="review-admin-edit"
+          />
+        </div>
 
         <p class="mt-3 flex items-center gap-1.5 text-sm text-muted">
           <UIcon name="i-lucide-calendar-days" class="size-4" />

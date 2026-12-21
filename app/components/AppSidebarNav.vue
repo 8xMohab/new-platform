@@ -24,6 +24,7 @@ const { items } = useAppNavigation()
         :collapsed="collapsed"
         :tooltip="collapsed"
         :popover="collapsed"
+        :ui="collapsed ? { link: 'justify-center px-0' } : undefined"
       />
     </nav>
 

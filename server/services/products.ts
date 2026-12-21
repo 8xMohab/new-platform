@@ -4,6 +4,7 @@ import {
   eq,
   inArray,
   isNotNull,
+  notInArray,
   or,
   sql,
   type Column,
@@ -26,6 +27,7 @@ import {
   productTranslations,
   products,
   reviewCategories,
+  reviewProducts,
   reviewTranslations,
   reviews,
 } from '../db/schema'
@@ -33,7 +35,7 @@ import type { TimestampCursor } from '../utils/cursor'
 import { renderMarkdownContent } from '../utils/markdown'
 
 const SHORT_DESCRIPTION_LENGTH = 160
-const RELATED_REVIEWS_LIMIT = 6
+const RELATED_REVIEWS_LIMIT = 3
 
 interface ProductRow {
   id: string
@@ -192,39 +194,20 @@ async function getCategoriesForProducts(
   return grouped
 }
 
-/** Published reviews linked to any of the given categories. */
-async function getRelatedReviews(
+/** Category of the latest published review linked to any of the given categories. */
+async function getLatestReviewCategoryId(
   categoryIds: string[],
-  locale: SupportedLocale,
-): Promise<PublicReview[]> {
+): Promise<string | null> {
   if (categoryIds.length === 0) {
-    return []
+    return null
   }
 
-  const active = alias(reviewTranslations, 'review_translation_active')
-  const fallback = alias(reviewTranslations, 'review_translation_fallback')
+  const fallback = alias(reviewTranslations, 'review_latest_category_fallback')
 
-  const rows = await getDb()
-    .select({
-      id: reviews.id,
-      title: localized(active.title, fallback.title, 'title'),
-      slug: localized(active.slug, fallback.slug, 'slug'),
-      description: localized(
-        active.description,
-        fallback.description,
-        'description',
-      ),
-      locale:
-        sql<SupportedLocale>`coalesce(${active.locale}, ${fallback.locale})`.as(
-          'locale',
-        ),
-    })
+  const [row] = await getDb()
+    .select({ categoryId: reviewCategories.categoryId })
     .from(reviews)
     .innerJoin(reviewCategories, eq(reviewCategories.reviewId, reviews.id))
-    .leftJoin(
-      active,
-      and(eq(active.reviewId, reviews.id), eq(active.locale, locale)),
-    )
     .leftJoin(
       fallback,
       and(
@@ -239,22 +222,87 @@ async function getRelatedReviews(
         isNotNull(fallback.reviewId),
       ),
     )
-    .orderBy(desc(reviews.publishedAt))
+    .orderBy(desc(reviews.publishedAt), desc(reviews.id))
+    .limit(1)
 
-  // A review tagged with several of the product's categories joins once per tag.
-  const seen = new Set<string>()
+  return row?.categoryId ?? null
+}
 
-  return rows
-    .filter((row) => {
-      if (seen.has(row.id)) {
-        return false
-      }
+/**
+ * Latest published reviews for the product page. Reviews linked directly to
+ * the product come first, followed by reviews linked to the product's review
+ * category; duplicates are excluded from the category part.
+ */
+async function getRelatedReviews(
+  productId: string,
+  categoryId: string | null,
+  locale: SupportedLocale,
+  limit: number,
+): Promise<PublicReview[]> {
+  const active = alias(reviewTranslations, 'review_translation_active')
+  const fallback = alias(reviewTranslations, 'review_translation_fallback')
 
-      seen.add(row.id)
+  const selectReviews = () =>
+    getDb()
+      .select({
+        id: reviews.id,
+        coverImageUrl: reviews.coverImageUrl,
+        title: localized(active.title, fallback.title, 'title'),
+        slug: localized(active.slug, fallback.slug, 'slug'),
+        description: localized(
+          active.description,
+          fallback.description,
+          'description',
+        ),
+        locale:
+          sql<SupportedLocale>`coalesce(${active.locale}, ${fallback.locale})`.as(
+            'locale',
+          ),
+      })
+      .from(reviews)
+      .leftJoin(
+        active,
+        and(eq(active.reviewId, reviews.id), eq(active.locale, locale)),
+      )
+      .leftJoin(
+        fallback,
+        and(
+          eq(fallback.reviewId, reviews.id),
+          eq(fallback.locale, fallbackLocale),
+        ),
+      )
 
-      return true
-    })
-    .slice(0, RELATED_REVIEWS_LIMIT)
+  const directReviews = await selectReviews()
+    .innerJoin(reviewProducts, eq(reviewProducts.reviewId, reviews.id))
+    .where(
+      and(
+        eq(reviews.status, 'published'),
+        eq(reviewProducts.productId, productId),
+        isNotNull(fallback.reviewId),
+      ),
+    )
+    .orderBy(desc(reviews.publishedAt), desc(reviews.id))
+    .limit(limit)
+
+  if (directReviews.length >= limit || !categoryId) {
+    return directReviews
+  }
+
+  const directIds = directReviews.map((review) => review.id)
+  const categoryReviews = await selectReviews()
+    .innerJoin(reviewCategories, eq(reviewCategories.reviewId, reviews.id))
+    .where(
+      and(
+        eq(reviews.status, 'published'),
+        eq(reviewCategories.categoryId, categoryId),
+        isNotNull(fallback.reviewId),
+        directIds.length ? notInArray(reviews.id, directIds) : undefined,
+      ),
+    )
+    .orderBy(desc(reviews.publishedAt), desc(reviews.id))
+    .limit(limit - directReviews.length)
+
+  return [...directReviews, ...categoryReviews]
 }
 
 export interface ListPublicProductsInput {
@@ -303,6 +351,35 @@ export async function listPublicProducts(
   }
 }
 
+export async function listPublicProductsByCategory(
+  categoryId: string,
+  locale: SupportedLocale,
+  limit: number,
+): Promise<PublicProduct[]> {
+  const sources = productTranslationSources()
+
+  const rows = await publicProductQuery(locale, sources)
+    .innerJoin(
+      productCategories,
+      and(
+        eq(productCategories.productId, products.id),
+        eq(productCategories.categoryId, categoryId),
+      ),
+    )
+    .where(and(...isPubliclyReadable(sources)))
+    .orderBy(sql`${productCreatedKey} desc`, desc(products.id))
+    .limit(limit)
+
+  const categoriesByProduct = await getCategoriesForProducts(
+    rows.map((row) => row.id),
+    locale,
+  )
+
+  return rows.map((row) =>
+    toPublicProduct(row, categoriesByProduct.get(row.id) ?? []),
+  )
+}
+
 export interface GetPublicProductInput {
   locale: SupportedLocale
   /** Localized slug of the product. */
@@ -337,13 +414,23 @@ export async function getPublicProductBySlug(
       product.id,
     ) ?? []
 
+  const categoryIds = categoryList.map((category) => category.id)
+  const reviewCategoryId = await getLatestReviewCategoryId(categoryIds)
+  const reviewCategory = reviewCategoryId
+    ? (categoryList.find((category) => category.id === reviewCategoryId) ??
+      null)
+    : null
+
   return {
     ...toPublicProduct(product, categoryList),
     description: product.description,
     contentHtml: renderMarkdownContent(product.content),
     reviews: await getRelatedReviews(
-      categoryList.map((category) => category.id),
+      product.id,
+      reviewCategoryId,
       input.locale,
+      RELATED_REVIEWS_LIMIT,
     ),
+    reviewCategory,
   }
 }
