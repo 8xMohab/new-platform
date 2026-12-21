@@ -120,18 +120,34 @@ export function useAppNavigation() {
       })
     }
 
+    const content: NavigationItem[] = []
+
     if (can('reviews_read')) {
+      content.push(
+        item(
+          'navigation.items.reviews',
+          '/admin/reviews',
+          'i-lucide-newspaper',
+        ),
+      )
+    }
+
+    if (can('announcements_read')) {
+      content.push(
+        item(
+          'navigation.items.announcements',
+          '/admin/announcements',
+          'i-lucide-megaphone',
+        ),
+      )
+    }
+
+    if (content.length) {
       groups.push({
         label: t('navigation.groups.content'),
         icon: 'i-lucide-newspaper',
         defaultOpen: true,
-        children: [
-          item(
-            'navigation.items.reviews',
-            '/admin/reviews',
-            'i-lucide-newspaper',
-          ),
-        ],
+        children: content,
       })
     }
 

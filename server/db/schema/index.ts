@@ -2,6 +2,7 @@
 // and the server client (../index.ts) both load it from here, so every domain
 // schema module must be exported from this file.
 export * from './batches'
+export * from './announcements'
 export * from './categories'
 export * from './claims'
 export * from './invalidations'

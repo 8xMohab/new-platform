@@ -117,6 +117,14 @@ export const permissionDefinitions = {
     },
   },
 
+  announcements: {
+    label: 'Announcements',
+    permissions: {
+      read: 'Read announcements',
+      create: 'Send announcements',
+    },
+  },
+
   shop_items: {
     label: 'Shop Items',
     permissions: {
@@ -371,7 +379,7 @@ Where necessary, add dedicated permissions for important business capabilities r
 
 ### Editorial content permissions
 
-Product and review Markdown content is part of its owning domain rather than a separate resource type. Editing product content therefore requires `products_update`, whether it happens on the admin product page or inline on the public product page. Review content editing will require `reviews_update` when implemented.
+Product and review Markdown content is part of its owning domain rather than a separate resource type. Editing product content therefore requires `products_update`, whether it happens on the admin product page or inline on the public product page. Review content editing requires `reviews_update` on the admin review pages.
 
 The server enforces these checks on content read and write endpoints; hiding the inline edit control in the UI is not authorization.
 

@@ -21,6 +21,7 @@ const errorKeys = {
   CATEGORIES_IN_USE: 'categories.errors.inUse',
   CATEGORIES_PRODUCT_INVALID: 'categories.errors.productInvalid',
   CATEGORIES_REVIEW_INVALID: 'categories.errors.reviewInvalid',
+  NOTIFICATIONS_NOT_FOUND: 'notifications.errors.notFound',
   ROLES_NOT_FOUND: 'roles.errors.notFound',
   ROLES_LABEL_TAKEN: 'roles.errors.labelTaken',
   ROLES_IN_USE: 'roles.errors.inUse',

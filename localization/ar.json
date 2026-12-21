@@ -30,7 +30,8 @@
       "verifications": "عمليات التحقق",
       "users": "المستخدمون",
       "roles": "الأدوار",
-      "categories": "الفئات"
+      "categories": "الفئات",
+      "announcements": "الإعلانات"
     },
     "groups": {
       "home": "الرئيسية",
@@ -44,7 +45,8 @@
     },
     "settings": {
       "theme": "المظهر"
-    }
+    },
+    "notificationsWithCount": "الإشعارات، {count} غير مقروء"
   },
   "languageSwitcher": {
     "label": "اختيار اللغة",
@@ -985,10 +987,6 @@
     "account": {
       "title": "قسم الحساب",
       "description": "هذا القسم من حسابك قيد الإنشاء."
-    },
-    "notifications": {
-      "title": "الإشعارات",
-      "description": "ستظهر إشعاراتك هنا."
     }
   },
   "admin": {
@@ -1060,6 +1058,10 @@
       "shop": {
         "title": "متجر الولاء",
         "description": "أدر عناصر المتجر والطلبات والمخزون."
+      },
+      "announcements": {
+        "title": "الإعلانات",
+        "description": "أرسل رسائل داخل التطبيق إلى العملاء والموظفين."
       }
     },
     "categories": {
@@ -1169,5 +1171,105 @@
     "horizontalRule": "فاصل",
     "undo": "تراجع",
     "redo": "إعادة"
+  },
+  "notifications": {
+    "meta": {
+      "title": "الإشعارات",
+      "description": "تحديثات حول حسابك ومطالباتك وطلباتك."
+    },
+    "eyebrow": "صندوق الوارد",
+    "title": "الإشعارات",
+    "description": "تحديثات حول حسابك ومطالباتك وطلباتك.",
+    "unseenCount": "{count} غير مقروء",
+    "allSeen": "لا يوجد جديد",
+    "actions": {
+      "markAllSeen": "تعليم الكل كمقروء",
+      "markSeen": "تعليم كمقروء",
+      "open": "فتح"
+    },
+    "status": {
+      "new": "جديد",
+      "seen": "مقروء"
+    },
+    "list": {
+      "label": "قائمة الإشعارات",
+      "loading": "جارٍ تحميل الإشعارات…",
+      "errorTitle": "تعذر تحميل الإشعارات",
+      "emptyTitle": "لا توجد إشعارات بعد",
+      "emptyDescription": "ستظهر هنا التحديثات المتعلقة بمطالباتك وطلباتك وحسابك."
+    },
+    "types": {
+      "claim": {
+        "created": {
+          "title": "تم تأكيد المطالبة",
+          "description": "تم تأكيد مطالبة المنتج وأُضيفت {points} نقطة ولاء إلى حسابك.",
+          "descriptionNoPoints": "تم تأكيد مطالبة المنتج."
+        }
+      },
+      "unknown": {
+        "title": "إشعار",
+        "description": "لديك إشعار جديد."
+      },
+      "announcement": {
+        "title": "إعلان",
+        "description": "لديك إعلان جديد.",
+        "fallbackNotice": "هذا الإعلان غير متاح بهذه اللغة بعد، لذا تُعرض نسخة {locale}."
+      }
+    },
+    "errors": {
+      "notFound": "هذا الإشعار غير موجود."
+    }
+  },
+  "announcements": {
+    "meta": {
+      "title": "الإعلانات",
+      "description": "إرسال إعلانات داخل التطبيق إلى العملاء والموظفين."
+    },
+    "management": {
+      "eyebrow": "إدارة المحتوى",
+      "title": "الإعلانات",
+      "description": "أرسل رسائل داخل التطبيق إلى العملاء أو الموظفين أو الجميع.",
+      "errorTitle": "تعذر تحميل الإعلانات",
+      "emptyTitle": "لا توجد إعلانات بعد",
+      "emptyDescription": "ستظهر الإعلانات المرسلة هنا.",
+      "noTranslations": "لا توجد ترجمات",
+      "recipients": "{count} مستلم",
+      "sentAt": "أُرسل في {date}"
+    },
+    "audience": {
+      "all": "الجميع",
+      "customers": "العملاء",
+      "staff": "الموظفون"
+    },
+    "actions": {
+      "create": "إعلان جديد",
+      "back": "جميع الإعلانات",
+      "cancel": "إلغاء"
+    },
+    "fields": {
+      "audience": "الجمهور",
+      "ctaUrl": "رابط الإجراء",
+      "ctaUrlPlaceholder": "/account أو https://example.com",
+      "title": "العنوان",
+      "description": "الوصف",
+      "ctaLabel": "نص الإجراء",
+      "ctaLabelPlaceholder": "افتح حسابي",
+      "translationHint": "أدخل العنوان والوصف لتضمين هذه الترجمة. اترك جميع الحقول فارغة لاستبعادها. الترجمة الإنجليزية مطلوبة."
+    },
+    "create": {
+      "title": "إعلان جديد",
+      "description": "اكتب الرسالة واختر من سيستلمها وأضف إجراءً اختيارياً.",
+      "submit": "إرسال الإعلان"
+    },
+    "messages": {
+      "sent": "أُرسل الإعلان إلى {count} مستلم."
+    },
+    "form": {
+      "invalidTranslation": "أدخل العنوان والوصف لترجمة {locale}، أو امسح جميع حقولها.",
+      "translationRequired": "أضف ترجمة واحدة على الأقل، بما في ذلك الإنجليزية.",
+      "englishRequired": "الترجمة الإنجليزية مطلوبة.",
+      "ctaUrlInvalid": "أدخل مساراً داخلياً يبدأ بـ / أو رابط http(s) صالحاً.",
+      "ctaLabelRequired": "أضف نص إجراء لترجمة واحدة على الأقل."
+    }
   }
 }

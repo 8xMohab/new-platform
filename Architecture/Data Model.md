@@ -68,6 +68,9 @@ Permission columns on `roles` mirror the centralized registry in `shared/permiss
     categories_archive: bool
     categories_delete: bool
 
+    announcements_read: bool
+    announcements_create: bool
+
     shop_items_read: bool
     shop_items_create: bool
     shop_items_update: bool
@@ -243,6 +246,25 @@ Reserve-code assignments (`code_assignments`) are specified by the Product Verif
     seen: bool (default false)
 
 Notification text is rendered in the active locale from the type and structured data; no localized sentence is stored.
+
+- [ ] announcements
+    id: [key]
+    create on: [date]
+    created by: [user]
+    audience: [customers, staff, all] (default all)
+    cta url: string, nullable
+    recipient count: integer (default 0)
+
+- [ ] announcement translations
+    id: [key]
+    announcement: [announcement-id]
+    locale: string
+    title: string
+    description: text
+    cta label: string, nullable
+    unique: (announcement, locale)
+
+Administrative announcements are delivered as `notifications` rows with type `announcement` and `data.announcementId`. The recipient's notification list resolves the announcement translation in the active locale, falling back to English, together with the shared CTA URL.
 
 ## Reviews
 

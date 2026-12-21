@@ -83,6 +83,13 @@ export const permissionDefinitions = {
       delete: 'Delete categories',
     },
   },
+  announcements: {
+    label: 'Announcements',
+    permissions: {
+      read: 'Read announcements',
+      create: 'Send announcements',
+    },
+  },
   shop_items: {
     label: 'Shop Items',
     permissions: {

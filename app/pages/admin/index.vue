@@ -58,6 +58,13 @@ const groups = computed<DashboardGroup[]>(() => {
     can('reviews_read')
       ? { key: 'reviews', to: '/admin/reviews', icon: 'i-lucide-newspaper' }
       : null,
+    can('announcements_read')
+      ? {
+          key: 'announcements',
+          to: '/admin/announcements',
+          icon: 'i-lucide-megaphone',
+        }
+      : null,
   ])
 
   add('production', [

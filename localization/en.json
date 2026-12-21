@@ -30,7 +30,8 @@
       "verifications": "Verifications",
       "users": "Users",
       "roles": "Roles",
-      "categories": "Categories"
+      "categories": "Categories",
+      "announcements": "Announcements"
     },
     "groups": {
       "home": "Home",
@@ -44,7 +45,8 @@
     },
     "settings": {
       "theme": "Theme"
-    }
+    },
+    "notificationsWithCount": "Notifications, {count} unseen"
   },
   "languageSwitcher": {
     "label": "Language selection",
@@ -985,10 +987,6 @@
     "account": {
       "title": "Account section",
       "description": "This account section is not implemented yet."
-    },
-    "notifications": {
-      "title": "Notifications",
-      "description": "Your notifications will appear here."
     }
   },
   "admin": {
@@ -1060,6 +1058,10 @@
       "shop": {
         "title": "Loyalty shop",
         "description": "Manage shop items, orders, and inventory."
+      },
+      "announcements": {
+        "title": "Announcements",
+        "description": "Send in-app messages to customers and staff."
       }
     },
     "categories": {
@@ -1169,5 +1171,105 @@
     "horizontalRule": "Divider",
     "undo": "Undo",
     "redo": "Redo"
+  },
+  "notifications": {
+    "meta": {
+      "title": "Notifications",
+      "description": "Updates about your account, claims, and orders."
+    },
+    "eyebrow": "Your inbox",
+    "title": "Notifications",
+    "description": "Updates about your account, claims, and orders.",
+    "unseenCount": "{count} unseen",
+    "allSeen": "All caught up",
+    "actions": {
+      "markAllSeen": "Mark all as seen",
+      "markSeen": "Mark as seen",
+      "open": "Open"
+    },
+    "status": {
+      "new": "New",
+      "seen": "Seen"
+    },
+    "list": {
+      "label": "Notifications list",
+      "loading": "Loading notifications…",
+      "errorTitle": "Notifications could not be loaded",
+      "emptyTitle": "No notifications yet",
+      "emptyDescription": "Updates about your claims, orders, and account will appear here."
+    },
+    "types": {
+      "claim": {
+        "created": {
+          "title": "Claim confirmed",
+          "description": "Your product claim was confirmed and {points} loyalty points were added to your account.",
+          "descriptionNoPoints": "Your product claim was confirmed."
+        }
+      },
+      "unknown": {
+        "title": "Notification",
+        "description": "You have a new notification."
+      },
+      "announcement": {
+        "title": "Announcement",
+        "description": "You have a new announcement.",
+        "fallbackNotice": "This announcement is not available in this language yet, so it is showing the {locale} version."
+      }
+    },
+    "errors": {
+      "notFound": "This notification does not exist."
+    }
+  },
+  "announcements": {
+    "meta": {
+      "title": "Announcements",
+      "description": "Send in-app announcements to customers and staff."
+    },
+    "management": {
+      "eyebrow": "Content management",
+      "title": "Announcements",
+      "description": "Send in-app messages to customers, staff, or everyone.",
+      "errorTitle": "Announcements could not be loaded",
+      "emptyTitle": "No announcements yet",
+      "emptyDescription": "Sent announcements will appear here.",
+      "noTranslations": "No translations",
+      "recipients": "{count} recipients",
+      "sentAt": "Sent {date}"
+    },
+    "audience": {
+      "all": "Everyone",
+      "customers": "Customers",
+      "staff": "Staff"
+    },
+    "actions": {
+      "create": "New announcement",
+      "back": "All announcements",
+      "cancel": "Cancel"
+    },
+    "fields": {
+      "audience": "Audience",
+      "ctaUrl": "Call-to-action URL",
+      "ctaUrlPlaceholder": "/account or https://example.com",
+      "title": "Title",
+      "description": "Description",
+      "ctaLabel": "Call-to-action label",
+      "ctaLabelPlaceholder": "Open my account",
+      "translationHint": "Fill in the title and description to include this translation. Leave all fields blank to omit it. English is required."
+    },
+    "create": {
+      "title": "New announcement",
+      "description": "Write the message, choose who receives it, and add an optional call to action.",
+      "submit": "Send announcement"
+    },
+    "messages": {
+      "sent": "Announcement sent to {count} recipients."
+    },
+    "form": {
+      "invalidTranslation": "Enter the title and description for the {locale} translation, or clear all of its fields.",
+      "translationRequired": "Add at least one translation, including English.",
+      "englishRequired": "An English translation is required.",
+      "ctaUrlInvalid": "Enter an internal path starting with / or a valid http(s) URL.",
+      "ctaLabelRequired": "Add a call-to-action label for at least one translation."
+    }
   }
 }

@@ -9,6 +9,7 @@ import {
   users,
 } from '../db/schema'
 import { isUniqueViolation } from '../utils/db-error'
+import { createNotification } from './notifications'
 import { resolveSecurityCodeUnit } from './verifications'
 
 export interface CheckClaimEligibilityInput {
@@ -293,6 +294,12 @@ export async function claimProductUnit(
       if (!claim) {
         throw new Error('Inserting the claim returned no row.')
       }
+
+      await createNotification(tx, {
+        userId: customerId,
+        type: 'claim.created',
+        data: { claimId: claim.id, points: pointsAwarded },
+      })
 
       if (pointsAwarded > 0) {
         await tx.insert(loyaltyTransactions).values({

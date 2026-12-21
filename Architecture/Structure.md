@@ -124,6 +124,13 @@ Items are created and managed within their parent batch. There is no need for a 
 - `pages/admin/categories/[id]/edit.vue` — Edit category translations and associated products/reviews, gated by `categories_update`.
     
 
+### Announcements
+
+- `pages/admin/announcements/index.vue` — Sent announcements with audience, translation badges, recipient counts, CTA URLs, and a permission-gated create action.
+    
+- `pages/admin/announcements/create.vue` — Compose an in-app announcement with an audience, optional CTA URL, and English/Arabic title, description, and CTA labels, gated by `announcements_create`.
+    
+
 ### Loyalty Shop
 
 - `pages/admin/shop/index.vue` — Shop overview, item statistics, stock levels, and recent orders.
@@ -192,6 +199,8 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Customer Account
 
+- `pages/notifications.vue` — In-app notification inbox for the signed-in user, with localized notification text, seen state, and mark-as-seen actions.
+    
 - `pages/account/index.vue` — Account overview and loyalty points balance.
     
 - `pages/account/profile.vue` — View and update personal information.

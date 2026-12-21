@@ -973,6 +973,8 @@ Notifications are in-app; notification email/SMS delivery is not required in the
 
 Notification messages must be rendered in the user's active locale using the notification type and structured data.
 
+Administrative announcements are authored in the dashboard by staff with the announcement permissions. They target customers, staff, or everyone, carry localized titles, descriptions, and optional call-to-action labels with a shared CTA URL, and are delivered to each recipient's in-app notification inbox.
+
 ## 15. Administrative Dashboard
 
 The admin dashboard is the operational control center.
