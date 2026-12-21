@@ -31,7 +31,10 @@
       "users": "Users",
       "roles": "Roles",
       "categories": "Categories",
-      "announcements": "Announcements"
+      "announcements": "Announcements",
+      "claims": "Claims",
+      "invalidations": "Invalidations",
+      "media": "Media"
     },
     "groups": {
       "home": "Home",
@@ -461,12 +464,15 @@
       "save": "Save translations",
       "saved": "Product translations were saved.",
       "detailedContent": "Detailed Markdown content",
-      "detailedContentHint": "Shown on the public product page. Staff with the products_update permission can also edit it directly from that page."
+      "detailedContentHint": "Shown on the public product page. Staff with the products_update permission can also edit it directly from that page.",
+      "imageTitle": "Product image",
+      "imageDescription": "Choose an image from the media library, or upload a new one there."
     },
     "errors": {
       "notFound": "This product does not exist.",
       "slugTaken": "This slug is already used by another product in the same language.",
-      "translationNotFound": "This product has no translation in the selected language."
+      "translationNotFound": "This product has no translation in the selected language.",
+      "mediaInvalid": "One or more selected media images are not available."
     }
   },
   "reviews": {
@@ -534,7 +540,7 @@
       "viewPublic": "View public page"
     },
     "fields": {
-      "coverImageUrl": "Cover image URL",
+      "coverImageUrl": "Cover image",
       "coverImageUrlPlaceholder": "https://example.com/cover.jpg",
       "categories": "Categories",
       "categoriesPlaceholder": "Select categories",
@@ -616,7 +622,8 @@
       "categoryInvalid": "One or more selected categories are not available.",
       "productInvalid": "One or more selected products are not available.",
       "translationRequired": "Publish requires an English translation with complete content.",
-      "optionsUnavailable": "Review options could not be loaded"
+      "optionsUnavailable": "Review options could not be loaded",
+      "mediaInvalid": "The selected cover image is not available."
     }
   },
   "categories": {
@@ -871,7 +878,8 @@
     "actions": {
       "downloadCodes": "Download QR & codes",
       "deactivate": "Deactivate",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "details": "Segment details"
     },
     "confirm": {
       "deactivateTitle": "Deactivate this segment?",
@@ -883,7 +891,156 @@
     },
     "permissionNotice": "You do not have permission to change segments.",
     "errors": {
-      "notFound": "This segment does not exist."
+      "notFound": "This segment does not exist.",
+      "invalidSecurityCode": "The security code is not valid for this product.",
+      "noReplacementCodes": "The file does not contain any security codes to replace.",
+      "tooManyReplacementCodes": "The file contains too many security codes. Upload at most 500 codes.",
+      "inactive": "This segment has been deactivated and cannot be changed.",
+      "unitInvalid": "Enter a valid unit number within this segment.",
+      "noReserveCodes": "No unused reserve security codes remain for this segment.",
+      "revokedSecurityCode": "This security code has been revoked or replaced."
+    },
+    "codes": {
+      "title": "Codes & replacements",
+      "inactiveNotice": "This segment is deactivated. Its codes no longer verify and replacement codes cannot be assigned.",
+      "permissionNotice": "You need permission to revoke tokens to assign replacement codes.",
+      "segmentLabel": "Segment {id}",
+      "stats": {
+        "units": "Physical units",
+        "reserve": "Reserve codes",
+        "available": "Available reserve",
+        "codes": "Total code slots"
+      },
+      "replaceTitle": "Replace a code",
+      "replaceDescription": "Enter the current six-character security code printed on the product. The server resolves it to the physical unit and assigns the next unused reserve code; the old code stops authenticating.",
+      "unitNumber": "Physical unit number",
+      "unitPlaceholder": "Enter unit number",
+      "replaceSubmit": "Generate replacement code",
+      "resultTitle": "Replacement code for unit {unit}",
+      "resultBadge": "Active code",
+      "resultDescription": "This code now verifies as the physical unit. The previous code no longer authenticates.",
+      "resultSlot": "Reserve slot {slot}",
+      "assignmentsTitle": "Replacement assignment history",
+      "assignmentsDescription": "Reserve-code assignments for this segment, including revoked replacement codes.",
+      "emptyAssignments": "No replacement codes assigned",
+      "emptyAssignmentsDescription": "Reserve codes assigned to physical units will appear here.",
+      "assignmentUnit": "Unit {unit}",
+      "assignmentSlot": "Reserve code slot {slot}",
+      "assignmentStatus": {
+        "active": "Active",
+        "revoked": "Revoked"
+      },
+      "assignmentCreated": "Assigned {date}",
+      "assignmentCreatedBy": "Assigned by",
+      "assignmentRevoked": "Revoked",
+      "unknownUser": "Unknown user",
+      "errors": {
+        "unitInvalid": "Enter a valid unit number within this segment.",
+        "securityCodeInvalid": "The security code is not valid for this product.",
+        "invalidSecurityCode": "The security code is not valid for this product.",
+        "noReplacementCodes": "The file does not contain any security codes to replace.",
+        "tooManyReplacementCodes": "The file contains too many security codes. Upload at most 500 codes.",
+        "revokedSecurityCode": "This security code has been revoked or replaced."
+      },
+      "messages": {
+        "replaced": "Replacement code generated."
+      },
+      "securityCode": "Current security code",
+      "securityCodePlaceholder": "Enter 6-character code",
+      "batch": {
+        "title": "Batch replacement",
+        "description": "Upload a file with one security code per line to replace many units at once. Comments starting with // or # and blank lines are ignored; hyphens inside a code are optional.",
+        "template": "Download template",
+        "uploadLabel": "Replacement codes file",
+        "uploadHint": "Text or CSV file, one security code per line, up to {max} codes.",
+        "fileRequired": "Choose a replacement codes file to upload.",
+        "submit": "Replace codes from file",
+        "downloadResults": "Download batch results",
+        "resultsTitle": "Batch replacement results",
+        "summary": "{replaced} replaced · {failed} failed of {total}",
+        "replaced": "Replaced",
+        "failed": "Failed",
+        "unit": "Unit {unit}",
+        "replacementCode": "New code",
+        "inputCode": "Input code",
+        "lineNumber": "Line {line}",
+        "errors": {
+          "invalidSecurityCode": "The security code is not valid for this product.",
+          "noReserveCodes": "No unused reserve security codes remain.",
+          "revokedSecurityCode": "This security code has been revoked or replaced."
+        },
+        "messages": {
+          "completed": "Batch replacement finished: {replaced} replaced, {failed} failed.",
+          "emptyFile": "The file does not contain any security codes."
+        },
+        "csv": {
+          "line": "line",
+          "inputCode": "input_code",
+          "status": "status",
+          "unitNumber": "unit_number",
+          "replacementCode": "replacement_code",
+          "reserveSlot": "reserve_slot",
+          "error": "error",
+          "replaced": "replaced",
+          "failed": "failed"
+        },
+        "templateLine1": "One security code per line. Comments starting with // and blank lines are ignored.",
+        "templateLine2": "Replace the placeholder lines below with the security codes to replace; hyphens and spaces inside codes are optional."
+      }
+    },
+    "overview": {
+      "title": "Segment details",
+      "units": "Physical units",
+      "reserveTotal": "Reserve codes",
+      "reserveAvailable": "Available reserve",
+      "codeQuantity": "Total code slots",
+      "verifications": "Verifications",
+      "claims": "Claims",
+      "invalidations": "Invalidations",
+      "assignments": "Replacement assignments",
+      "inactiveNotice": "This segment is invalidated; every unit in it fails verification.",
+      "manageTitle": "Manage segment",
+      "manageDescription": "View verification history, claims, invalidations, and reserve-code assignments for this segment."
+    },
+    "pages": {
+      "eyebrow": "Segment",
+      "backToItem": "Back to item",
+      "backToSegment": "Back to segment",
+      "overview": "Overview",
+      "codesTitle": "Codes & replacements",
+      "codesDescription": "View reserve-code availability, assign replacement codes, and export the original QR and security codes.",
+      "verificationsTitle": "Segment verifications",
+      "verificationsDescription": "Verification attempts for units in this segment.",
+      "claimsTitle": "Segment claims",
+      "claimsDescription": "Customer claims for units in this segment.",
+      "invalidationsTitle": "Segment invalidations",
+      "invalidationsDescription": "Invalidate individual units or the entire segment."
+    },
+    "invalidations": {
+      "inactiveNotice": "This segment is deactivated; its units fail verification and can no longer be invalidated individually.",
+      "permissionNotice": "You need permission to revoke tokens to invalidate units or deactivate segments.",
+      "unitTitle": "Invalidate an individual unit",
+      "unitDescription": "Enter the product's six-character security code. The server resolves it to the physical unit, which will then fail verification and claims. Existing verification history and claims remain recorded.",
+      "unitNumber": "Physical unit number",
+      "reason": "Reason",
+      "notes": "Notes",
+      "notesPlaceholder": "Optional internal notes…",
+      "unitSubmit": "Invalidate unit",
+      "segmentTitle": "Deactivate the whole segment",
+      "segmentDescription": "Every unit in this segment stops verifying. Original and reserve codes stop working; claims and history are preserved.",
+      "listTitle": "Unit invalidations",
+      "listDescription": "Individual invalidated units for this segment.",
+      "errors": {
+        "unitInvalid": "Enter a valid unit number within this segment.",
+        "securityCodeInvalid": "The security code is not valid for this product.",
+        "invalidSecurityCode": "The security code is not valid for this product.",
+        "revokedSecurityCode": "This security code has been revoked or replaced."
+      },
+      "messages": {
+        "created": "The unit was invalidated."
+      },
+      "securityCode": "Security code",
+      "securityCodePlaceholder": "Enter 6-character code"
     }
   },
   "claims": {
@@ -895,7 +1052,53 @@
       "unitInvalidated": "This product unit has been invalidated.",
       "alreadyClaimed": "This product unit has already been claimed.",
       "phoneUnavailable": "This phone number cannot be used for a customer account.",
-      "loyaltyDisabled": "The loyalty program is not enabled for this product."
+      "loyaltyDisabled": "The loyalty program is not enabled for this product.",
+      "notFound": "This claim does not exist."
+    },
+    "actions": {
+      "back": "All claims"
+    },
+    "management": {
+      "eyebrow": "Claims",
+      "title": "Claims",
+      "description": "Customer product claims and awarded loyalty points.",
+      "searchLabel": "Search customer",
+      "searchPlaceholder": "Search by phone or name…",
+      "product": "Product",
+      "allProducts": "All products",
+      "batch": "Batch",
+      "allBatches": "All batches",
+      "from": "From date",
+      "to": "To date",
+      "errorTitle": "Claims could not be loaded",
+      "emptyTitle": "No claims found",
+      "emptyDescription": "Customer claims will appear here once units are claimed.",
+      "unknownProduct": "Unknown product",
+      "pointsBadge": "{points} points",
+      "customer": "Customer",
+      "phone": "Phone",
+      "unit": "Unit",
+      "segment": "Segment",
+      "claimedAt": "Claimed {date}"
+    },
+    "detail": {
+      "metaTitle": "Claim details",
+      "eyebrow": "Claim details",
+      "claimTitle": "Claim information",
+      "claimedAt": "Claimed on",
+      "pointsAwarded": "Points awarded",
+      "unitNumber": "Physical unit",
+      "segmentId": "Segment",
+      "segmentStatus": "Segment status",
+      "batch": "Batch",
+      "customerTitle": "Customer",
+      "name": "Name",
+      "notSet": "Not set",
+      "phone": "Phone",
+      "accountStatus": "Account status",
+      "registration": "Registration",
+      "availablePoints": "Available points",
+      "customerId": "Customer ID"
     }
   },
   "verify": {
@@ -1062,6 +1265,18 @@
       "announcements": {
         "title": "Announcements",
         "description": "Send in-app messages to customers and staff."
+      },
+      "claims": {
+        "title": "Claims",
+        "description": "Inspect customer product claims and awarded points."
+      },
+      "invalidations": {
+        "title": "Invalidations",
+        "description": "Review invalidated units and segment-wide deactivation history."
+      },
+      "media": {
+        "title": "Media library",
+        "description": "Upload and manage images for products and reviews."
       }
     },
     "categories": {
@@ -1270,6 +1485,189 @@
       "englishRequired": "An English translation is required.",
       "ctaUrlInvalid": "Enter an internal path starting with / or a valid http(s) URL.",
       "ctaLabelRequired": "Add a call-to-action label for at least one translation."
+    }
+  },
+  "invalidations": {
+    "reasons": {
+      "stolen": "Stolen",
+      "excessive_scans": "Excessive scans",
+      "suspected_counterfeit": "Suspected counterfeit",
+      "manual": "Manual"
+    },
+    "errors": {
+      "notFound": "This invalidation does not exist.",
+      "alreadyExists": "This unit has already been invalidated.",
+      "unitInvalid": "Enter a valid unit number within this segment.",
+      "invalidSecurityCode": "The security code is not valid for this product.",
+      "revokedSecurityCode": "This security code has been revoked or replaced."
+    },
+    "management": {
+      "eyebrow": "Product invalidations",
+      "title": "Invalidations",
+      "description": "Individual unit invalidations across production segments."
+    },
+    "filters": {
+      "searchLabel": "Search",
+      "searchPlaceholder": "Search by unit number or notes…",
+      "reason": "Reason",
+      "allReasons": "All reasons",
+      "product": "Product",
+      "allProducts": "All products",
+      "batch": "Batch",
+      "allBatches": "All batches",
+      "from": "From date",
+      "to": "To date"
+    },
+    "list": {
+      "errorTitle": "Invalidations could not be loaded",
+      "emptyTitle": "No invalidations found",
+      "emptyDescription": "Invalidated units will appear here.",
+      "unknownProduct": "Unknown product",
+      "unit": "Unit",
+      "segment": "Segment",
+      "createdAt": "Invalidated on"
+    },
+    "detail": {
+      "metaTitle": "Invalidation details",
+      "eyebrow": "Invalidation details",
+      "detailsTitle": "Invalidation information",
+      "unitNumber": "Physical unit",
+      "segmentId": "Segment",
+      "createdAt": "Invalidated on",
+      "segmentStatus": "Segment status",
+      "batch": "Batch",
+      "notes": "Notes",
+      "adminTitle": "Administrative information",
+      "createdBy": "Created by",
+      "notSet": "Not set",
+      "email": "Email",
+      "userId": "User ID"
+    },
+    "actions": {
+      "back": "All invalidations"
+    }
+  },
+  "verifications": {
+    "meta": {
+      "title": "Verifications"
+    },
+    "management": {
+      "eyebrow": "Verification history",
+      "title": "Verifications",
+      "description": "Every security-code verification attempt, including failures."
+    },
+    "filters": {
+      "result": "Result",
+      "allResults": "All results",
+      "success": "Successful",
+      "failed": "Failed",
+      "reason": "Failure reason",
+      "allReasons": "All reasons",
+      "product": "Product",
+      "allProducts": "All products",
+      "batch": "Batch",
+      "allBatches": "All batches",
+      "from": "From date",
+      "to": "To date",
+      "refresh": "Refresh"
+    },
+    "list": {
+      "errorTitle": "Verifications could not be loaded",
+      "emptyTitle": "No verification attempts found",
+      "emptyDescription": "Verification attempts will appear here as customers scan products.",
+      "unknownProduct": "Unknown product",
+      "segment": "Segment",
+      "unit": "Unit",
+      "client": "Client IP"
+    }
+  },
+  "media": {
+    "meta": {
+      "title": "Media library",
+      "description": "Upload and manage images for products and reviews."
+    },
+    "eyebrow": "Content management",
+    "title": "Media library",
+    "description": "Upload images, manage their titles and alt text, and copy URLs for use across the platform.",
+    "uploadTitle": "Upload image",
+    "uploadDescription": "Add an image to the library. You can then select it when editing products or reviews.",
+    "searchPlaceholder": "Search by file name, title, or alt text…",
+    "form": {
+      "hint": "JPEG, PNG, WebP, GIF, or AVIF. Max {maxSize} MB and {maxDimension}px per side.",
+      "file": "Image file",
+      "fileRequired": "Choose an image file to upload.",
+      "title": "Title",
+      "titlePlaceholder": "Optional title for the image",
+      "alt": "Alt text",
+      "altPlaceholder": "Describe what is in the image",
+      "submit": "Upload image"
+    },
+    "list": {
+      "errorTitle": "Media could not be loaded",
+      "emptyTitle": "No media yet",
+      "emptyDescription": "Upload an image to start building the media library.",
+      "noResultsTitle": "No matching media",
+      "noResultsDescription": "Try a different search term."
+    },
+    "card": {
+      "dimensionsLabel": "Dimensions",
+      "dimensions": "{width} × {height} px",
+      "sizeLabel": "File size",
+      "fileSizeKb": "{size} KB",
+      "fileSizeMb": "{size} MB",
+      "altLabel": "Alt text",
+      "uploadedLabel": "Uploaded"
+    },
+    "actions": {
+      "copyUrl": "Copy URL",
+      "copied": "Image URL copied.",
+      "edit": "Edit details",
+      "delete": "Delete",
+      "cancel": "Cancel"
+    },
+    "edit": {
+      "title": "Edit media details",
+      "description": "Update the title and alt text used for this image.",
+      "submit": "Save changes"
+    },
+    "delete": {
+      "title": "Delete image?",
+      "description": "Delete \"{name}\"? This cannot be undone.",
+      "submit": "Delete image"
+    },
+    "messages": {
+      "uploaded": "Image uploaded.",
+      "updated": "Media details updated.",
+      "deleted": "Image deleted."
+    },
+    "picker": {
+      "title": "Media library",
+      "description": "Choose an image from the library.",
+      "choose": "Choose image",
+      "change": "Change image",
+      "remove": "Remove",
+      "empty": "No image selected.",
+      "searchPlaceholder": "Search media…",
+      "uploadToggle": "Upload new image",
+      "permissionNotice": "You need permission to read the media library to choose an image.",
+      "emptyTitle": "No images available",
+      "emptyDescription": "Upload an image in the media library first.",
+      "noResultsTitle": "No matching images",
+      "noResultsDescription": "Try a different search term.",
+      "altLabel": "Alt text: {alt}",
+      "noAlt": "No alt text",
+      "close": "Close"
+    },
+    "errors": {
+      "notFound": "This media item does not exist.",
+      "fileRequired": "Choose an image file to upload.",
+      "fileTooLarge": "This image is too large. Choose a smaller file.",
+      "unsupportedType": "Unsupported image type. Use JPEG, PNG, WebP, GIF, or AVIF.",
+      "invalidImage": "This file is not a valid image or has unsupported dimensions.",
+      "invalidMetadata": "Check the title and alt text and try again.",
+      "inUse": "This image is used by a product or review. Remove that usage before deleting it.",
+      "copyFailed": "The image URL could not be copied.",
+      "storage": "Media storage is unavailable right now."
     }
   }
 }

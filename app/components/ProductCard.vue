@@ -21,7 +21,10 @@ const usesFallback = computed(() => props.product.locale !== locale.value)
         body: 'flex h-full flex-col p-0 sm:p-0',
       }"
     >
-      <ProductImage :alt="product.name" />
+      <ProductImage
+        :src="product.imageUrl"
+        :alt="product.imageAlt ?? product.name"
+      />
 
       <div class="flex flex-1 flex-col gap-2 p-4">
         <div class="flex items-start justify-between gap-2">

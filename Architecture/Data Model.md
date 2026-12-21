@@ -71,6 +71,11 @@ Permission columns on `roles` mirror the centralized registry in `shared/permiss
     announcements_read: bool
     announcements_create: bool
 
+    media_read: bool
+    media_create: bool
+    media_update: bool
+    media_delete: bool
+
     shop_items_read: bool
     shop_items_create: bool
     shop_items_update: bool
@@ -128,6 +133,9 @@ Constraints:
     sku: string, unique
     brand: string
     status: bool (active for true, archived for false)
+    image media: [media-id, nullable]
+
+Product images are selected from the shared media library. The public product response resolves the media object URL and alt text.
 
 - [ ] product translations
     id: [key]
@@ -233,7 +241,42 @@ A successful verification has no failure reason; a failed verification must have
     created by: [user]
     unique: (segment, unit number)
 
-Reserve-code assignments (`code_assignments`) are specified by the Product Verification process guide but are not part of the initial schema; they will be added with the verification engine.
+Reserve-code assignments are tracked in `code_assignments`. Each row assigns a reserve code slot to an existing physical unit. Original code slots keep their default mapping to the same unit number until an active reserve assignment replaces them.
+
+- [ ] code_assignments
+    id: [key]
+    segment: [segment-id]
+    code slot: int (> 0)
+    unit number: int (> 0)
+    status: enum (active, revoked; default active)
+    create on: [date]
+    created by: [user]
+    revoked on: [date, nullable]
+    revoked by: [user, nullable]
+    unique: (segment, code slot)
+    unique active: (segment, unit number) where status = active
+    check: (revoked on and revoked by) present only when status = revoked
+
+A code slot can only be assigned once. A physical unit can have only one active security code at a time. Revoked assignments are kept as history and cannot become active again. When a unit has an active reserve assignment, its original code slot and any earlier reserve slot no longer authenticate; verification resolves only the active assigned slot to that physical unit. Reserving codes are never included in printer exports.
+
+## Media
+
+- [ ] media
+    id: [key]
+    create on: [date]
+    last update on: [date]
+    created by: [user]
+    last updated by: [user]
+    key: string, unique (object key in the R2 bucket)
+    file name: string
+    mime type: string
+    size: int (> 0, bytes)
+    width: int (> 0)
+    height: int (> 0)
+    title: string, nullable
+    alt: string, nullable
+
+Media objects are stored in Cloudflare R2 (or the local S3-compatible simulator) and referenced from product and review metadata. The database stores object keys and metadata; public URLs are resolved from the configured R2 public base URL. Deleting media referenced by a product or review is blocked until those references are cleared.
 
 ## Notifications
 
@@ -274,7 +317,8 @@ Administrative announcements are delivered as `notifications` rows with type `an
     created by: [user]
     last updated on: [date]
     last updated by: [user]
-    cover image url: string, nullable
+    cover image url: string, nullable (legacy external URL fallback)
+    cover media: [media-id, nullable]
     status: [draft, published, archived] (default draft)
     published on: nullable date
     published by: [user, nullable]

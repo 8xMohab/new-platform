@@ -13,5 +13,9 @@ export default defineEventHandler(async (event) => {
   )
   const body = await readValidatedBody(event, updateAdminProductSchema.parse)
 
-  return updateAdminProductTranslations(id, body.translations)
+  return updateAdminProductTranslations(
+    id,
+    body.translations,
+    body.imageMediaId,
+  )
 })

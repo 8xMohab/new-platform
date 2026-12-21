@@ -1,8 +1,9 @@
 import { and, desc, eq, notInArray } from 'drizzle-orm'
 import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
 import { getDb } from '../db'
-import { productTranslations, products } from '../db/schema'
+import { media, productTranslations, products } from '../db/schema'
 import { isUniqueViolation } from '../utils/db-error'
+import { buildMediaUrl } from '../utils/r2'
 
 export interface AdminProductTranslation {
   locale: SupportedLocale
@@ -17,6 +18,9 @@ export interface AdminProduct {
   sku: string
   brand: string
   status: boolean
+  imageMediaId: string | null
+  imageUrl: string | null
+  imageAlt: string | null
   createdAt: Date
   updatedAt: Date
   translations: AdminProductTranslation[]
@@ -63,6 +67,9 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
       sku: products.sku,
       brand: products.brand,
       status: products.status,
+      imageMediaId: products.imageMediaId,
+      imageMediaKey: media.key,
+      imageMediaAlt: media.alt,
       createdAt: products.createdAt,
       updatedAt: products.updatedAt,
       locale: productTranslations.locale,
@@ -72,6 +79,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
       content: productTranslations.content,
     })
     .from(products)
+    .leftJoin(media, eq(products.imageMediaId, media.id))
     .leftJoin(
       productTranslations,
       eq(productTranslations.productId, products.id),
@@ -86,6 +94,9 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
       sku: row.sku,
       brand: row.brand,
       status: row.status,
+      imageMediaId: row.imageMediaId,
+      imageUrl: row.imageMediaKey ? buildMediaUrl(row.imageMediaKey) : null,
+      imageAlt: row.imageMediaAlt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       translations: [],
@@ -123,10 +134,14 @@ export async function getAdminProduct(
       sku: products.sku,
       brand: products.brand,
       status: products.status,
+      imageMediaId: products.imageMediaId,
+      imageMediaKey: media.key,
+      imageMediaAlt: media.alt,
       createdAt: products.createdAt,
       updatedAt: products.updatedAt,
     })
     .from(products)
+    .leftJoin(media, eq(products.imageMediaId, media.id))
     .where(eq(products.id, productId))
     .limit(1)
 
@@ -146,7 +161,17 @@ export async function getAdminProduct(
     .where(eq(productTranslations.productId, productId))
 
   return {
-    ...product,
+    id: product.id,
+    sku: product.sku,
+    brand: product.brand,
+    status: product.status,
+    imageMediaId: product.imageMediaId,
+    imageUrl: product.imageMediaKey
+      ? buildMediaUrl(product.imageMediaKey)
+      : null,
+    imageAlt: product.imageMediaAlt,
+    createdAt: product.createdAt,
+    updatedAt: product.updatedAt,
     translations: translations
       .map(toAdminTranslation)
       .filter((translation): translation is AdminProductTranslation =>
@@ -165,6 +190,7 @@ export async function getAdminProduct(
 export async function updateAdminProductTranslations(
   productId: string,
   translations: UpdateAdminProductTranslationInput[],
+  imageMediaId?: string | null,
 ): Promise<AdminProduct> {
   try {
     await getDb().transaction(async (tx) => {
@@ -177,6 +203,18 @@ export async function updateAdminProductTranslations(
 
       if (!product) {
         throwApiError(404, 'PRODUCTS_NOT_FOUND')
+      }
+
+      if (imageMediaId) {
+        const [mediaRow] = await tx
+          .select({ id: media.id })
+          .from(media)
+          .where(eq(media.id, imageMediaId))
+          .limit(1)
+
+        if (!mediaRow) {
+          throwApiError(400, 'PRODUCTS_MEDIA_INVALID')
+        }
       }
 
       const existingTranslations = await tx
@@ -229,7 +267,10 @@ export async function updateAdminProductTranslations(
 
       await tx
         .update(products)
-        .set({ updatedAt: new Date() })
+        .set({
+          updatedAt: new Date(),
+          ...(imageMediaId === undefined ? {} : { imageMediaId }),
+        })
         .where(eq(products.id, productId))
     })
   } catch (error) {

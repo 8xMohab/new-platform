@@ -77,7 +77,11 @@ export async function assertClaimEligible(
     throwApiError(409, 'CLAIMS_LOYALTY_DISABLED')
   }
 
-  const resolution = resolveSecurityCodeUnit(segment, input.securityCode)
+  const resolution = await resolveSecurityCodeUnit(
+    db,
+    segment,
+    input.securityCode,
+  )
 
   if (!resolution.ok) {
     if (resolution.failureReason === 'invalidated_segment') {
@@ -160,7 +164,11 @@ export async function claimProductUnit(
         throwApiError(404, 'CLAIMS_SEGMENT_INVALID')
       }
 
-      const resolution = resolveSecurityCodeUnit(segment, input.securityCode)
+      const resolution = await resolveSecurityCodeUnit(
+        tx,
+        segment,
+        input.securityCode,
+      )
 
       if (!resolution.ok) {
         if (resolution.failureReason === 'invalidated_segment') {

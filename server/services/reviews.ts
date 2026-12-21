@@ -12,6 +12,7 @@ import { getDb } from '../db'
 import {
   categories,
   categoryTranslations,
+  media,
   products,
   productTranslations,
   reviewCategories,
@@ -21,6 +22,7 @@ import {
 } from '../db/schema'
 import { localized } from '../utils/localized'
 import { renderMarkdownContent } from '../utils/markdown'
+import { buildMediaUrl } from '../utils/r2'
 
 function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, '\\$&')
@@ -170,6 +172,8 @@ export async function listPublicReviews(
     .select({
       id: reviews.id,
       coverImageUrl: reviews.coverImageUrl,
+      coverMediaKey: media.key,
+      coverMediaAlt: media.alt,
       publishedAt: reviews.publishedAt,
       updatedAt: reviews.updatedAt,
       title: localized(active.title, fallback.title, 'title'),
@@ -185,6 +189,7 @@ export async function listPublicReviews(
         ),
     })
     .from(reviews)
+    .leftJoin(media, eq(reviews.coverMediaId, media.id))
     .leftJoin(
       active,
       and(eq(active.reviewId, reviews.id), eq(active.locale, input.locale)),
@@ -223,7 +228,10 @@ export async function listPublicReviews(
     slug: row.slug,
     locale: row.locale,
     description: row.description,
-    coverImageUrl: row.coverImageUrl,
+    coverImageUrl: row.coverMediaKey
+      ? buildMediaUrl(row.coverMediaKey)
+      : row.coverImageUrl,
+    coverImageAlt: row.coverMediaAlt,
     publishedAt: (row.publishedAt ?? row.updatedAt).toISOString(),
     categories: categoriesByReview.get(row.id) ?? [],
   }))
@@ -299,6 +307,8 @@ export async function getPublicReviewBySlug(
     .select({
       id: reviews.id,
       coverImageUrl: reviews.coverImageUrl,
+      coverMediaKey: media.key,
+      coverMediaAlt: media.alt,
       publishedAt: reviews.publishedAt,
       updatedAt: reviews.updatedAt,
       title: localized(active.title, fallback.title, 'title'),
@@ -318,6 +328,7 @@ export async function getPublicReviewBySlug(
         ),
     })
     .from(reviews)
+    .leftJoin(media, eq(reviews.coverMediaId, media.id))
     .leftJoin(
       active,
       and(eq(active.reviewId, reviews.id), eq(active.locale, input.locale)),
@@ -354,7 +365,10 @@ export async function getPublicReviewBySlug(
     slug: review.slug,
     locale: review.locale,
     description: review.description,
-    coverImageUrl: review.coverImageUrl,
+    coverImageUrl: review.coverMediaKey
+      ? buildMediaUrl(review.coverMediaKey)
+      : review.coverImageUrl,
+    coverImageAlt: review.coverMediaAlt,
     publishedAt: (review.publishedAt ?? review.updatedAt).toISOString(),
     categories: categoriesByReview.get(review.id) ?? [],
     contentHtml: renderMarkdownContent(review.content) ?? '',

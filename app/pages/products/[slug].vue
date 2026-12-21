@@ -141,7 +141,8 @@ useSeoMeta({
     <div v-if="product" class="@container">
       <div class="mt-6 grid gap-8 @4xl:grid-cols-2 @4xl:items-start">
         <ProductImage
-          :alt="product.name"
+          :src="product.imageUrl"
+          :alt="product.imageAlt ?? product.name"
           class="rounded-lg ring ring-default"
         />
 
@@ -311,7 +312,10 @@ useSeoMeta({
               tabindex="-1"
               aria-hidden="true"
             >
-              <ReviewCover :src="review.coverImageUrl" :alt="review.title" />
+              <ReviewCover
+                :src="review.coverImageUrl"
+                :alt="review.coverImageAlt ?? review.title"
+              />
             </NuxtLink>
 
             <div class="flex flex-1 flex-col gap-2 p-4">

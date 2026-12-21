@@ -142,7 +142,10 @@ useSeoMeta({
             }"
           >
             <div class="relative">
-              <ReviewCover :src="review.coverImageUrl" :alt="review.title" />
+              <ReviewCover
+                :src="review.coverImageUrl"
+                :alt="review.coverImageAlt ?? review.title"
+              />
               <UBadge
                 v-if="review.locale !== locale"
                 color="neutral"

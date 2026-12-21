@@ -57,6 +57,20 @@
       "when": 1797814793244,
       "tag": "0007_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797816065682,
+      "tag": "0008_code_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797818031594,
+      "tag": "0009_media_management",
+      "breakpoints": true
     }
   ]
 }

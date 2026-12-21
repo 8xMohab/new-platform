@@ -17,6 +17,7 @@ import { getDb } from '../db'
 import {
   categories,
   categoryTranslations,
+  media,
   products,
   productTranslations,
   reviewCategories,
@@ -26,12 +27,29 @@ import {
 } from '../db/schema'
 import { isUniqueViolation } from '../utils/db-error'
 import { localized } from '../utils/localized'
+import { buildMediaUrl } from '../utils/r2'
 
 export interface SaveAdminReviewInput {
   coverImageUrl?: string | null
+  coverMediaId?: string | null
   categoryIds: string[]
   productIds: string[]
   translations: AdminReviewTranslation[]
+}
+
+async function assertMediaExists(
+  tx: Pick<ReturnType<typeof getDb>, 'select'>,
+  mediaId: string,
+): Promise<void> {
+  const [row] = await tx
+    .select({ id: media.id })
+    .from(media)
+    .where(eq(media.id, mediaId))
+    .limit(1)
+
+  if (!row) {
+    throwApiError(400, 'REVIEWS_MEDIA_INVALID')
+  }
 }
 
 function normalizeCoverImageUrl(
@@ -283,17 +301,40 @@ async function loadAdminReviews(
     )
   }
 
-  return rows.map((row) => ({
-    id: row.id,
-    status: row.status,
-    coverImageUrl: row.coverImageUrl,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-    publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
-    translations: translationsByReview.get(row.id) ?? [],
-    categories: categoriesByReview.get(row.id) ?? [],
-    products: productsByReview.get(row.id) ?? [],
-  }))
+  const coverMediaIds = [
+    ...new Set(
+      rows
+        .map((row) => row.coverMediaId)
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ]
+  const mediaRows = coverMediaIds.length
+    ? await db
+        .select({ id: media.id, key: media.key, alt: media.alt })
+        .from(media)
+        .where(inArray(media.id, coverMediaIds))
+    : []
+  const mediaById = new Map(mediaRows.map((row) => [row.id, row] as const))
+
+  return rows.map((row) => {
+    const mediaRow = row.coverMediaId
+      ? mediaById.get(row.coverMediaId)
+      : undefined
+
+    return {
+      id: row.id,
+      status: row.status,
+      coverImageUrl: mediaRow ? buildMediaUrl(mediaRow.key) : row.coverImageUrl,
+      coverMediaId: row.coverMediaId,
+      coverImageAlt: mediaRow?.alt ?? null,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+      translations: translationsByReview.get(row.id) ?? [],
+      categories: categoriesByReview.get(row.id) ?? [],
+      products: productsByReview.get(row.id) ?? [],
+    }
+  })
 }
 
 export async function listAdminReviews(
@@ -408,12 +449,19 @@ export async function createAdminReview(
     const reviewId = await getDb().transaction(async (tx) => {
       await assertReviewRelations(tx, categoryIds, productIds)
 
+      if (input.coverMediaId) {
+        await assertMediaExists(tx, input.coverMediaId)
+      }
+
       const [created] = await tx
         .insert(reviews)
         .values({
           createdBy: actor.id,
           updatedBy: actor.id,
-          coverImageUrl: normalizeCoverImageUrl(input.coverImageUrl),
+          coverMediaId: input.coverMediaId ?? null,
+          coverImageUrl: input.coverMediaId
+            ? null
+            : normalizeCoverImageUrl(input.coverImageUrl),
         })
         .returning({ id: reviews.id })
 
@@ -475,7 +523,12 @@ export async function updateAdminReview(
   try {
     await getDb().transaction(async (tx) => {
       const [review] = await tx
-        .select({ id: reviews.id, status: reviews.status })
+        .select({
+          id: reviews.id,
+          status: reviews.status,
+          coverMediaId: reviews.coverMediaId,
+          coverImageUrl: reviews.coverImageUrl,
+        })
         .from(reviews)
         .where(eq(reviews.id, reviewId))
         .limit(1)
@@ -491,6 +544,21 @@ export async function updateAdminReview(
       ) {
         throwApiError(400, 'REVIEWS_TRANSLATION_REQUIRED')
       }
+
+      const nextMediaId =
+        input.coverMediaId === undefined
+          ? review.coverMediaId
+          : input.coverMediaId
+
+      if (nextMediaId) {
+        await assertMediaExists(tx, nextMediaId)
+      }
+
+      const nextCoverImageUrl = nextMediaId
+        ? null
+        : input.coverImageUrl !== undefined
+          ? normalizeCoverImageUrl(input.coverImageUrl)
+          : review.coverImageUrl
 
       await assertReviewRelations(tx, categoryIds, productIds, reviewId)
 
@@ -554,7 +622,8 @@ export async function updateAdminReview(
       await tx
         .update(reviews)
         .set({
-          coverImageUrl: normalizeCoverImageUrl(input.coverImageUrl),
+          coverMediaId: nextMediaId,
+          coverImageUrl: nextCoverImageUrl,
           updatedBy: actor.id,
           updatedAt: new Date(),
         })

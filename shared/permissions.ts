@@ -90,6 +90,15 @@ export const permissionDefinitions = {
       create: 'Send announcements',
     },
   },
+  media: {
+    label: 'Media',
+    permissions: {
+      read: 'Read media',
+      create: 'Upload media',
+      update: 'Update media',
+      delete: 'Delete media',
+    },
+  },
   shop_items: {
     label: 'Shop Items',
     permissions: {

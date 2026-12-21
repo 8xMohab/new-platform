@@ -61,7 +61,7 @@ A product can appear in multiple batches.
 
 - Browse products.
     
-    The public catalogue lists active products only, ten per page, and loads further pages as the customer scrolls. Each card shows the product name, brand, categories, and a short description derived from the product description.
+    The public catalogue lists active products only, ten per page, and loads further pages as the customer scrolls. Each card shows the product image (when assigned), the product name, brand, categories, and a short description derived from the product description.
     
 - Search products.
     
@@ -69,7 +69,7 @@ A product can appear in multiple batches.
     
 - View product details.
     
-    The product page shows the name, brand, categories, and full description, with the product name as the page heading.
+    The product page shows the product image when assigned, the name, brand, categories, and full description, with the product name as the page heading.
     
 - Navigate to related reviews.
     
@@ -307,7 +307,13 @@ A replacement code must resolve to the original physical unit, not a new unit.
 
 The assignment history must be preserved.
 
+The initial table shows physical-unit numbers for illustration. In the admin interface, staff enter the current six-character security code printed on the unit (the server resolves it to the physical unit, including active replacement codes), not the unit number. Replacing a code revokes the current active code for that unit and assigns the next unused reserve slot.
+
+A batch replacement workflow supports uploading a text/CSV file with one security code per line (blank lines and `//`/`#` comments are ignored; hyphens/spaces inside codes are optional). A downloadable template provides placeholder lines (`x-x-x-x-x-x`), and after processing the results can be downloaded as CSV with input code, physical unit, replacement code, reserve slot, and any error. Validation distinguishes invalid security codes (default invalid message), revoked/replaced security codes, duplicate unit invalidations, insufficient reserve codes, and revoked/deactivated segments, with localized messages for each case.
+
 The implementation requires a code-assignment structure, documented in the data model, to track reserve-slot assignments and their active/inactive state.
+
+Reserve assignments are stored in `code_assignments` with `active`/`revoked` states. Replacement assigns the next unused reserve slot, revokes any prior active assignment for the unit, and preserves history. Once a unit has an active reserve assignment, its original code and any earlier replacement code stop authenticating; the active replacement code resolves to the same physical unit.
 
 ## 6. Customer Verification
 
@@ -420,6 +426,8 @@ Successful verification remains available any number of times for a unit, includ
 The system supports invalidating individual physical units and entire segments.
 
 ### Individual unit invalidation
+
+Administrators invalidate a physical unit by entering its six-character security code. The server decrypts the code using the segment context and resolves its active code assignment to the physical unit number before recording the invalidation. Replaced or invalid codes are rejected, and the stored invalidation record still contains the resolved physical unit number.
 
 An individual physical unit can be invalidated because of:
 
@@ -684,7 +692,7 @@ Editorial content is stored as Markdown in PostgreSQL and edited with the Nuxt U
 - Review Markdown, titles, slugs, and descriptions are edited on the admin review pages under `reviews_update` using the same server-rendered Markdown approach as products.
 - Staff with `reviews_update` can open a published review's administrative edit page from a pen control on the public review page.
 
-Media assets are stored in Cloudflare R2.
+Media assets are stored in Cloudflare R2 through the shared media library. Staff with the media permissions can upload images, edit titles and alt text, and copy URLs from `/admin/media`. Editors select product images and review cover images through the media picker. Public product and review views render the resolved image URL and alt text; deleting an image still referenced by a product or review is blocked.
 
 The editorial system should keep review content and transactional business data appropriately separated.
 

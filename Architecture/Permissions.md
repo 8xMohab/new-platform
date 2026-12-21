@@ -125,6 +125,16 @@ export const permissionDefinitions = {
     },
   },
 
+  media: {
+    label: 'Media',
+    permissions: {
+      read: 'Read media',
+      create: 'Upload media',
+      update: 'Update media',
+      delete: 'Delete media',
+    },
+  },
+
   shop_items: {
     label: 'Shop Items',
     permissions: {
@@ -382,6 +392,14 @@ Where necessary, add dedicated permissions for important business capabilities r
 Product and review Markdown content is part of its owning domain rather than a separate resource type. Editing product content therefore requires `products_update`, whether it happens on the admin product page or inline on the public product page. Review content editing requires `reviews_update` on the admin review pages.
 
 The server enforces these checks on content read and write endpoints; hiding the inline edit control in the UI is not authorization.
+
+### Verification and token permissions
+
+Reading verification history, claims, and invalidations requires `verifications_read`. Assigning reserve replacement codes, invalidating individual units, and deactivating entire segments require `tokens_revoke`. Downloading printer exports (QR SVGs and deterministic security-code CSVs) requires `batches_generate_tokens`. Reading segment management pages requires `batches_read`; sensitive actions remain gated by `tokens_revoke` or `batches_generate_tokens` on the server and in the interface.
+
+### Media permissions
+
+The media library requires `media_read` to list and select images, `media_create` to upload, `media_update` to edit title/alt metadata, and `media_delete` to remove unreferenced images. Editing products or reviews remains gated by `products_update`/`reviews_update`; assigning an image also validates that the chosen media record exists. Deleting media that is still referenced by a product or review is rejected with `409 MEDIA_IN_USE`.
 
 ---
 

@@ -54,6 +54,18 @@ After changing a schema file, run `pnpm db:generate`, review the generated SQL i
 
 Authentication uses OTP codes with sealed cookie sessions through `nuxt-auth-utils`. Staff sign in with their email address; customers sign in with a Saudi mobile number. Accounts are not self-registered: staff accounts are created by administrators, and customer accounts are created through the product-claim flow.
 
+## Media storage
+
+Product and review images are stored in Cloudflare R2 (S3-compatible). Local development uses the bundled simulator:
+
+```bash
+pnpm r2:start  # start the local R2 simulator on R2_URL:R2_PORT
+pnpm r2:status # check whether it is running
+pnpm r2:stop   # stop it
+```
+
+Configure `R2_URL`, `R2_PORT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and optionally `R2_PUBLIC_URL` in `.env`. Defaults point at the local simulator (`http://localhost:8787/verify-reward-media`). Manage uploads, alt text, titles, sizes, and references from `/admin/media`; product and review editors use the media picker.
+
 ## Email and OTP delivery
 
 Development logs OTP codes to the server console and does not send email. Non-development builds send OTP codes through SMTP:

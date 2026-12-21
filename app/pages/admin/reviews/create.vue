@@ -7,6 +7,7 @@ definePageMeta({
 
 interface SaveReviewPayload {
   coverImageUrl: string | null
+  coverMediaId: string | null
   categoryIds: string[]
   productIds: string[]
   translations: AdminReviewTranslation[]

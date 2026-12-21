@@ -280,6 +280,8 @@ Suppose physical unit `120` has a compromised security code.
 
 The replacement code still resolves to physical unit `120`.
 
+Administrative replacement accepts the printed security code as input and resolves it to the physical unit (including an active earlier replacement code). Inputs resolve distinctly: malformed, unassigned, or out-of-range codes are invalid security codes; previously active codes that were replaced or revoked are revoked security codes; deactivated segments are revoked/inactive segments. Batch replacement accepts a text/CSV file with one security code per line; blank lines and `//` or `#` comments are ignored and hyphens/spaces inside codes are optional. A template can be downloaded and the per-line results (input code, resolved unit, replacement code, reserve slot, error) can be downloaded as CSV.
+
 ### Important data-model requirement
 
 The existing models need a way to track reserve-code assignments.
@@ -495,7 +497,7 @@ The OTP challenge context is stored server-side; the client does not resubmit th
 
 ## 7. Individual Unit Invalidation
 
-Invalidations apply to individual physical units.
+Invalidations apply to individual physical units. The administrative invalidation form accepts the printed six-character security code; the server resolves the code (including active reserve assignments) to the physical unit number before creating the record. Codes that do not resolve to an active code in the segment are rejected.
 
 Examples:
 

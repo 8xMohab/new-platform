@@ -56,6 +56,7 @@ const reviewIdListSchema = z.array(z.uuid()).max(100)
 
 export const createReviewSchema = z.object({
   coverImageUrl: coverImageUrlSchema,
+  coverMediaId: z.uuid().nullable().optional(),
   categoryIds: reviewIdListSchema.default([]),
   productIds: reviewIdListSchema.default([]),
   translations: reviewTranslationsSchema,

@@ -160,6 +160,56 @@ const dmarcPolicySchema = z.preprocess(
   z.enum(['none', 'quarantine', 'reject']).optional(),
 )
 
+const r2PortSchema = z.preprocess(
+  emptyStringToUndefined,
+  z.coerce
+    .number()
+    .int('R2_PORT must be an integer')
+    .min(1, 'R2_PORT must be between 1 and 65535')
+    .max(65535, 'R2_PORT must be between 1 and 65535')
+    .default(8787),
+)
+
+const r2UrlSchema = z.preprocess(
+  emptyStringToUndefined,
+  z
+    .url({
+      protocol: /^https?$/,
+      error: 'R2_URL must be an http(s) URL',
+    })
+    .transform((value) => value.replace(/\/+$/, ''))
+    .default('http://localhost'),
+)
+
+const r2BucketSchema = z.preprocess(
+  emptyStringToUndefined,
+  z
+    .string()
+    .trim()
+    .regex(
+      /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/,
+      'R2_BUCKET must be a valid bucket name',
+    )
+    .default('verify-reward-media'),
+)
+
+const r2CredentialSchema = (fallback: string, name: string) =>
+  z.preprocess(
+    emptyStringToUndefined,
+    z.string().trim().min(1, `${name} must not be empty`).default(fallback),
+  )
+
+const optionalPublicMediaUrlSchema = z.preprocess(
+  emptyStringToUndefined,
+  z
+    .url({
+      protocol: /^https?$/,
+      error: 'R2_PUBLIC_URL must be an http(s) URL',
+    })
+    .transform((value) => value.replace(/\/+$/, ''))
+    .optional(),
+)
+
 const serverEnvSchema = z.object({
   DATABASE_URL: z
     .url()
@@ -202,6 +252,19 @@ const serverEnvSchema = z.object({
   DKIM_PRIVATE_KEY_PATH: optionalTrimmedString,
   DMARC_RUA: optionalEmailSchema,
   DMARC_POLICY: dmarcPolicySchema,
+  // Cloudflare R2 / S3-compatible media storage. The local simulator listens
+  // on R2_URL:R2_PORT and the defaults match it for development.
+  R2_URL: r2UrlSchema,
+  R2_PORT: r2PortSchema,
+  R2_BUCKET: r2BucketSchema,
+  R2_ACCESS_KEY_ID: r2CredentialSchema('local-access-key', 'R2_ACCESS_KEY_ID'),
+  R2_SECRET_ACCESS_KEY: r2CredentialSchema(
+    'local-secret-key',
+    'R2_SECRET_ACCESS_KEY',
+  ),
+  // Optional public media origin (for example an R2 custom domain). When
+  // unset, media URLs use `${R2_URL}:${R2_PORT}/${R2_BUCKET}`.
+  R2_PUBLIC_URL: optionalPublicMediaUrlSchema,
 })
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>

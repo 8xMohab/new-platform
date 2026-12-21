@@ -46,6 +46,7 @@ export const updateAdminProductSchema = z
     translations: z
       .array(adminProductTranslationSchema)
       .max(supportedLocales.length),
+    imageMediaId: z.uuid().nullable().optional(),
   })
   .superRefine((value, context) => {
     const seen = new Set<string>()

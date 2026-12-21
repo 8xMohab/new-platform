@@ -5,6 +5,7 @@ import { verificationSegmentParamsSchema } from '#shared/validation/verification
 import { getDb, type Database } from '../db'
 import {
   claims,
+  codeAssignments,
   invalidations,
   items,
   productTranslations,
@@ -68,14 +69,20 @@ export type CodeResolution =
   | { ok: true; unitNumber: number }
   | {
       ok: false
-      failureReason: 'invalidated_segment' | 'invalid_security_code'
+      failureReason:
+        | 'invalidated_segment'
+        | 'invalid_security_code'
+        | 'revoked_security_code'
     }
 
 /**
  * Resolves a security code against a loaded segment to its physical unit.
- * Reserve code slots remain unresolved until reserve-code assignments exist.
+ * Original slots map directly to the same unit number unless that unit has an
+ * active reserve assignment; reserve slots resolve only through their active
+ * assignment. Revoked assignments and replaced original codes are rejected.
  */
-export function resolveSecurityCodeUnit(
+export async function resolveSecurityCodeUnit(
+  executor: Pick<Database, 'select'>,
   segment: {
     id: string
     quantity: number
@@ -84,7 +91,7 @@ export function resolveSecurityCodeUnit(
     status: boolean
   },
   securityCode: string,
-): CodeResolution {
+): Promise<CodeResolution> {
   if (!segment.status) {
     return { ok: false, failureReason: 'invalidated_segment' }
   }
@@ -108,11 +115,48 @@ export function resolveSecurityCodeUnit(
     return { ok: false, failureReason: 'invalid_security_code' }
   }
 
-  // Original code slots map directly to physical unit numbers. Reserve code
-  // slots require an active code assignment, which will be added with reserve
-  // code replacement; until then they do not resolve to a physical unit.
+  const [assignment] = await executor
+    .select({
+      unitNumber: codeAssignments.unitNumber,
+      status: codeAssignments.status,
+    })
+    .from(codeAssignments)
+    .where(
+      and(
+        eq(codeAssignments.segmentId, segment.id),
+        eq(codeAssignments.codeSlot, codeSlot),
+      ),
+    )
+    .limit(1)
+
   if (codeSlot > segment.quantity) {
-    return { ok: false, failureReason: 'invalid_security_code' }
+    if (!assignment) {
+      return { ok: false, failureReason: 'invalid_security_code' }
+    }
+
+    if (assignment.status === 'revoked') {
+      return { ok: false, failureReason: 'revoked_security_code' }
+    }
+
+    return { ok: true, unitNumber: assignment.unitNumber }
+  }
+
+  // An original slot maps directly to its physical unit. Once that unit has an
+  // active reserve assignment, the original code no longer authenticates.
+  const [replacement] = await executor
+    .select({ id: codeAssignments.id })
+    .from(codeAssignments)
+    .where(
+      and(
+        eq(codeAssignments.segmentId, segment.id),
+        eq(codeAssignments.unitNumber, codeSlot),
+        eq(codeAssignments.status, 'active'),
+      ),
+    )
+    .limit(1)
+
+  if (replacement) {
+    return { ok: false, failureReason: 'revoked_security_code' }
   }
 
   return { ok: true, unitNumber: codeSlot }
@@ -168,14 +212,25 @@ export async function verifySecurityCode(
     })
   }
 
-  const resolution = resolveSecurityCodeUnit(segment, input.securityCode)
+  const resolution = await resolveSecurityCodeUnit(
+    db,
+    segment,
+    input.securityCode,
+  )
 
   if (!resolution.ok) {
+    // Public verification keeps the documented failure-reason set; replaced or
+    // revoked codes surface the default invalid-security-code outcome.
+    const failureReason: VerificationFailureReason =
+      resolution.failureReason === 'revoked_security_code'
+        ? 'invalid_security_code'
+        : resolution.failureReason
+
     return recordFailedAttempt(db, {
       ...metadata,
       segmentId: segment.id,
       unitNumber: null,
-      failureReason: resolution.failureReason,
+      failureReason,
     })
   }
 

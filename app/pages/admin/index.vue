@@ -65,6 +65,9 @@ const groups = computed<DashboardGroup[]>(() => {
           icon: 'i-lucide-megaphone',
         }
       : null,
+    can('media_read')
+      ? { key: 'media', to: '/admin/media', icon: 'i-lucide-images' }
+      : null,
   ])
 
   add('production', [
@@ -76,6 +79,16 @@ const groups = computed<DashboardGroup[]>(() => {
           key: 'verifications',
           to: '/admin/verifications',
           icon: 'i-lucide-shield-check',
+        }
+      : null,
+    can('verifications_read')
+      ? { key: 'claims', to: '/admin/claims', icon: 'i-lucide-badge-check' }
+      : null,
+    can('verifications_read')
+      ? {
+          key: 'invalidations',
+          to: '/admin/invalidations',
+          icon: 'i-lucide-shield-off',
         }
       : null,
   ])

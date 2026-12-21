@@ -108,6 +108,16 @@ export function useAppNavigation() {
           '/admin/verifications',
           'i-lucide-shield-check',
         ),
+        item(
+          'navigation.items.claims',
+          '/admin/claims',
+          'i-lucide-badge-check',
+        ),
+        item(
+          'navigation.items.invalidations',
+          '/admin/invalidations',
+          'i-lucide-shield-off',
+        ),
       )
     }
 
@@ -139,6 +149,12 @@ export function useAppNavigation() {
           '/admin/announcements',
           'i-lucide-megaphone',
         ),
+      )
+    }
+
+    if (can('media_read')) {
+      content.push(
+        item('navigation.items.media', '/admin/media', 'i-lucide-images'),
       )
     }
 

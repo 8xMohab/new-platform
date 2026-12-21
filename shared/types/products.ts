@@ -10,6 +10,10 @@ export interface PublicProduct {
   brand: string
   /** Excerpt of the description, derived server-side for compact cards. */
   shortDescription: string
+  /** Public media URL for the product image, when one is assigned. */
+  imageUrl: string | null
+  /** Optional alt text for the product image. */
+  imageAlt: string | null
   categories: PublicCategory[]
 }
 

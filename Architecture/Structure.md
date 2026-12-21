@@ -15,7 +15,7 @@
     
 - `pages/admin/products/[id].vue` — Product details and information, including associated batches. Not implemented yet.
     
-- `pages/admin/products/[id]/edit.vue` — Edit product information. Edits the English and Arabic translations and their detailed Markdown content stored on the translation rows.
+- `pages/admin/products/[id]/edit.vue` — Edit product information. Edits the English and Arabic translations, their detailed Markdown content stored on the translation rows, and the product image selected from the media library.
     
 
 ### Batches
@@ -31,7 +31,7 @@
 
 ### Items
 
-- `pages/admin/items/[id].vue` — Item details, associated product, batch information, production quantity, loyalty configuration, and associated segments. Currently shows segment reference counts, item deletion, segment deactivation controls, and QR/security-code ZIP downloads for the item or an individual segment; editing remains pending.
+- `pages/admin/items/[id].vue` — Item details, associated product, batch information, production quantity, loyalty configuration, and associated segments. Shows segment reference counts, item deletion, segment deactivation controls, links to each segment's management page, and QR/security-code ZIP downloads for the item or an individual segment; editing remains pending.
     
 - `pages/admin/items/[id]/edit.vue` — Edit item information and loyalty configuration.
     
@@ -42,32 +42,32 @@ Items are created and managed within their parent batch. There is no need for a 
 
 - `pages/admin/segments/index.vue` — Segments listing with filtering by batch, product, status, and segment ID.
     
-- `pages/admin/segments/[id].vue` — Segment details, associated item and product, quantity, generated code quantity, redundancy, key version, algorithm version, and status.
+- `pages/admin/segments/[id]/index.vue` — Segment details, associated item and product, quantity, generated code quantity, reserve-code availability, key/algorithm versions, counts, and status, with links to the segment management pages.
     
-- `pages/admin/segments/[id]/codes.vue` — Security-code generation, export, reserve-code availability, and replacement-code assignments.
+- `pages/admin/segments/[id]/codes.vue` — Security-code export, reserve-code availability, single replacement by current security code (server resolves the physical unit and displays the new code), batch replacement by uploading one security code per line with downloadable template and downloadable CSV results, and replacement assignment history.
     
 - `pages/admin/segments/[id]/verifications.vue` — Verification history for the segment.
     
 - `pages/admin/segments/[id]/claims.vue` — Claims associated with the segment.
     
-- `pages/admin/segments/[id]/invalidations.vue` — Individual unit invalidations and segment-wide invalidation management.
+- `pages/admin/segments/[id]/invalidations.vue` — Individual unit invalidations by security code (resolved server-side to the physical unit, with reason and notes) and segment-wide invalidation management.
     
 
 ### Verifications
 
-- `pages/admin/verifications/index.vue` — Global verification history with filters for segment, product, batch, success status, failure reason, and date.
+- `pages/admin/verifications/index.vue` — Global verification history with filters for product, batch, success status, failure reason, and date; rows link to segment management.
     
 
 ### Claims
 
-- `pages/admin/claims/index.vue` — Global claims listing with filters for customer, product, batch, segment, and date.
+- `pages/admin/claims/index.vue` — Global claims listing with filters for customer search, product, batch, and date; rows link to claim details.
     
-- `pages/admin/claims/[id].vue` — Claim details, customer information, physical unit, and loyalty points awarded.
+- `pages/admin/claims/[id].vue` — Claim details, customer information, physical unit, segment/product/batch links, and loyalty points awarded.
     
 
 ### Invalidations
 
-- `pages/admin/invalidations/index.vue` — Global invalidations listing with filters for product, batch, segment, reason, and date.
+- `pages/admin/invalidations/index.vue` — Global invalidations listing with filters for unit/notes search, reason, product, batch, and date.
     
 - `pages/admin/invalidations/[id].vue` — Invalidation details, affected physical unit, reason, notes, and administrative information.
     
@@ -106,11 +106,11 @@ Items are created and managed within their parent batch. There is no need for a 
 
 - `pages/admin/reviews/index.vue` — Reviews listing with status, category, and title search filters; create action only for `reviews_create`.
     
-- `pages/admin/reviews/create.vue` — Create a review with cover image URL, English/Arabic Markdown translations, categories, and related products, saved as a draft.
+- `pages/admin/reviews/create.vue` — Create a review with a cover image selected from the media library, English/Arabic Markdown translations, categories, and related products, saved as a draft.
     
 - `pages/admin/reviews/[id]/index.vue` — Review details, translation summary, categories/products, publishing state, and status actions (publish, archive, delete) gated by permissions.
     
-- `pages/admin/reviews/[id]/edit.vue` — Edit review content and metadata, categories, and related products.
+- `pages/admin/reviews/[id]/edit.vue` — Edit review content and metadata, media-library cover image, categories, and related products.
     
 
 ### Categories
@@ -129,6 +129,11 @@ Items are created and managed within their parent batch. There is no need for a 
 - `pages/admin/announcements/index.vue` — Sent announcements with audience, translation badges, recipient counts, CTA URLs, and a permission-gated create action.
     
 - `pages/admin/announcements/create.vue` — Compose an in-app announcement with an audience, optional CTA URL, and English/Arabic title, description, and CTA labels, gated by `announcements_create`.
+    
+
+### Media
+
+- `pages/admin/media/index.vue` — Shared media library with image upload (file, title, alt), search, preview grid (dimensions, file size, alt, upload date), metadata editing, copy URL, and deletion gated by media permissions; in-use deletion is blocked.
     
 
 ### Loyalty Shop

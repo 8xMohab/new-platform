@@ -1,0 +1,165 @@
+import { z } from 'zod'
+import { fallbackLocale } from '../config/locales'
+import { localeSchema } from './locale'
+
+const optionalQueryString = (max: number) =>
+  z.preprocess(
+    (value) =>
+      typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.string().trim().max(max).optional(),
+  )
+
+const optionalUuidQuery = z.preprocess(
+  (value) =>
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z.uuid().optional(),
+)
+
+const optionalBooleanQuery = z.preprocess((value) => {
+  if (typeof value !== 'string') {
+    return value
+  }
+
+  const normalized = value.trim().toLowerCase()
+
+  if (normalized === '') return undefined
+  if (normalized === 'true' || normalized === '1') return true
+  if (normalized === 'false' || normalized === '0') return false
+
+  return value
+}, z.boolean().optional())
+
+const optionalDateQuery = z.preprocess(
+  (value) =>
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected a YYYY-MM-DD date.')
+    .optional(),
+)
+
+const verificationFailureReasons = [
+  'invalid_security_code',
+  'invalid_segment',
+  'invalidated_segment',
+  'invalidated_unit',
+] as const
+
+const invalidationReasons = [
+  'stolen',
+  'excessive_scans',
+  'suspected_counterfeit',
+  'manual',
+] as const
+
+const optionalFailureReasonQuery = z.preprocess(
+  (value) =>
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z.enum(verificationFailureReasons).optional(),
+)
+
+const optionalInvalidationReasonQuery = z.preprocess(
+  (value) =>
+    typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z.enum(invalidationReasons).optional(),
+)
+
+export const verificationListQuerySchema = z.object({
+  locale: localeSchema.default(fallbackLocale),
+  segmentId: optionalUuidQuery,
+  productId: optionalUuidQuery,
+  batchId: optionalUuidQuery,
+  success: optionalBooleanQuery,
+  failureReason: optionalFailureReasonQuery,
+  from: optionalDateQuery,
+  to: optionalDateQuery,
+  limit: z.coerce.number().int().min(1).max(200).default(100),
+})
+
+export const claimListQuerySchema = z.object({
+  locale: localeSchema.default(fallbackLocale),
+  segmentId: optionalUuidQuery,
+  productId: optionalUuidQuery,
+  batchId: optionalUuidQuery,
+  search: optionalQueryString(200),
+  from: optionalDateQuery,
+  to: optionalDateQuery,
+  limit: z.coerce.number().int().min(1).max(200).default(100),
+})
+
+export const invalidationListQuerySchema = z.object({
+  locale: localeSchema.default(fallbackLocale),
+  segmentId: optionalUuidQuery,
+  productId: optionalUuidQuery,
+  batchId: optionalUuidQuery,
+  reason: optionalInvalidationReasonQuery,
+  search: optionalQueryString(200),
+  from: optionalDateQuery,
+  to: optionalDateQuery,
+  limit: z.coerce.number().int().min(1).max(200).default(100),
+})
+
+export const adminClaimIdParamsSchema = z.object({
+  id: z.uuid(),
+})
+
+export const adminInvalidationIdParamsSchema = z.object({
+  id: z.uuid(),
+})
+
+export const createInvalidationSchema = z
+  .object({
+    /** Security code printed on the product; resolved to a unit by the server. */
+    securityCode: z.string().trim().min(1).max(256).optional(),
+    /** Legacy direct unit number input. */
+    unitNumber: z.coerce.number().int().min(1).max(2_147_483_647).optional(),
+    reason: z.enum(invalidationReasons),
+    notes: z
+      .string()
+      .trim()
+      .max(1_000)
+      .optional()
+      .transform((value) => (value ? value : null)),
+  })
+  .refine(
+    (value) => Boolean(value.securityCode) || value.unitNumber !== undefined,
+    {
+      message: 'Provide a security code or unit number.',
+      path: ['securityCode'],
+    },
+  )
+
+export const MAX_REPLACEMENT_BATCH_CODES = 500
+export const MAX_REPLACEMENT_FILE_LENGTH = 100_000
+
+const replacementCodeInputSchema = z.object({
+  securityCode: z.string().trim().min(1).max(256).optional(),
+  unitNumber: z.coerce.number().int().min(1).max(2_147_483_647).optional(),
+})
+
+const requireCodeOrUnit = (value: {
+  securityCode?: string
+  unitNumber?: number
+}) => Boolean(value.securityCode) || value.unitNumber !== undefined
+
+export const replaceCodeSchema = replacementCodeInputSchema.refine(
+  requireCodeOrUnit,
+  {
+    message: 'Provide a security code or unit number.',
+    path: ['securityCode'],
+  },
+)
+
+export const replaceCodesBatchSchema = z.object({
+  content: z
+    .string()
+    .min(1)
+    .max(MAX_REPLACEMENT_FILE_LENGTH, 'Replacement file is too large.'),
+})
+
+export type VerificationListQuery = z.infer<typeof verificationListQuerySchema>
+export type ClaimListQuery = z.infer<typeof claimListQuerySchema>
+export type InvalidationListQuery = z.infer<typeof invalidationListQuerySchema>
+export type CreateInvalidationInput = z.infer<typeof createInvalidationSchema>
+export type ReplaceCodeInput = z.infer<typeof replaceCodeSchema>
+export type ReplaceCodesBatchInput = z.infer<typeof replaceCodesBatchSchema>

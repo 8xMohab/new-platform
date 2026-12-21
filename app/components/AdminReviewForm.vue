@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
+import type { MediaSelection } from '#shared/types/media'
 import type {
   AdminReview,
   AdminReviewOptions,
@@ -8,6 +9,7 @@ import type {
 
 interface SaveReviewPayload {
   coverImageUrl: string | null
+  coverMediaId: string | null
   categoryIds: string[]
   productIds: string[]
   translations: AdminReviewTranslation[]
@@ -62,7 +64,13 @@ function createDrafts(): TranslationDrafts {
 }
 
 const drafts = ref<TranslationDrafts>(createDrafts())
-const coverImageUrl = ref('')
+const coverSelection = ref<MediaSelection | null>(null)
+const coverPickerValue = computed({
+  get: () => coverSelection.value,
+  set: (value: MediaSelection | null) => {
+    coverSelection.value = value
+  },
+})
 const categoryIds = ref<string[]>([])
 const productIds = ref<string[]>([])
 const localError = ref<string | null>(null)
@@ -84,7 +92,13 @@ watch(
     }
 
     drafts.value = next
-    coverImageUrl.value = review?.coverImageUrl ?? ''
+    coverSelection.value = review?.coverImageUrl
+      ? {
+          id: review.coverMediaId,
+          url: review.coverImageUrl,
+          alt: review.coverImageAlt,
+        }
+      : null
     categoryIds.value = review?.categories.map((category) => category.id) ?? []
     productIds.value = review?.products.map((product) => product.id) ?? []
   },
@@ -169,11 +183,15 @@ function buildPayload(): SaveReviewPayload | null {
     return null
   }
 
-  const cover = coverImageUrl.value.trim()
+  const coverSelectionValue = coverSelection.value
+  const legacyCoverUrl =
+    coverSelectionValue && !coverSelectionValue.id
+      ? coverSelectionValue.url?.trim() || null
+      : null
 
-  if (cover) {
+  if (legacyCoverUrl) {
     try {
-      const url = new URL(cover)
+      const url = new URL(legacyCoverUrl)
 
       if (url.protocol !== 'http:' && url.protocol !== 'https:') {
         throw new Error('Invalid protocol')
@@ -186,7 +204,8 @@ function buildPayload(): SaveReviewPayload | null {
   }
 
   return {
-    coverImageUrl: cover || null,
+    coverMediaId: coverSelectionValue?.id ?? null,
+    coverImageUrl: legacyCoverUrl,
     categoryIds: Array.isArray(categoryIds.value) ? [...categoryIds.value] : [],
     productIds: Array.isArray(productIds.value) ? [...productIds.value] : [],
     translations,
@@ -236,16 +255,12 @@ function handleSubmit() {
       <div class="grid gap-5 sm:grid-cols-2">
         <UFormField
           :label="t('reviews.fields.coverImageUrl')"
-          name="coverImageUrl"
+          name="coverMediaId"
           class="sm:col-span-2"
         >
-          <UInput
-            v-model="coverImageUrl"
-            type="url"
-            dir="ltr"
-            class="w-full"
-            :placeholder="t('reviews.fields.coverImageUrlPlaceholder')"
-            data-testid="review-cover-url"
+          <MediaPicker
+            v-model="coverPickerValue"
+            test-id="review-cover-image"
           />
         </UFormField>
 

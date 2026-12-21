@@ -70,6 +70,11 @@ const permissionColumns = {
   announcementsRead: boolean('announcements_read').notNull().default(false),
   announcementsCreate: boolean('announcements_create').notNull().default(false),
 
+  mediaRead: boolean('media_read').notNull().default(false),
+  mediaCreate: boolean('media_create').notNull().default(false),
+  mediaUpdate: boolean('media_update').notNull().default(false),
+  mediaDelete: boolean('media_delete').notNull().default(false),
+
   shopItemsRead: boolean('shop_items_read').notNull().default(false),
   shopItemsCreate: boolean('shop_items_create').notNull().default(false),
   shopItemsUpdate: boolean('shop_items_update').notNull().default(false),

@@ -129,7 +129,10 @@ useSeoMeta({
         v-if="review.coverImageUrl"
         class="mt-8 max-w-4xl overflow-hidden rounded-lg ring ring-default"
       >
-        <ReviewCover :src="review.coverImageUrl" :alt="review.title" />
+        <ReviewCover
+          :src="review.coverImageUrl"
+          :alt="review.coverImageAlt ?? review.title"
+        />
       </div>
 
       <!-- eslint-disable vue/no-v-html -- rendered server-side from Markdown with raw HTML disabled -->

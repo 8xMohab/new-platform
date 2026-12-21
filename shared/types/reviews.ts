@@ -10,6 +10,7 @@ export interface PublicReview {
   locale: SupportedLocale
   description: string
   coverImageUrl: string | null
+  coverImageAlt: string | null
 }
 
 export interface PublicReviewSummary extends PublicReview {
@@ -61,6 +62,8 @@ export interface AdminReview {
   id: string
   status: ReviewStatus
   coverImageUrl: string | null
+  coverMediaId: string | null
+  coverImageAlt: string | null
   createdAt: string
   updatedAt: string
   publishedAt: string | null

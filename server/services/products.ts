@@ -23,6 +23,7 @@ import { getDb } from '../db'
 import {
   categories,
   categoryTranslations,
+  media,
   productCategories,
   productTranslations,
   products,
@@ -33,6 +34,7 @@ import {
 } from '../db/schema'
 import type { TimestampCursor } from '../utils/cursor'
 import { renderMarkdownContent } from '../utils/markdown'
+import { buildMediaUrl } from '../utils/r2'
 
 const SHORT_DESCRIPTION_LENGTH = 160
 const RELATED_REVIEWS_LIMIT = 3
@@ -46,6 +48,8 @@ interface ProductRow {
   description: string
   content: string | null
   locale: SupportedLocale
+  imageMediaKey: string | null
+  imageMediaAlt: string | null
 }
 
 /**
@@ -94,6 +98,8 @@ function publicProductQuery(
         sql<SupportedLocale>`coalesce(${active.locale}, ${fallback.locale})`.as(
           'locale',
         ),
+      imageMediaKey: sql<string | null>`${media.key}`.as('imageMediaKey'),
+      imageMediaAlt: sql<string | null>`${media.alt}`.as('imageMediaAlt'),
     })
     .from(products)
     .leftJoin(
@@ -107,6 +113,7 @@ function publicProductQuery(
         eq(fallback.locale, fallbackLocale),
       ),
     )
+    .leftJoin(media, eq(products.imageMediaId, media.id))
 }
 
 /**
@@ -131,6 +138,8 @@ function toPublicProduct(
     locale: row.locale,
     brand: row.brand,
     shortDescription: createExcerpt(row.description, SHORT_DESCRIPTION_LENGTH),
+    imageUrl: row.imageMediaKey ? buildMediaUrl(row.imageMediaKey) : null,
+    imageAlt: row.imageMediaAlt,
     categories,
   }
 }
@@ -247,6 +256,8 @@ async function getRelatedReviews(
       .select({
         id: reviews.id,
         coverImageUrl: reviews.coverImageUrl,
+        coverMediaKey: media.key,
+        coverMediaAlt: media.alt,
         title: localized(active.title, fallback.title, 'title'),
         slug: localized(active.slug, fallback.slug, 'slug'),
         description: localized(
@@ -260,6 +271,7 @@ async function getRelatedReviews(
           ),
       })
       .from(reviews)
+      .leftJoin(media, eq(reviews.coverMediaId, media.id))
       .leftJoin(
         active,
         and(eq(active.reviewId, reviews.id), eq(active.locale, locale)),
@@ -285,7 +297,7 @@ async function getRelatedReviews(
     .limit(limit)
 
   if (directReviews.length >= limit || !categoryId) {
-    return directReviews
+    return directReviews.map(toPublicReview)
   }
 
   const directIds = directReviews.map((review) => review.id)
@@ -302,7 +314,32 @@ async function getRelatedReviews(
     .orderBy(desc(reviews.publishedAt), desc(reviews.id))
     .limit(limit - directReviews.length)
 
-  return [...directReviews, ...categoryReviews]
+  return [...directReviews, ...categoryReviews].map(toPublicReview)
+}
+
+interface ReviewRow {
+  id: string
+  coverImageUrl: string | null
+  coverMediaKey: string | null
+  coverMediaAlt: string | null
+  title: string
+  slug: string
+  description: string
+  locale: SupportedLocale
+}
+
+function toPublicReview(row: ReviewRow): PublicReview {
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    description: row.description,
+    locale: row.locale,
+    coverImageUrl: row.coverMediaKey
+      ? buildMediaUrl(row.coverMediaKey)
+      : row.coverImageUrl,
+    coverImageAlt: row.coverMediaAlt,
+  }
 }
 
 export interface ListPublicProductsInput {

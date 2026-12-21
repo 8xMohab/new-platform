@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
+import type { MediaSelection } from '#shared/types/media'
 import { pickTranslation } from '#shared/utils/translation'
 
 definePageMeta({
@@ -19,6 +20,9 @@ interface AdminProduct {
   sku: string
   brand: string
   status: boolean
+  imageMediaId: string | null
+  imageUrl: string | null
+  imageAlt: string | null
   createdAt: string
   updatedAt: string
   translations: AdminProductTranslation[]
@@ -92,6 +96,14 @@ function createDrafts(): TranslationDrafts {
 }
 
 const drafts = ref<TranslationDrafts>(createDrafts())
+const imageSelection = ref<MediaSelection | null>(null)
+
+const imagePickerValue = computed({
+  get: () => imageSelection.value,
+  set: (value: MediaSelection | null) => {
+    imageSelection.value = value
+  },
+})
 
 watch(
   product,
@@ -112,6 +124,13 @@ watch(
     }
 
     drafts.value = next
+    imageSelection.value = value.imageUrl
+      ? {
+          id: value.imageMediaId,
+          url: value.imageUrl,
+          alt: value.imageAlt,
+        }
+      : null
   },
   { immediate: true },
 )
@@ -159,7 +178,10 @@ async function save() {
   try {
     await $fetch(`/api/admin/products/${encodeURIComponent(productId.value)}`, {
       method: 'PUT',
-      body: { translations },
+      body: {
+        translations,
+        imageMediaId: imageSelection.value?.id ?? null,
+      },
     })
     await refresh()
     toast.add({
@@ -244,6 +266,20 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
               </dd>
             </div>
           </dl>
+        </div>
+      </UCard>
+
+      <UCard>
+        <div>
+          <h2 class="text-lg font-semibold">
+            {{ t('products.management.imageTitle') }}
+          </h2>
+          <p class="mt-1 text-sm text-muted">
+            {{ t('products.management.imageDescription') }}
+          </p>
+          <div class="mt-4">
+            <MediaPicker v-model="imagePickerValue" test-id="product-image" />
+          </div>
         </div>
       </UCard>
 

@@ -25,3 +25,6 @@ logs
 
 # Generated secrets (DKIM private keys, etc.)
 secrets/
+
+# Local R2 simulator storage and process files
+.r2-simulator/

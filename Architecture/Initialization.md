@@ -524,7 +524,19 @@ The platform has an editorial section called **Reviews**.
 
 Product and review content is stored as Markdown in PostgreSQL and rendered server-side. Editors use the Nuxt UI rich editor instead of a Git-based content system.
 
-Media files will be stored in Cloudflare R2.
+Media files are stored in Cloudflare R2 through its S3-compatible API.
+
+The media library stores image metadata in PostgreSQL (`key`, file name, MIME type, byte size, width/height, title, alt, audit timestamps) and keeps the object itself in R2. Uploads are validated as JPEG, PNG, WebP, GIF, or AVIF images with size and dimension limits. Products and reviews store media references; public responses resolve media URLs and alt text. Deleting media in use is blocked.
+
+For local development, a lightweight S3-compatible simulator stores objects under `.r2-simulator/`:
+
+```bash
+pnpm r2:start
+pnpm r2:stop
+pnpm r2:status
+```
+
+R2 configuration lives in `server/utils/env.ts` (`R2_URL`, `R2_PORT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, optional `R2_PUBLIC_URL`). Defaults point at the local simulator; production deployments supply real Cloudflare R2 credentials and bucket endpoint. Credentials and storage access remain server-side.
 
 Requirements:
 

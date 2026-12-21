@@ -7,6 +7,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core'
 import { categories } from './categories'
+import { media } from './media'
 import { users } from './users'
 
 export const products = pgTable('products', {
@@ -24,6 +25,9 @@ export const products = pgTable('products', {
   sku: text('sku').notNull().unique(),
   brand: text('brand').notNull(),
   status: boolean('status').notNull().default(true),
+  imageMediaId: uuid('image_media_id').references(() => media.id, {
+    onDelete: 'set null',
+  }),
 })
 
 export const productTranslations = pgTable(

@@ -9,6 +9,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core'
 import { categories } from './categories'
+import { media } from './media'
 import { products } from './products'
 import { users } from './users'
 
@@ -36,6 +37,9 @@ export const reviews = pgTable(
       .notNull()
       .references(() => users.id),
     coverImageUrl: text('cover_image_url'),
+    coverMediaId: uuid('cover_media_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
     status: reviewStatusEnum('status').notNull().default('draft'),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     publishedBy: uuid('published_by').references(() => users.id),

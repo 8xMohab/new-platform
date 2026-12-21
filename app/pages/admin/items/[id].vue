@@ -390,6 +390,16 @@ useSeoMeta({
 
             <div class="flex flex-wrap items-center justify-end gap-2">
               <UButton
+                size="sm"
+                color="neutral"
+                variant="soft"
+                icon="i-lucide-settings"
+                :to="localePath(`/admin/segments/${segment.id}`)"
+              >
+                {{ t('segments.actions.details') }}
+              </UButton>
+
+              <UButton
                 v-if="canDownloadCodes"
                 size="sm"
                 color="neutral"

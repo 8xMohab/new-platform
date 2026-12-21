@@ -31,7 +31,10 @@
       "users": "المستخدمون",
       "roles": "الأدوار",
       "categories": "الفئات",
-      "announcements": "الإعلانات"
+      "announcements": "الإعلانات",
+      "claims": "المطالبات",
+      "invalidations": "الإبطالات",
+      "media": "الوسائط"
     },
     "groups": {
       "home": "الرئيسية",
@@ -461,12 +464,15 @@
       "save": "حفظ الترجمات",
       "saved": "تم حفظ ترجمات المنتج.",
       "detailedContent": "محتوى Markdown التفصيلي",
-      "detailedContentHint": "يظهر في صفحة المنتج العامة. ويمكن للموظفين الحاصلين على صلاحية products_update تعديله مباشرةً من تلك الصفحة."
+      "detailedContentHint": "يظهر في صفحة المنتج العامة. ويمكن للموظفين الحاصلين على صلاحية products_update تعديله مباشرةً من تلك الصفحة.",
+      "imageTitle": "صورة المنتج",
+      "imageDescription": "اختر صورة من مكتبة الوسائط أو ارفع صورة جديدة فيها."
     },
     "errors": {
       "notFound": "هذا المنتج غير موجود.",
       "slugTaken": "هذا الرابط مستخدم لمنتج آخر باللغة نفسها.",
-      "translationNotFound": "لا توجد ترجمة لهذا المنتج باللغة المحددة."
+      "translationNotFound": "لا توجد ترجمة لهذا المنتج باللغة المحددة.",
+      "mediaInvalid": "واحدة أو أكثر من صور الوسائط المختارة غير متاحة."
     }
   },
   "reviews": {
@@ -534,7 +540,7 @@
       "viewPublic": "عرض الصفحة العامة"
     },
     "fields": {
-      "coverImageUrl": "رابط صورة الغلاف",
+      "coverImageUrl": "صورة الغلاف",
       "coverImageUrlPlaceholder": "https://example.com/cover.jpg",
       "categories": "الفئات",
       "categoriesPlaceholder": "اختر الفئات",
@@ -616,7 +622,8 @@
       "categoryInvalid": "واحدة أو أكثر من الفئات المختارة غير متاحة.",
       "productInvalid": "واحد أو أكثر من المنتجات المختارة غير متاحة.",
       "translationRequired": "يتطلب النشر ترجمة إنجليزية بمحتوى مكتمل.",
-      "optionsUnavailable": "تعذر تحميل خيارات المراجعة"
+      "optionsUnavailable": "تعذر تحميل خيارات المراجعة",
+      "mediaInvalid": "صورة الغلاف المختارة غير متاحة."
     }
   },
   "categories": {
@@ -871,7 +878,8 @@
     "actions": {
       "downloadCodes": "تنزيل رمز QR والأكواد",
       "deactivate": "تعطيل",
-      "cancel": "إلغاء"
+      "cancel": "إلغاء",
+      "details": "تفاصيل الجزء"
     },
     "confirm": {
       "deactivateTitle": "تعطيل هذا المقطع؟",
@@ -883,7 +891,156 @@
     },
     "permissionNotice": "ليست لديك صلاحية لتغيير المقاطع.",
     "errors": {
-      "notFound": "هذا المقطع غير موجود."
+      "notFound": "هذا المقطع غير موجود.",
+      "invalidSecurityCode": "رمز الأمان غير صالح لهذا المنتج.",
+      "noReplacementCodes": "لا يحتوي الملف على أي رموز أمان للاستبدال.",
+      "tooManyReplacementCodes": "يحتوي الملف على رموز أمان كثيرة جداً. ارفع 500 رمز كحد أقصى.",
+      "inactive": "تم تعطيل هذا الجزء ولا يمكن تعديله.",
+      "unitInvalid": "أدخل رقم وحدة صالحاً داخل هذا الجزء.",
+      "noReserveCodes": "لم تبق رموز أمان احتياطية غير مستخدمة لهذا الجزء.",
+      "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
+    },
+    "codes": {
+      "title": "الرموز والاستبدال",
+      "inactiveNotice": "هذا الجزء معطّل. لم تعد رموزه تُتحقق ولا يمكن تعيين رموز بديلة.",
+      "permissionNotice": "تحتاج إلى صلاحية إلغاء الرموز لتعيين رموز بديلة.",
+      "segmentLabel": "الجزء {id}",
+      "stats": {
+        "units": "الوحدات الفعلية",
+        "reserve": "الرموز الاحتياطية",
+        "available": "الاحتياطي المتاح",
+        "codes": "إجمالي خانات الرموز"
+      },
+      "replaceTitle": "استبدال رمز",
+      "replaceDescription": "أدخل رمز الأمان الحالي المكون من ستة أحرف المطبوع على المنتج. يحوّله الخادم إلى الوحدة الفعلية ويعيّن أول رمز احتياطي غير مستخدم؛ يتوقف الرمز القديم عن العمل.",
+      "unitNumber": "رقم الوحدة الفعلية",
+      "unitPlaceholder": "أدخل رقم الوحدة",
+      "replaceSubmit": "إنشاء رمز بديل",
+      "resultTitle": "رمز بديل للوحدة {unit}",
+      "resultBadge": "رمز نشط",
+      "resultDescription": "هذا الرمز يُتحقق الآن كالوحدة الفعلية. الرمز السابق لم يعد يعمل.",
+      "resultSlot": "خانة احتياطية {slot}",
+      "assignmentsTitle": "سجل تعيينات الاستبدال",
+      "assignmentsDescription": "تعيينات الرموز الاحتياطية لهذا الجزء، بما في ذلك الرموز الملغاة.",
+      "emptyAssignments": "لم تُعيّن رموز بديلة",
+      "emptyAssignmentsDescription": "ستظهر الرموز الاحتياطية المعيّنة للوحدات هنا.",
+      "assignmentUnit": "الوحدة {unit}",
+      "assignmentSlot": "خانة الرمز الاحتياطي {slot}",
+      "assignmentStatus": {
+        "active": "نشط",
+        "revoked": "ملغى"
+      },
+      "assignmentCreated": "عُيّن في {date}",
+      "assignmentCreatedBy": "عيّنه",
+      "assignmentRevoked": "أُلغي",
+      "unknownUser": "مستخدم غير معروف",
+      "errors": {
+        "unitInvalid": "أدخل رقم وحدة صالحاً داخل هذا الجزء.",
+        "securityCodeInvalid": "رمز الأمان غير صالح لهذا المنتج.",
+        "invalidSecurityCode": "رمز الأمان غير صالح لهذا المنتج.",
+        "noReplacementCodes": "لا يحتوي الملف على أي رموز أمان للاستبدال.",
+        "tooManyReplacementCodes": "يحتوي الملف على رموز أمان كثيرة جداً. ارفع 500 رمز كحد أقصى.",
+        "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
+      },
+      "messages": {
+        "replaced": "تم إنشاء رمز بديل."
+      },
+      "securityCode": "رمز الأمان الحالي",
+      "securityCodePlaceholder": "أدخل رمزاً من 6 أحرف",
+      "batch": {
+        "title": "استبدال دفعة",
+        "description": "ارفع ملفاً يحتوي رمز أمان واحداً في كل سطر لاستبدال عدة وحدات دفعة واحدة. تُتجاهل الأسطر الفارغة والتعليقات التي تبدأ بـ // أو #؛ والشرطات داخل الرمز اختيارية.",
+        "template": "تنزيل القالب",
+        "uploadLabel": "ملف رموز الاستبدال",
+        "uploadHint": "ملف نصي أو CSV، رمز أمان واحد في كل سطر، بحد أقصى {max} رمز.",
+        "fileRequired": "اختر ملف رموز استبدال للرفع.",
+        "submit": "استبدال الرموز من الملف",
+        "downloadResults": "تنزيل نتائج الدفعة",
+        "resultsTitle": "نتائج استبدال الدفعة",
+        "summary": "تم استبدال {replaced} · فشل {failed} من {total}",
+        "replaced": "مستبدل",
+        "failed": "فشل",
+        "unit": "الوحدة {unit}",
+        "replacementCode": "الرمز الجديد",
+        "inputCode": "رمز الإدخال",
+        "lineNumber": "السطر {line}",
+        "errors": {
+          "invalidSecurityCode": "رمز الأمان غير صالح لهذا المنتج.",
+          "noReserveCodes": "لم تبق رموز أمان احتياطية غير مستخدمة.",
+          "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
+        },
+        "messages": {
+          "completed": "اكتمل استبدال الدفعة: {replaced} مستبدل، {failed} فشل.",
+          "emptyFile": "لا يحتوي الملف على أي رموز أمان."
+        },
+        "csv": {
+          "line": "line",
+          "inputCode": "input_code",
+          "status": "status",
+          "unitNumber": "unit_number",
+          "replacementCode": "replacement_code",
+          "reserveSlot": "reserve_slot",
+          "error": "error",
+          "replaced": "replaced",
+          "failed": "failed"
+        },
+        "templateLine1": "رمز أمان واحد في كل سطر. تُتجاهل التعليقات التي تبدأ بـ // والأسطر الفارغة.",
+        "templateLine2": "استبدل الأسطر النموذجية أدناه برموز الأمان المطلوب استبدالها؛ الشرطات والمسافات داخل الرموز اختيارية."
+      }
+    },
+    "overview": {
+      "title": "تفاصيل الجزء",
+      "units": "الوحدات الفعلية",
+      "reserveTotal": "الرموز الاحتياطية",
+      "reserveAvailable": "الاحتياطي المتاح",
+      "codeQuantity": "إجمالي خانات الرموز",
+      "verifications": "عمليات التحقق",
+      "claims": "المطالبات",
+      "invalidations": "الإبطالات",
+      "assignments": "تعيينات الاستبدال",
+      "inactiveNotice": "هذا الجزء مُبطل؛ كل وحدة فيه تفشل في التحقق.",
+      "manageTitle": "إدارة الجزء",
+      "manageDescription": "استعرض سجل التحقق والمطالبات والإبطالات وتعيينات الرموز الاحتياطية لهذا الجزء."
+    },
+    "pages": {
+      "eyebrow": "الجزء",
+      "backToItem": "العودة إلى العنصر",
+      "backToSegment": "العودة إلى الجزء",
+      "overview": "نظرة عامة",
+      "codesTitle": "الرموز والاستبدال",
+      "codesDescription": "استعرض توفر الرموز الاحتياطية وعيّن رموزاً بديلة وصدّر رمز QR ورموز الأمان الأصلية.",
+      "verificationsTitle": "تحققات الجزء",
+      "verificationsDescription": "محاولات التحقق لوحدات هذا الجزء.",
+      "claimsTitle": "مطالبات الجزء",
+      "claimsDescription": "مطالبات العملاء لوحدات هذا الجزء.",
+      "invalidationsTitle": "إبطالات الجزء",
+      "invalidationsDescription": "أبطل وحدات فردية أو الجزء بالكامل."
+    },
+    "invalidations": {
+      "inactiveNotice": "هذا الجزء معطّل؛ وحداته تفشل في التحقق ولا يمكن إبطالها فردياً بعد الآن.",
+      "permissionNotice": "تحتاج إلى صلاحية إلغاء الرموز لإبطال الوحدات أو تعطيل الأجزاء.",
+      "unitTitle": "إبطال وحدة فردية",
+      "unitDescription": "أدخل رمز الأمان المكون من ستة أحرف المطبوع على المنتج. يحوّله الخادم إلى الوحدة الفعلية، فتفشل الوحدة بعد ذلك في التحقق والمطالبة. يبقى سجل التحقق والمطالبات محفوظاً.",
+      "unitNumber": "رقم الوحدة الفعلية",
+      "reason": "السبب",
+      "notes": "الملاحظات",
+      "notesPlaceholder": "ملاحظات داخلية اختيارية…",
+      "unitSubmit": "إبطال الوحدة",
+      "segmentTitle": "تعطيل الجزء بالكامل",
+      "segmentDescription": "تتوقف كل وحدة في هذا الجزء عن التحقق. تتوقف الرموز الأصلية والاحتياطية عن العمل مع الحفاظ على المطالبات والسجل.",
+      "listTitle": "إبطالات الوحدات",
+      "listDescription": "الوحدات الفردية المُبطلة لهذا الجزء.",
+      "errors": {
+        "unitInvalid": "أدخل رقم وحدة صالحاً داخل هذا الجزء.",
+        "securityCodeInvalid": "رمز الأمان غير صالح لهذا المنتج.",
+        "invalidSecurityCode": "رمز الأمان غير صالح لهذا المنتج.",
+        "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
+      },
+      "messages": {
+        "created": "تم إبطال الوحدة."
+      },
+      "securityCode": "رمز الأمان",
+      "securityCodePlaceholder": "أدخل رمزاً من 6 أحرف"
     }
   },
   "claims": {
@@ -895,7 +1052,53 @@
       "unitInvalidated": "تم إبطال وحدة المنتج هذه.",
       "alreadyClaimed": "تمت المطالبة بوحدة المنتج هذه بالفعل.",
       "phoneUnavailable": "لا يمكن استخدام رقم الهاتف هذا لحساب عميل.",
-      "loyaltyDisabled": "برنامج الولاء غير مفعّل لهذا المنتج."
+      "loyaltyDisabled": "برنامج الولاء غير مفعّل لهذا المنتج.",
+      "notFound": "هذه المطالبة غير موجودة."
+    },
+    "actions": {
+      "back": "جميع المطالبات"
+    },
+    "management": {
+      "eyebrow": "المطالبات",
+      "title": "المطالبات",
+      "description": "مطالبات العملاء بالمنتجات ونقاط الولاء الممنوحة.",
+      "searchLabel": "بحث عن العميل",
+      "searchPlaceholder": "ابحث بالهاتف أو الاسم…",
+      "product": "المنتج",
+      "allProducts": "جميع المنتجات",
+      "batch": "الدفعة",
+      "allBatches": "جميع الدفعات",
+      "from": "من تاريخ",
+      "to": "إلى تاريخ",
+      "errorTitle": "تعذر تحميل المطالبات",
+      "emptyTitle": "لا توجد مطالبات",
+      "emptyDescription": "ستظهر مطالبات العملاء هنا بعد المطالبة بالوحدات.",
+      "unknownProduct": "منتج غير معروف",
+      "pointsBadge": "{points} نقطة",
+      "customer": "العميل",
+      "phone": "الهاتف",
+      "unit": "الوحدة",
+      "segment": "الجزء",
+      "claimedAt": "استُلمت في {date}"
+    },
+    "detail": {
+      "metaTitle": "تفاصيل المطالبة",
+      "eyebrow": "تفاصيل المطالبة",
+      "claimTitle": "معلومات المطالبة",
+      "claimedAt": "تاريخ المطالبة",
+      "pointsAwarded": "النقاط الممنوحة",
+      "unitNumber": "الوحدة الفعلية",
+      "segmentId": "الجزء",
+      "segmentStatus": "حالة الجزء",
+      "batch": "الدفعة",
+      "customerTitle": "العميل",
+      "name": "الاسم",
+      "notSet": "غير محدد",
+      "phone": "الهاتف",
+      "accountStatus": "حالة الحساب",
+      "registration": "التسجيل",
+      "availablePoints": "النقاط المتاحة",
+      "customerId": "معرّف العميل"
     }
   },
   "verify": {
@@ -1062,6 +1265,18 @@
       "announcements": {
         "title": "الإعلانات",
         "description": "أرسل رسائل داخل التطبيق إلى العملاء والموظفين."
+      },
+      "claims": {
+        "title": "المطالبات",
+        "description": "استعرض مطالبات العملاء للمنتجات والنقاط الممنوحة."
+      },
+      "invalidations": {
+        "title": "الإبطالات",
+        "description": "راجع الوحدات المُبطلة وسجل تعطيل الأجزاء بالكامل."
+      },
+      "media": {
+        "title": "مكتبة الوسائط",
+        "description": "ارفع الصور وأدرها للمنتجات والمراجعات."
       }
     },
     "categories": {
@@ -1270,6 +1485,189 @@
       "englishRequired": "الترجمة الإنجليزية مطلوبة.",
       "ctaUrlInvalid": "أدخل مساراً داخلياً يبدأ بـ / أو رابط http(s) صالحاً.",
       "ctaLabelRequired": "أضف نص إجراء لترجمة واحدة على الأقل."
+    }
+  },
+  "invalidations": {
+    "reasons": {
+      "stolen": "مسروق",
+      "excessive_scans": "مسح مفرط",
+      "suspected_counterfeit": "اشتباه تقليد",
+      "manual": "يدوي"
+    },
+    "errors": {
+      "notFound": "هذا الإبطال غير موجود.",
+      "alreadyExists": "تم إبطال هذه الوحدة بالفعل.",
+      "unitInvalid": "أدخل رقم وحدة صالحاً داخل هذا الجزء.",
+      "invalidSecurityCode": "رمز الأمان غير صالح لهذا المنتج.",
+      "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
+    },
+    "management": {
+      "eyebrow": "إبطالات المنتجات",
+      "title": "الإبطالات",
+      "description": "إبطال الوحدات الفردية عبر أجزاء الإنتاج."
+    },
+    "filters": {
+      "searchLabel": "بحث",
+      "searchPlaceholder": "ابحث برقم الوحدة أو الملاحظات…",
+      "reason": "السبب",
+      "allReasons": "جميع الأسباب",
+      "product": "المنتج",
+      "allProducts": "جميع المنتجات",
+      "batch": "الدفعة",
+      "allBatches": "جميع الدفعات",
+      "from": "من تاريخ",
+      "to": "إلى تاريخ"
+    },
+    "list": {
+      "errorTitle": "تعذر تحميل الإبطالات",
+      "emptyTitle": "لا توجد إبطالات",
+      "emptyDescription": "ستظهر الوحدات المُبطلة هنا.",
+      "unknownProduct": "منتج غير معروف",
+      "unit": "الوحدة",
+      "segment": "الجزء",
+      "createdAt": "تاريخ الإبطال"
+    },
+    "detail": {
+      "metaTitle": "تفاصيل الإبطال",
+      "eyebrow": "تفاصيل الإبطال",
+      "detailsTitle": "معلومات الإبطال",
+      "unitNumber": "الوحدة الفعلية",
+      "segmentId": "الجزء",
+      "createdAt": "تاريخ الإبطال",
+      "segmentStatus": "حالة الجزء",
+      "batch": "الدفعة",
+      "notes": "الملاحظات",
+      "adminTitle": "المعلومات الإدارية",
+      "createdBy": "أنشئ بواسطة",
+      "notSet": "غير محدد",
+      "email": "البريد الإلكتروني",
+      "userId": "معرّف المستخدم"
+    },
+    "actions": {
+      "back": "جميع الإبطالات"
+    }
+  },
+  "verifications": {
+    "meta": {
+      "title": "عمليات التحقق"
+    },
+    "management": {
+      "eyebrow": "سجل التحقق",
+      "title": "عمليات التحقق",
+      "description": "جميع محاولات التحقق من رموز الأمان، بما في ذلك المحاولات الفاشلة."
+    },
+    "filters": {
+      "result": "النتيجة",
+      "allResults": "جميع النتائج",
+      "success": "ناجحة",
+      "failed": "فاشلة",
+      "reason": "سبب الفشل",
+      "allReasons": "جميع الأسباب",
+      "product": "المنتج",
+      "allProducts": "جميع المنتجات",
+      "batch": "الدفعة",
+      "allBatches": "جميع الدفعات",
+      "from": "من تاريخ",
+      "to": "إلى تاريخ",
+      "refresh": "تحديث"
+    },
+    "list": {
+      "errorTitle": "تعذر تحميل عمليات التحقق",
+      "emptyTitle": "لا توجد محاولات تحقق",
+      "emptyDescription": "ستظهر محاولات التحقق هنا عندما يمسح العملاء المنتجات.",
+      "unknownProduct": "منتج غير معروف",
+      "segment": "الجزء",
+      "unit": "الوحدة",
+      "client": "عنوان IP للعميل"
+    }
+  },
+  "media": {
+    "meta": {
+      "title": "مكتبة الوسائط",
+      "description": "ارفع الصور وأدرها للمنتجات والمراجعات."
+    },
+    "eyebrow": "إدارة المحتوى",
+    "title": "مكتبة الوسائط",
+    "description": "ارفع الصور وأدر عناوينها ونصوصها البديلة وانسخ الروابط لاستخدامها في المنصة.",
+    "uploadTitle": "رفع صورة",
+    "uploadDescription": "أضف صورة إلى المكتبة لتتمكن من اختيارها عند تعديل المنتجات أو المراجعات.",
+    "searchPlaceholder": "ابحث باسم الملف أو العنوان أو النص البديل…",
+    "form": {
+      "hint": "JPEG أو PNG أو WebP أو GIF أو AVIF. الحد الأقصى {maxSize} ميغابايت و{maxDimension} بكسل لكل جانب.",
+      "file": "ملف الصورة",
+      "fileRequired": "اختر ملف صورة للرفع.",
+      "title": "العنوان",
+      "titlePlaceholder": "عنوان اختياري للصورة",
+      "alt": "النص البديل",
+      "altPlaceholder": "صف ما تحتويه الصورة",
+      "submit": "رفع الصورة"
+    },
+    "list": {
+      "errorTitle": "تعذر تحميل الوسائط",
+      "emptyTitle": "لا توجد وسائط بعد",
+      "emptyDescription": "ارفع صورة لبدء بناء مكتبة الوسائط.",
+      "noResultsTitle": "لا توجد وسائط مطابقة",
+      "noResultsDescription": "جرّب كلمة بحث مختلفة."
+    },
+    "card": {
+      "dimensionsLabel": "الأبعاد",
+      "dimensions": "{width} × {height} بكسل",
+      "sizeLabel": "حجم الملف",
+      "fileSizeKb": "{size} كيلوبايت",
+      "fileSizeMb": "{size} ميغابايت",
+      "altLabel": "النص البديل",
+      "uploadedLabel": "تاريخ الرفع"
+    },
+    "actions": {
+      "copyUrl": "نسخ الرابط",
+      "copied": "تم نسخ رابط الصورة.",
+      "edit": "تعديل التفاصيل",
+      "delete": "حذف",
+      "cancel": "إلغاء"
+    },
+    "edit": {
+      "title": "تعديل تفاصيل الوسائط",
+      "description": "حدّث العنوان والنص البديل المستخدمين لهذه الصورة.",
+      "submit": "حفظ التغييرات"
+    },
+    "delete": {
+      "title": "حذف الصورة؟",
+      "description": "حذف \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+      "submit": "حذف الصورة"
+    },
+    "messages": {
+      "uploaded": "تم رفع الصورة.",
+      "updated": "تم تحديث تفاصيل الوسائط.",
+      "deleted": "تم حذف الصورة."
+    },
+    "picker": {
+      "title": "مكتبة الوسائط",
+      "description": "اختر صورة من المكتبة.",
+      "choose": "اختيار صورة",
+      "change": "تغيير الصورة",
+      "remove": "إزالة",
+      "empty": "لم تُختر صورة.",
+      "searchPlaceholder": "ابحث في الوسائط…",
+      "uploadToggle": "رفع صورة جديدة",
+      "permissionNotice": "تحتاج إلى صلاحية قراءة مكتبة الوسائط لاختيار صورة.",
+      "emptyTitle": "لا توجد صور متاحة",
+      "emptyDescription": "ارفع صورة في مكتبة الوسائط أولاً.",
+      "noResultsTitle": "لا توجد صور مطابقة",
+      "noResultsDescription": "جرّب كلمة بحث مختلفة.",
+      "altLabel": "النص البديل: {alt}",
+      "noAlt": "لا يوجد نص بديل",
+      "close": "إغلاق"
+    },
+    "errors": {
+      "notFound": "عنصر الوسائط هذا غير موجود.",
+      "fileRequired": "اختر ملف صورة للرفع.",
+      "fileTooLarge": "هذه الصورة كبيرة جداً. اختر ملفاً أصغر.",
+      "unsupportedType": "نوع الصورة غير مدعوم. استخدم JPEG أو PNG أو WebP أو GIF أو AVIF.",
+      "invalidImage": "هذا الملف ليس صورة صالحة أو أبعاده غير مدعومة.",
+      "invalidMetadata": "تحقق من العنوان والنص البديل وحاول مرة أخرى.",
+      "inUse": "هذه الصورة مستخدمة في منتج أو مراجعة. أزل استخدامها قبل حذفها.",
+      "copyFailed": "تعذر نسخ رابط الصورة.",
+      "storage": "تخزين الوسائط غير متاح حالياً."
     }
   }
 }
