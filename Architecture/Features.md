@@ -639,6 +639,16 @@ For the initial implementation:
 
 OTP authentication must not incorrectly mark an email address or phone number as genuinely verified. Actual verification state must remain distinct from authentication.
 
+### Rate limiting and abuse protection
+
+In non-development environments, all public API endpoints are protected by sliding-window rate limiters implemented in `server/utils/rate-limit.ts`, applied by `server/middleware/public-rate-limit.ts` for every non-admin, non-authenticated `/api/` route. All public API limiters and the OTP resend cooldown are disabled when `NODE_ENV=development`; development OTP responses return `resendAfterSeconds: 0` and no rate-limit headers are emitted. Rules live in `shared/config/rate-limits.ts`. Requests are keyed by client IP (honoring forwarded client addresses) and, where applicable, by narrower subjects (OTP identifier/phone, failed verification segment, and so on). Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; blocked requests return `429 RATE_LIMITED` with `Retry-After` and `data.retryAfterSeconds`.
+
+- OTP requests for login and claims have a server-enforced **two-minute resend cooldown** for the same purpose, channel, and identifier. Attempts inside the cooldown return `429 AUTH_OTP_RESEND_COOLDOWN` with `Retry-After`, `data.retryAfterSeconds`, and `resendAfterSeconds: 120` on successful issuance. Successful OTP verification clears the cooldown. Login and claim OTP UIs show a resend countdown while the button is disabled.
+- Login and claim OTP request/verification endpoints have per-IP limits; verification endpoints additionally limit per identifier/phone. OTP challenges retain their five-attempt maximum.
+- Product verification applies a general per-IP attempt limiter plus failed-attempt limits per IP and per IP+segment. Ten failed attempts for the same IP and segment lock out that pair for ten minutes; successful verification resets the segment failure counter. Every non-rate-limited verification attempt, including failures, is still recorded.
+- Public read endpoints (products, reviews, categories, verification info, and session lookup) apply per-IP limits to every public route; admin and authenticated notification APIs are outside the public limiter.
+- Rate-limit buckets are in-memory and stored on `globalThis` so development reloads retain state; a multi-instance production deployment should replace the bucket store with a shared store (for example Redis or Durable Objects).
+
 ## 10. Reviews & Editorial Content
 
 The platform has an editorial section called **Reviews**.

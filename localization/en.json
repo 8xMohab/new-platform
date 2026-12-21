@@ -65,7 +65,8 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "validation": "Check the entered values and try again.",
-    "forbidden": "You do not have permission to do that."
+    "forbidden": "You do not have permission to do that.",
+    "rateLimited": "Too many requests. Please wait a moment and try again."
   },
   "footer": {
     "foundation": "Multilingual platform foundation"
@@ -88,7 +89,8 @@
       "placeholder": "000000",
       "submit": "Verify and sign in",
       "resend": "Resend code",
-      "change": "Use a different email or phone"
+      "change": "Use a different email or phone",
+      "resendIn": "Resend available in {seconds}s"
     },
     "info": {
       "codeResent": "A new verification code was sent."
@@ -107,7 +109,9 @@
       "otpExpired": "The verification code expired. Request a new one.",
       "otpAttemptsExceeded": "Too many incorrect attempts. Request a new code.",
       "otpDeliveryFailed": "We could not send the verification code. Please try again later.",
-      "generic": "We could not complete the request. Please try again."
+      "generic": "We could not complete the request. Please try again.",
+      "otpResendCooldown": "Please wait before requesting another verification code.",
+      "rateLimited": "Too many requests. Please wait a moment and try again."
     },
     "status": {
       "active": "Active",
@@ -1160,7 +1164,8 @@
         "submit": "Verify and claim",
         "resend": "Resend code",
         "change": "Use a different phone number",
-        "devHint": "In development, the verification code is printed in the server logs."
+        "devHint": "In development, the verification code is printed in the server logs.",
+        "resendIn": "Resend available in {seconds}s"
       },
       "info": {
         "codeResent": "A new verification code was sent."

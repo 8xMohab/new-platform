@@ -211,6 +211,8 @@ const optionalPublicMediaUrlSchema = z.preprocess(
 )
 
 const serverEnvSchema = z.object({
+  // Runtime mode. Rate limiting is disabled while NODE_ENV is development.
+  NODE_ENV: z.string().trim().min(1).default('production'),
   DATABASE_URL: z
     .url()
     .refine(

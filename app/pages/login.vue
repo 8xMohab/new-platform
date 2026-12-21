@@ -22,9 +22,39 @@ const step = ref<'identifier' | 'otp'>('identifier')
 const identifier = ref('')
 const code = ref('')
 const challenge = ref<OtpChallenge | null>(null)
+const resendRemaining = ref(0)
+let resendTimer: ReturnType<typeof setInterval> | undefined
 const submitting = ref(false)
 const errorKey = ref<string | null>(null)
 const infoKey = ref<string | null>(null)
+
+function stopResendTimer() {
+  if (resendTimer) {
+    clearInterval(resendTimer)
+    resendTimer = undefined
+  }
+
+  resendRemaining.value = 0
+}
+
+function startResendCooldown(seconds: number) {
+  stopResendTimer()
+  resendRemaining.value = Math.max(0, Math.floor(seconds))
+
+  if (resendRemaining.value === 0) {
+    return
+  }
+
+  resendTimer = setInterval(() => {
+    resendRemaining.value = Math.max(0, resendRemaining.value - 1)
+
+    if (resendRemaining.value === 0) {
+      stopResendTimer()
+    }
+  }, 1000)
+}
+
+onBeforeUnmount(stopResendTimer)
 
 const errorMessage = computed(() =>
   errorKey.value ? t(`auth.errors.${errorKey.value}`) : null,
@@ -41,7 +71,9 @@ const errorKeys: Record<string, string> = {
   AUTH_OTP_INVALID: 'otpInvalid',
   AUTH_OTP_EXPIRED: 'otpExpired',
   AUTH_OTP_ATTEMPTS_EXCEEDED: 'otpAttemptsExceeded',
+  AUTH_OTP_RESEND_COOLDOWN: 'otpResendCooldown',
   AUTH_OTP_DELIVERY_FAILED: 'otpDeliveryFailed',
+  RATE_LIMITED: 'rateLimited',
 }
 
 function resolveErrorKey(error: unknown): string {
@@ -52,7 +84,6 @@ function resolveErrorKey(error: unknown): string {
 
   return (code && errorKeys[code]) || 'generic'
 }
-
 function clearMessages() {
   errorKey.value = null
   infoKey.value = null
@@ -82,6 +113,7 @@ async function submitIdentifier() {
     identifier.value = response.identifier
     code.value = ''
     step.value = 'otp'
+    startResendCooldown(response.resendAfterSeconds)
   } catch (error) {
     errorKey.value = resolveErrorKey(error)
   } finally {
@@ -144,6 +176,7 @@ async function resendOtp() {
     challenge.value = response
     code.value = ''
     infoKey.value = 'codeResent'
+    startResendCooldown(response.resendAfterSeconds)
   } catch (error) {
     errorKey.value = resolveErrorKey(error)
   } finally {
@@ -155,6 +188,7 @@ function changeIdentifier() {
   step.value = 'identifier'
   challenge.value = null
   code.value = ''
+  stopResendTimer()
   clearMessages()
 }
 </script>
@@ -272,11 +306,18 @@ function changeIdentifier() {
             color="neutral"
             variant="ghost"
             block
-            :disabled="submitting"
+            :disabled="submitting || resendRemaining > 0"
             @click="resendOtp"
           >
             {{ t('auth.otp.resend') }}
           </UButton>
+          <p v-if="resendRemaining > 0" class="text-center text-xs text-muted">
+            {{
+              t('auth.otp.resendIn', {
+                seconds: resendRemaining,
+              })
+            }}
+          </p>
           <UButton
             color="neutral"
             variant="link"

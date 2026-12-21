@@ -1,8 +1,10 @@
+import { rateLimitConfig } from '#shared/config/rate-limits'
 import { verifyOtpSchema } from '#shared/validation/auth'
 import { parseLoginIdentifier } from '#shared/utils/auth'
 import { findAuthUserById } from '../../services/auth'
 import { verifyOtp } from '../../services/auth-otp'
 import { throwApiError } from '../../utils/api-error'
+import { assertRateLimit } from '../../utils/rate-limit'
 
 export default defineEventHandler(async (event) => {
   const body = await readValidatedBody(event, verifyOtpSchema.parse)
@@ -11,6 +13,13 @@ export default defineEventHandler(async (event) => {
   if (!parsed) {
     throwApiError(400, 'AUTH_IDENTIFIER_INVALID')
   }
+
+  assertRateLimit(
+    event,
+    'otp:verify:identifier',
+    rateLimitConfig.authVerifyOtpIdentifier,
+    `${parsed.channel}:${parsed.identifier}`,
+  )
 
   const result = verifyOtp(parsed.channel, parsed.identifier, body.code)
 

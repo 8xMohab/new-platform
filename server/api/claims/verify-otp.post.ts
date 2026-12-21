@@ -1,9 +1,11 @@
+import { rateLimitConfig } from '#shared/config/rate-limits'
 import { verifyClaimOtpSchema } from '#shared/validation/claims'
 import { normalizeSaudiPhone } from '#shared/utils/auth'
 import { findAuthUserById } from '../../services/auth'
 import { verifyClaimOtp } from '../../services/auth-otp'
 import { claimProductUnit } from '../../services/claims'
 import { throwApiError } from '../../utils/api-error'
+import { assertRateLimit } from '../../utils/rate-limit'
 
 export default defineEventHandler(async (event) => {
   const body = await readValidatedBody(event, verifyClaimOtpSchema.parse)
@@ -12,6 +14,13 @@ export default defineEventHandler(async (event) => {
   if (!phone) {
     throwApiError(400, 'CLAIMS_PHONE_INVALID')
   }
+
+  assertRateLimit(
+    event,
+    'claim-otp:verify:phone',
+    rateLimitConfig.claimVerifyOtpPhone,
+    phone,
+  )
 
   const result = verifyClaimOtp(phone, body.code)
 

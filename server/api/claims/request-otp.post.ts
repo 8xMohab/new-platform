@@ -1,3 +1,4 @@
+import { setResponseHeader } from 'h3'
 import { requestClaimOtpSchema } from '#shared/validation/claims'
 import { normalizeSaudiPhone } from '#shared/utils/auth'
 import { assertClaimEligible } from '../../services/claims'
@@ -34,9 +35,17 @@ export default defineEventHandler(async (event) => {
     throwApiError(503, 'AUTH_OTP_DELIVERY_FAILED')
   }
 
+  if (challenge.status === 'cooldown') {
+    setResponseHeader(event, 'Retry-After', challenge.retryAfterSeconds)
+    throwApiError(429, 'AUTH_OTP_RESEND_COOLDOWN', {
+      retryAfterSeconds: challenge.retryAfterSeconds,
+    })
+  }
+
   return {
     channel: 'phone',
     identifier: phone,
-    ...challenge,
+    expiresInSeconds: challenge.expiresInSeconds,
+    resendAfterSeconds: challenge.resendAfterSeconds,
   }
 })

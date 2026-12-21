@@ -1,3 +1,4 @@
+import { setResponseHeader } from 'h3'
 import { requestOtpSchema } from '#shared/validation/auth'
 import { parseLoginIdentifier } from '#shared/utils/auth'
 import { findLoginUser } from '../../services/auth'
@@ -36,9 +37,17 @@ export default defineEventHandler(async (event) => {
     throwApiError(503, 'AUTH_OTP_DELIVERY_FAILED')
   }
 
+  if (challenge.status === 'cooldown') {
+    setResponseHeader(event, 'Retry-After', challenge.retryAfterSeconds)
+    throwApiError(429, 'AUTH_OTP_RESEND_COOLDOWN', {
+      retryAfterSeconds: challenge.retryAfterSeconds,
+    })
+  }
+
   return {
     channel: parsed.channel,
     identifier: parsed.identifier,
-    ...challenge,
+    expiresInSeconds: challenge.expiresInSeconds,
+    resendAfterSeconds: challenge.resendAfterSeconds,
   }
 })

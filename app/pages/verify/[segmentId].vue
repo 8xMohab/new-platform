@@ -169,6 +169,8 @@ const claimStep = ref<'phone' | 'otp'>('phone')
 const claimPhone = ref('')
 const claimCode = ref('')
 const challenge = ref<ClaimOtpChallenge | null>(null)
+const claimResendRemaining = ref(0)
+let claimResendTimer: ReturnType<typeof setInterval> | undefined
 const claimSubmitting = ref(false)
 const claimError = ref<string | null>(null)
 const claimInfo = ref<string | null>(null)
@@ -178,11 +180,40 @@ function clearClaimMessages() {
   claimInfo.value = null
 }
 
+function stopClaimResendTimer() {
+  if (claimResendTimer) {
+    clearInterval(claimResendTimer)
+    claimResendTimer = undefined
+  }
+
+  claimResendRemaining.value = 0
+}
+
+function startClaimResendCooldown(seconds: number) {
+  stopClaimResendTimer()
+  claimResendRemaining.value = Math.max(0, Math.floor(seconds))
+
+  if (claimResendRemaining.value === 0) {
+    return
+  }
+
+  claimResendTimer = setInterval(() => {
+    claimResendRemaining.value = Math.max(0, claimResendRemaining.value - 1)
+
+    if (claimResendRemaining.value === 0) {
+      stopClaimResendTimer()
+    }
+  }, 1000)
+}
+
+onBeforeUnmount(stopClaimResendTimer)
+
 function resetClaim() {
   claimStep.value = 'phone'
   claimPhone.value = ''
   claimCode.value = ''
   challenge.value = null
+  stopClaimResendTimer()
   clearClaimMessages()
 }
 
@@ -271,6 +302,7 @@ async function requestClaimOtp() {
     claimPhone.value = response.identifier
     claimCode.value = ''
     claimStep.value = 'otp'
+    startClaimResendCooldown(response.resendAfterSeconds)
   } catch (error) {
     if (getApiErrorCode(error) === 'CLAIMS_ALREADY_CLAIMED') {
       markUnitClaimed()
@@ -308,6 +340,7 @@ async function resendClaimOtp() {
     challenge.value = response
     claimCode.value = ''
     claimInfo.value = t('verify.claim.info.codeResent')
+    startClaimResendCooldown(response.resendAfterSeconds)
   } catch (error) {
     claimError.value = getErrorMessage(error, 'errors.generic')
   } finally {
@@ -377,6 +410,7 @@ function changeClaimPhone() {
   claimStep.value = 'phone'
   challenge.value = null
   claimCode.value = ''
+  stopClaimResendTimer()
   clearClaimMessages()
 }
 
@@ -585,11 +619,21 @@ useSeoMeta({
                   color="neutral"
                   variant="ghost"
                   block
-                  :disabled="claimSubmitting"
+                  :disabled="claimSubmitting || claimResendRemaining > 0"
                   @click="resendClaimOtp"
                 >
                   {{ t('verify.claim.otp.resend') }}
                 </UButton>
+                <p
+                  v-if="claimResendRemaining > 0"
+                  class="text-center text-xs text-muted"
+                >
+                  {{
+                    t('verify.claim.otp.resendIn', {
+                      seconds: claimResendRemaining,
+                    })
+                  }}
+                </p>
                 <UButton
                   color="neutral"
                   variant="link"

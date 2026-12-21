@@ -70,8 +70,10 @@ const errorKeys = {
   AUTH_OTP_INVALID: 'auth.errors.otpInvalid',
   AUTH_OTP_EXPIRED: 'auth.errors.otpExpired',
   AUTH_OTP_ATTEMPTS_EXCEEDED: 'auth.errors.otpAttemptsExceeded',
+  AUTH_OTP_RESEND_COOLDOWN: 'auth.errors.otpResendCooldown',
   AUTH_OTP_DELIVERY_FAILED: 'auth.errors.otpDeliveryFailed',
   AUTH_ACCOUNT_INACTIVE: 'auth.errors.accountInactive',
+  RATE_LIMITED: 'errors.rateLimited',
 } as const
 
 /**

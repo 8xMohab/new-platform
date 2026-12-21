@@ -1,12 +1,14 @@
 import { randomInt, timingSafeEqual } from 'node:crypto'
+import { rateLimitConfig } from '#shared/config/rate-limits'
 import type { SupportedLocale } from '#shared/config/locales'
 import type { LoginChannel } from '#shared/types/auth'
 import { getServerEnv } from '../utils/env'
+import { isRateLimitingEnabled } from '../utils/rate-limit'
 import { sendOtpEmail } from './email'
 
 const OTP_TTL_SECONDS = 10 * 60
 const OTP_MAX_ATTEMPTS = 5
-const OTP_RESEND_SECONDS = 60
+const OTP_RESEND_SECONDS = rateLimitConfig.otpResendCooldownSeconds
 
 export interface ClaimOtpContext {
   segmentId: string
@@ -35,10 +37,9 @@ interface ClaimOtpChallenge extends BaseOtpChallenge {
 
 type OtpChallenge = LoginOtpChallenge | ClaimOtpChallenge
 
-interface OtpResult {
-  expiresInSeconds: number
-  resendAfterSeconds: number
-}
+export type OtpIssueResult =
+  | { status: 'ok'; expiresInSeconds: number; resendAfterSeconds: number }
+  | { status: 'cooldown'; retryAfterSeconds: number }
 
 type ChallengeFailure =
   | { status: 'invalid' }
@@ -57,6 +58,7 @@ type ClaimOtpVerification =
 // challenges on globalThis preserves active codes across those reloads.
 const otpGlobal = globalThis as typeof globalThis & {
   __newPlatformOtpChallenges?: Map<string, OtpChallenge>
+  __newPlatformOtpCooldowns?: Map<string, number>
 }
 
 function challenges(): Map<string, OtpChallenge> {
@@ -65,6 +67,14 @@ function challenges(): Map<string, OtpChallenge> {
   }
 
   return otpGlobal.__newPlatformOtpChallenges
+}
+
+function cooldowns(): Map<string, number> {
+  if (!otpGlobal.__newPlatformOtpCooldowns) {
+    otpGlobal.__newPlatformOtpCooldowns = new Map()
+  }
+
+  return otpGlobal.__newPlatformOtpCooldowns
 }
 
 function challengeKey(
@@ -97,6 +107,12 @@ function removeExpiredChallenges(now: number): void {
       challenges().delete(key)
     }
   }
+
+  for (const [key, cooldownUntil] of cooldowns()) {
+    if (cooldownUntil <= now) {
+      cooldowns().delete(key)
+    }
+  }
 }
 
 async function issueChallenge(
@@ -107,8 +123,19 @@ async function issueChallenge(
   metadata:
     | { purpose: 'login'; userId: string }
     | { purpose: 'claim'; claim: ClaimOtpContext },
-): Promise<OtpResult> {
+): Promise<OtpIssueResult> {
   const now = Date.now()
+  const rateLimitingEnabled = isRateLimitingEnabled()
+  const key = challengeKey(purpose, channel, identifier)
+  const cooldownUntil = rateLimitingEnabled ? cooldowns().get(key) : undefined
+
+  if (rateLimitingEnabled && cooldownUntil && cooldownUntil > now) {
+    return {
+      status: 'cooldown',
+      retryAfterSeconds: Math.max(1, Math.ceil((cooldownUntil - now) / 1000)),
+    }
+  }
+
   removeExpiredChallenges(now)
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
@@ -138,11 +165,18 @@ async function issueChallenge(
     })
   }
 
-  challenges().set(challengeKey(purpose, channel, identifier), challenge)
+  challenges().set(key, challenge)
+
+  if (rateLimitingEnabled) {
+    cooldowns().set(key, now + OTP_RESEND_SECONDS * 1000)
+  } else {
+    cooldowns().delete(key)
+  }
 
   return {
+    status: 'ok',
     expiresInSeconds: OTP_TTL_SECONDS,
-    resendAfterSeconds: OTP_RESEND_SECONDS,
+    resendAfterSeconds: rateLimitingEnabled ? OTP_RESEND_SECONDS : 0,
   }
 }
 
@@ -161,6 +195,7 @@ function verifyChallenge(
 
   if (challenge.expiresAt <= Date.now()) {
     challenges().delete(key)
+    cooldowns().delete(key)
     return { status: 'expired' }
   }
 
@@ -186,6 +221,7 @@ function verifyChallenge(
   }
 
   challenges().delete(key)
+  cooldowns().delete(key)
 
   return { status: 'ok', challenge }
 }
@@ -195,7 +231,7 @@ export function issueOtp(
   identifier: string,
   userId: string,
   locale: SupportedLocale,
-): Promise<OtpResult> {
+): Promise<OtpIssueResult> {
   return issueChallenge('login', channel, identifier, locale, {
     purpose: 'login',
     userId,
@@ -224,7 +260,7 @@ export function issueClaimOtp(
   phone: string,
   claim: ClaimOtpContext,
   locale: SupportedLocale,
-): Promise<OtpResult> {
+): Promise<OtpIssueResult> {
   return issueChallenge('claim', 'phone', phone, locale, {
     purpose: 'claim',
     claim,
