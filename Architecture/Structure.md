@@ -4,7 +4,7 @@
 
 ### Dashboard
 
-- `pages/admin/index.vue` — Main dashboard with a status summary, permission-aware quick access cards for administrative areas, and links to each catalogue category.
+- `pages/admin/index.vue` — Main dashboard with a status summary, permission-aware quick access cards for administrative areas, a Settings quick-access link to the signed-in staff member's profile, and links to each catalogue category.
     
 
 ### Products
@@ -138,25 +138,27 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Loyalty Shop
 
-- `pages/admin/shop/index.vue` — Shop overview, item statistics, stock levels, and recent orders.
+- `pages/admin/shop/index.vue` — Shop overview with item/order/inventory/ledger statistics and permission-aware section cards.
     
-- `pages/admin/shop/items/index.vue` — Shop items listing.
+- `pages/admin/shop/items/index.vue` — Shop items listing with search, type/status filters, and permission-aware actions.
     
-- `pages/admin/shop/items/create.vue` — Create a shop item.
+- `pages/admin/shop/items/create.vue` — Create a shop item with translations, media image, type, pricing, stock tracking, and status.
     
-- `pages/admin/shop/items/[id].vue` — Shop item details, pricing, stock, editing information, and status.
+- `pages/admin/shop/items/[id]/index.vue` — Shop item details, pricing, stock, image, translations, archive, and delete actions.
     
-- `pages/admin/shop/orders/index.vue` — Orders listing with filters for user, item, status, and date.
+- `pages/admin/shop/items/[id]/edit.vue` — Edit shop item metadata, translations, image, pricing, stock, and status.
     
-- `pages/admin/shop/orders/[id].vue` — Order details, customer information, purchased quantity, and transaction references.
+- `pages/admin/shop/orders/index.vue` — Orders listing with search and status filters.
     
-- `pages/admin/shop/inventory/index.vue` — Browse customer inventories and issued rewards.
+- `pages/admin/shop/orders/[id].vue` — Order details, customer/item/inventory information, and refund action.
     
-- `pages/admin/shop/inventory/[id].vue` — Individual inventory item details and redemption status.
+- `pages/admin/shop/inventory/index.vue` — Browse/filter customer inventory and issued rewards.
     
-- `pages/admin/shop/transactions/index.vue` — Global loyalty points transaction ledger.
+- `pages/admin/shop/inventory/[id].vue` — Inventory details and status/code/expiry update form.
     
-- `pages/admin/shop/stock/index.vue` — Shop stock overview and stock movement history.
+- `pages/admin/shop/transactions/index.vue` — Global loyalty ledger with filters and manual credit/debit adjustment form.
+    
+- `pages/admin/shop/stock/index.vue` — Stock levels for tracked rewards and recent purchase/refund stock movements.
     
 
 ---
@@ -193,13 +195,13 @@ Items are created and managed within their parent batch. There is no need for a 
 
 ### Loyalty Shop
 
-- `pages/shop/index.vue` — Browse available rewards and shop items.
+- `pages/shop/index.vue` — Browse available rewards with localized fallback indication, points balance, stock availability, and links to orders/inventory.
     
-- `pages/shop/[id].vue` — Shop item details, price, stock, and redemption instructions.
+- `pages/shop/[id].vue` — Reward details, image, price, stock availability, redemption instructions, and redeem action.
     
-- `pages/shop/checkout.vue` — Confirm purchase using loyalty points.
+- `pages/shop/checkout.vue` — Confirm redemption using loyalty points, show remaining balance, and display the issued redemption code.
     
-- `pages/shop/orders/index.vue` — Customer purchase history.
+- `pages/shop/orders/index.vue` — Customer purchase history with status, points spent, issued redemption code, and inventory status.
     
 
 ### Customer Account
@@ -208,11 +210,11 @@ Items are created and managed within their parent batch. There is no need for a 
     
 - `pages/account/index.vue` — Account overview and loyalty points balance.
     
-- `pages/account/profile.vue` — View and update personal information.
+- `pages/account/profile.vue` — View and update personal information, change email or phone through OTP verification for the new identifier, and (staff only) select a profile picture from the media library.
     
-- `pages/account/inventory.vue` — View purchased rewards and available items.
+- `pages/account/inventory.vue` — View purchased rewards, redemption codes/instructions, statuses, and mark available rewards as redeemed.
     
-- `pages/account/transactions.vue` — Personal loyalty points transaction history.
+- `pages/account/transactions.vue` — Personal loyalty points ledger with balance, directions, types, references, and descriptions.
     
 - `pages/account/claims.vue` — View product units successfully claimed by the customer.
     

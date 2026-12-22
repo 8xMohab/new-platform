@@ -5,9 +5,15 @@ const props = withDefaults(
   defineProps<{
     modelValue: MediaSelection | null
     testId?: string
+    /** Media list/upload endpoint. */
+    endpoint?: string
+    /** Allows signed-in staff without media permissions to use the picker. */
+    selfService?: boolean
   }>(),
   {
     testId: 'media-picker',
+    endpoint: '/api/admin/media',
+    selfService: false,
   },
 )
 
@@ -19,8 +25,8 @@ const { t, n } = useI18n()
 const { can } = usePermissions()
 const getErrorMessage = useApiError()
 
-const canReadMedia = computed(() => can('media_read'))
-const canCreateMedia = computed(() => can('media_create'))
+const canReadMedia = computed(() => props.selfService || can('media_read'))
+const canCreateMedia = computed(() => props.selfService || can('media_create'))
 
 const open = ref(false)
 const showUpload = ref(false)
@@ -42,7 +48,7 @@ async function loadMedia() {
 
   try {
     const term = search.value.trim()
-    items.value = await $fetch<MediaItem[]>('/api/admin/media', {
+    items.value = await $fetch<MediaItem[]>(props.endpoint, {
       query: term ? { search: term } : undefined,
     })
   } catch (error) {
@@ -207,7 +213,10 @@ const selectedId = computed(() => props.modelValue?.id ?? null)
               v-if="showUpload && canCreateMedia"
               :ui="{ body: 'p-4 sm:p-4' }"
             >
-              <MediaUploadForm @uploaded="handleUploaded" />
+              <MediaUploadForm
+                :endpoint="endpoint"
+                @uploaded="handleUploaded"
+              />
             </UCard>
 
             <div v-if="loading" class="grid gap-3 sm:grid-cols-2">

@@ -2,6 +2,15 @@
 import { mediaConfig } from '#shared/config/media'
 import type { MediaItem } from '#shared/types/media'
 
+const props = withDefaults(
+  defineProps<{
+    endpoint?: string
+  }>(),
+  {
+    endpoint: '/api/admin/media',
+  },
+)
+
 const emit = defineEmits<{
   uploaded: [media: MediaItem]
 }>()
@@ -61,7 +70,7 @@ async function upload() {
       body.append('alt', alt.value.trim())
     }
 
-    const created = await $fetch<MediaItem>('/api/admin/media', {
+    const created = await $fetch<MediaItem>(props.endpoint, {
       method: 'POST',
       body,
     })

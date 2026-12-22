@@ -120,6 +120,7 @@ export const permissionDefinitions = {
     label: 'User Inventory',
     permissions: {
       read: 'Read user inventory',
+      update: 'Update user inventory',
     },
   },
   user_transactions: {

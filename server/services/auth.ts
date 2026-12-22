@@ -6,14 +6,17 @@ import {
 } from '#shared/permissions'
 import type { AuthUser, LoginChannel } from '#shared/types/auth'
 import { getDb } from '../db'
-import { roles, users } from '../db/schema'
+import { media, roles, users } from '../db/schema'
+import { buildMediaUrl } from '../utils/r2'
 
 type RoleRow = typeof roles.$inferSelect
 type UserRow = typeof users.$inferSelect
+type MediaRow = typeof media.$inferSelect
 
 interface UserWithRole {
   user: UserRow
   role: RoleRow | null
+  avatarMedia: MediaRow | null
 }
 
 export function getRolePermissions(role: RoleRow | null): Permission[] {
@@ -28,7 +31,7 @@ export function getRolePermissions(role: RoleRow | null): Permission[] {
   )
 }
 
-function toAuthUser({ user, role }: UserWithRole): AuthUser {
+function toAuthUser({ user, role, avatarMedia }: UserWithRole): AuthUser {
   return {
     id: user.id,
     staff: user.staff,
@@ -38,6 +41,8 @@ function toAuthUser({ user, role }: UserWithRole): AuthUser {
     fullName: user.fullName,
     email: user.email,
     phone: user.phone,
+    avatarUrl: avatarMedia ? buildMediaUrl(avatarMedia.key) : user.avatarUrl,
+    avatarAlt: avatarMedia?.alt ?? null,
     availablePoints: user.availablePoints,
     role: role ? { id: role.id, label: role.label, level: role.level } : null,
     permissions: getRolePermissions(role),
@@ -46,9 +51,10 @@ function toAuthUser({ user, role }: UserWithRole): AuthUser {
 
 function baseQuery() {
   return getDb()
-    .select({ user: users, role: roles })
+    .select({ user: users, role: roles, avatarMedia: media })
     .from(users)
     .leftJoin(roles, eq(users.roleId, roles.id))
+    .leftJoin(media, eq(users.avatarMediaId, media.id))
 }
 
 export async function findLoginUser(

@@ -34,7 +34,13 @@
       "announcements": "Announcements",
       "claims": "Claims",
       "invalidations": "Invalidations",
-      "media": "Media"
+      "media": "Media",
+      "profile": "Profile",
+      "shopItems": "Shop items",
+      "shopOrders": "Shop orders",
+      "shopInventory": "Customer inventory",
+      "shopTransactions": "Loyalty transactions",
+      "shopStock": "Shop stock"
     },
     "groups": {
       "home": "Home",
@@ -47,7 +53,8 @@
       "publicPages": "Public pages"
     },
     "settings": {
-      "theme": "Theme"
+      "theme": "Theme",
+      "language": "Language"
     },
     "notificationsWithCount": "Notifications, {count} unseen"
   },
@@ -60,7 +67,8 @@
     "ar": "Arabic"
   },
   "common": {
-    "retry": "Try again"
+    "retry": "Try again",
+    "cancel": "Cancel"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -211,7 +219,8 @@
         "refund": "Refund shop orders"
       },
       "user_inventory": {
-        "read": "Read customer inventory"
+        "read": "Read customer inventory",
+        "update": "Update customer inventory"
       },
       "user_transactions": {
         "read": "Read customer transactions"
@@ -1232,6 +1241,9 @@
       },
       "loyalty": {
         "title": "Loyalty"
+      },
+      "settings": {
+        "title": "Settings"
       }
     },
     "entries": {
@@ -1282,6 +1294,30 @@
       "media": {
         "title": "Media library",
         "description": "Upload and manage images for products and reviews."
+      },
+      "profile": {
+        "title": "My profile",
+        "description": "Update your personal information, contact details, and staff profile picture."
+      },
+      "shopItems": {
+        "title": "Shop items",
+        "description": "Create, edit, archive, and price loyalty rewards."
+      },
+      "shopOrders": {
+        "title": "Shop orders",
+        "description": "Review customer orders and issue refunds."
+      },
+      "shopInventory": {
+        "title": "Customer inventory",
+        "description": "Inspect and update issued rewards and redemption codes."
+      },
+      "shopTransactions": {
+        "title": "Loyalty transactions",
+        "description": "Review the points ledger and record manual adjustments."
+      },
+      "shopStock": {
+        "title": "Shop stock",
+        "description": "Monitor stock levels and recent stock movements."
       }
     },
     "categories": {
@@ -1304,7 +1340,8 @@
     },
     "values": {
       "notSet": "Not set"
-    }
+    },
+    "profileAction": "View profile"
   },
   "home": {
     "meta": {
@@ -1434,6 +1471,16 @@
         "title": "Announcement",
         "description": "You have a new announcement.",
         "fallbackNotice": "This announcement is not available in this language yet, so it is showing the {locale} version."
+      },
+      "shop": {
+        "order_created": {
+          "title": "Order completed",
+          "description": "Your shop redemption was completed and {points} loyalty points were redeemed."
+        },
+        "order_refunded": {
+          "title": "Order refunded",
+          "description": "Your order was refunded and {points} loyalty points were returned to your account."
+        }
       }
     },
     "errors": {
@@ -1673,6 +1720,508 @@
       "inUse": "This image is used by a product or review. Remove that usage before deleting it.",
       "copyFailed": "The image URL could not be copied.",
       "storage": "Media storage is unavailable right now."
+    }
+  },
+  "profile": {
+    "meta": {
+      "title": "Profile",
+      "description": "View and update your profile information."
+    },
+    "eyebrow": "Account",
+    "title": "Your profile",
+    "description": "Manage your personal information and contact details.",
+    "back": "Back to account",
+    "sections": {
+      "picture": {
+        "title": "Profile picture",
+        "description": "Choose an image from the media library or upload a new one. Profile pictures are available for staff accounts only."
+      },
+      "personal": {
+        "title": "Personal information",
+        "description": "Update your name and, for staff accounts, your job title."
+      },
+      "contact": {
+        "title": "Contact details",
+        "description": "Changing your email address or phone number requires verifying the new identifier first."
+      }
+    },
+    "fields": {
+      "fullName": "Full name",
+      "fullNamePlaceholder": "Sara Ahmed",
+      "jobTitle": "Job title",
+      "jobTitlePlaceholder": "Operations coordinator",
+      "email": "Email address",
+      "phone": "Phone number",
+      "notSet": "Not set",
+      "verified": "Verified",
+      "notVerified": "Not verified"
+    },
+    "actions": {
+      "save": "Save changes",
+      "changeEmail": "Change email",
+      "addEmail": "Add email",
+      "changePhone": "Change phone",
+      "addPhone": "Add phone",
+      "sendCode": "Send verification code",
+      "verify": "Verify and update",
+      "resend": "Resend code",
+      "changeIdentifier": "Use a different value",
+      "cancel": "Cancel"
+    },
+    "dialogs": {
+      "requestEmailTitle": "Change email address",
+      "requestEmailDescription": "Enter the new email address. We will send a verification code to it before applying the change.",
+      "requestPhoneTitle": "Change phone number",
+      "requestPhoneDescription": "Enter the new Saudi mobile number. We will send a verification code before applying the change.",
+      "newEmailLabel": "New email address",
+      "newPhoneLabel": "New phone number",
+      "verifyEmailTitle": "Verify your new email address",
+      "verifyPhoneTitle": "Verify your new phone number",
+      "verifyEmailDescription": "Enter the 6-digit code sent to {identifier}.",
+      "verifyPhoneDescription": "Enter the 6-digit code sent for {identifier}.",
+      "codeLabel": "Verification code",
+      "codePlaceholder": "000000",
+      "resendIn": "Resend available in {seconds}s"
+    },
+    "messages": {
+      "saved": "Profile updated.",
+      "codeSent": "Verification code sent.",
+      "codeResent": "A new verification code was sent.",
+      "emailChanged": "Email address updated.",
+      "phoneChanged": "Phone number updated."
+    },
+    "errors": {
+      "identifierInvalid": "Enter a valid email address or Saudi mobile number.",
+      "identifierUnchanged": "Enter a different email address or phone number.",
+      "emailTaken": "This email address is already used by another account.",
+      "phoneTaken": "This phone number is already used by another account.",
+      "codeRequired": "Enter the 6-digit verification code."
+    }
+  },
+  "shop": {
+    "meta": {
+      "title": "Loyalty shop",
+      "description": "Redeem your loyalty points for rewards."
+    },
+    "eyebrow": "Loyalty shop",
+    "title": "Redeem your points",
+    "description": "Browse available rewards and redeem them with your loyalty points.",
+    "fallbackNotice": "This item is not available in this language yet, so it is showing the {locale} version.",
+    "loading": "Loading shop…",
+    "errorTitle": "Shop items could not be loaded",
+    "emptyTitle": "No rewards available yet",
+    "emptyDescription": "New rewards will appear here once they are added.",
+    "actions": {
+      "viewDetails": "View details",
+      "redeem": "Redeem",
+      "viewOrders": "My orders",
+      "viewInventory": "My inventory",
+      "viewTransactions": "Points history",
+      "backToShop": "Back to shop",
+      "backToAccount": "Back to account",
+      "backToOrders": "Back to orders",
+      "confirmRedemption": "Confirm redemption",
+      "redeeming": "Redeeming…",
+      "loginToRedeem": "Log in to redeem",
+      "redeemReward": "Redeem reward"
+    },
+    "stock": {
+      "available": "{count} remaining",
+      "outOfStock": "Out of stock",
+      "inStock": "In stock",
+      "untracked": "Always available"
+    },
+    "itemTypes": {
+      "coupon": "Coupon",
+      "voucher": "Voucher",
+      "gift_card": "Gift card",
+      "physical_item": "Physical item",
+      "other": "Other"
+    },
+    "itemStatuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "discontinued": "Discontinued"
+    },
+    "orderStatuses": {
+      "pending": "Pending",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "inventoryStatuses": {
+      "available": "Available",
+      "redeemed": "Redeemed",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "ledgerTypes": {
+      "product_verification_earning": "Product claim earning",
+      "shop_purchase": "Shop purchase",
+      "shop_refund": "Shop refund",
+      "manual_adjustment": "Manual adjustment"
+    },
+    "ledgerDirections": {
+      "credit": "Credit",
+      "debit": "Debit"
+    },
+    "detail": {
+      "redemptionInstructionsTitle": "Redemption instructions",
+      "noInstructions": "No redemption instructions were provided for this reward.",
+      "reviewTitle": "Reward details",
+      "priceLabel": "Price in points",
+      "priceValue": "{points} points",
+      "availabilityLabel": "Availability",
+      "customerOnlyTitle": "Customer accounts only",
+      "customerOnlyDescription": "Staff accounts cannot redeem loyalty rewards."
+    },
+    "checkout": {
+      "metaTitle": "Confirm redemption",
+      "eyebrow": "Checkout",
+      "title": "Confirm your reward",
+      "description": "Review this reward before redeeming your loyalty points.",
+      "missingItemTitle": "No reward selected",
+      "missingItemDescription": "Choose a reward from the shop before continuing to checkout.",
+      "summaryTitle": "Order summary",
+      "balanceLabel": "Current balance",
+      "costLabel": "Cost",
+      "afterLabel": "Balance after redemption",
+      "insufficientPoints": "You do not have enough loyalty points for this reward.",
+      "outOfStock": "This reward is currently out of stock.",
+      "unavailable": "This reward is no longer available.",
+      "success": "Reward redeemed successfully.",
+      "successWithCode": "Reward redeemed successfully. Your redemption code is {code}."
+    },
+    "orders": {
+      "metaTitle": "My orders",
+      "eyebrow": "Shop",
+      "title": "My orders",
+      "description": "Review your past reward redemptions and their status.",
+      "orderNumber": "Order {id}",
+      "points": "{points} points",
+      "orderedAt": "Ordered {date}",
+      "redemptionCode": "Redemption code",
+      "noInventory": "No reward issued",
+      "inventoryStatus": "Reward status",
+      "emptyTitle": "No orders yet",
+      "emptyDescription": "Rewards you redeem with loyalty points will appear here.",
+      "errorTitle": "Orders could not be loaded",
+      "orderLabel": "Order ID"
+    },
+    "inventory": {
+      "metaTitle": "My inventory",
+      "eyebrow": "Account",
+      "title": "My inventory",
+      "description": "View purchased rewards, redemption codes, and statuses.",
+      "acquiredAt": "Acquired {date}",
+      "expiresAt": "Expires {date}",
+      "redeemedAt": "Redeemed {date}",
+      "redemptionCode": "Redemption code",
+      "instructionsTitle": "Redemption instructions",
+      "noInstructions": "No redemption instructions.",
+      "redeemAction": "Mark as redeemed",
+      "redeemSuccess": "Reward marked as redeemed.",
+      "emptyTitle": "Your inventory is empty",
+      "emptyDescription": "Rewards you redeem from the shop will appear here.",
+      "errorTitle": "Inventory could not be loaded"
+    },
+    "transactions": {
+      "metaTitle": "Points history",
+      "eyebrow": "Account",
+      "title": "Points history",
+      "description": "Every loyalty points movement on your account.",
+      "balanceLabel": "Available points",
+      "emptyTitle": "No transactions yet",
+      "emptyDescription": "Points earned and redeemed will appear here.",
+      "errorTitle": "Transactions could not be loaded",
+      "orderReference": "Shop order {id}",
+      "claimReference": "Claim {id}"
+    },
+    "errors": {
+      "itemsNotFound": "This reward does not exist.",
+      "itemUnavailable": "This reward is no longer available.",
+      "outOfStock": "This reward is currently out of stock.",
+      "insufficientPoints": "You do not have enough loyalty points for this reward.",
+      "ordersNotFound": "This order does not exist.",
+      "orderAlreadyRefunded": "This order has already been refunded.",
+      "orderNotRefundable": "This order cannot be refunded.",
+      "inventoryNotFound": "This inventory item does not exist.",
+      "inventoryNotAvailable": "This reward is not available to redeem.",
+      "inventoryExpired": "This reward has expired."
+    }
+  },
+  "adminShop": {
+    "meta": {
+      "title": "Loyalty shop",
+      "description": "Manage shop items, orders, inventory, stock, and loyalty transactions."
+    },
+    "eyebrow": "Administration",
+    "title": "Loyalty shop",
+    "description": "Manage rewards, orders, customer inventory, stock, and the points ledger.",
+    "overview": {
+      "items": "Shop items",
+      "activeItems": "{count} active",
+      "outOfStock": "{count} out of stock",
+      "orders": "Orders",
+      "completedOrders": "{count} completed",
+      "refundedOrders": "{count} refunded",
+      "inventory": "Customer inventory",
+      "availableInventory": "{count} available",
+      "redeemedInventory": "{count} redeemed",
+      "transactions": "Ledger entries",
+      "creditPoints": "{points} credited",
+      "debitPoints": "{points} debited",
+      "sectionsTitle": "Manage shop",
+      "sectionsDescription": "Open an area available to your role."
+    },
+    "sections": {
+      "items": {
+        "title": "Shop items",
+        "description": "Create, edit, archive, and price loyalty rewards."
+      },
+      "orders": {
+        "title": "Orders",
+        "description": "Review customer orders and issue refunds."
+      },
+      "inventory": {
+        "title": "Customer inventory",
+        "description": "Inspect and update issued rewards and redemption codes."
+      },
+      "transactions": {
+        "title": "Loyalty transactions",
+        "description": "Review the points ledger and record manual adjustments."
+      },
+      "stock": {
+        "title": "Stock",
+        "description": "Monitor stock levels and recent stock movements."
+      }
+    },
+    "items": {
+      "metaTitle": "Shop items",
+      "title": "Shop items",
+      "description": "Create and manage rewards available in the loyalty shop.",
+      "searchPlaceholder": "Search items…",
+      "statusFilter": "Status",
+      "typeFilter": "Type",
+      "allStatuses": "All statuses",
+      "allTypes": "All item types",
+      "emptyTitle": "No shop items yet",
+      "emptyDescription": "Create your first reward for customers to redeem.",
+      "noResultsTitle": "No matching items",
+      "noResultsDescription": "Try changing your search or filters.",
+      "errorTitle": "Shop items could not be loaded",
+      "pointsPrice": "{points} points",
+      "stockValue": "Stock: {stock}",
+      "stockUntracked": "Stock: untracked",
+      "translationCount": "{count} translations"
+    },
+    "form": {
+      "createTitle": "New shop item",
+      "createDescription": "Create a reward with translations, pricing, and stock settings.",
+      "editTitle": "Edit shop item",
+      "editDescription": "Update this reward's details, translations, pricing, and stock.",
+      "submitCreate": "Create shop item",
+      "submitEdit": "Save shop item",
+      "image": "Item image",
+      "type": "Item type",
+      "status": "Status",
+      "price": "Price in points",
+      "trackStock": "Track stock quantity",
+      "stock": "Stock quantity",
+      "stockUntrackedHint": "Leave stock tracking off to allow unlimited redemptions.",
+      "translationHint": "English is required. Arabic is optional and falls back to English when missing.",
+      "name": "Name",
+      "description": "Description",
+      "redemptionInstructions": "Redemption instructions",
+      "invalidPrice": "Enter a valid non-negative whole number price.",
+      "invalidStock": "Enter a valid non-negative whole stock quantity.",
+      "invalidTranslation": "Complete the name and description for {locale}.",
+      "translationRequired": "An English translation is required."
+    },
+    "detail": {
+      "metaTitle": "Shop item details",
+      "eyebrow": "Shop item",
+      "detailsTitle": "Reward information",
+      "translationsTitle": "Translations",
+      "noTranslations": "No translations",
+      "price": "Price",
+      "stock": "Stock",
+      "stockUntracked": "Not tracked",
+      "type": "Type",
+      "status": "Status",
+      "image": "Image",
+      "createdAt": "Created {date}",
+      "updatedAt": "Updated {date}",
+      "outOfStock": "Out of stock",
+      "availableStock": "{count} available",
+      "publicLink": "Open public page",
+      "createdLabel": "Created",
+      "updatedLabel": "Last updated"
+    },
+    "messages": {
+      "created": "Shop item created.",
+      "saved": "Shop item saved.",
+      "archived": "Shop item archived.",
+      "deleted": "Shop item deleted.",
+      "orderRefunded": "Order refunded.",
+      "inventoryUpdated": "Inventory updated.",
+      "adjustmentRecorded": "Loyalty adjustment recorded."
+    },
+    "delete": {
+      "title": "Delete shop item",
+      "description": "Delete \"{name}\"? This cannot be undone.",
+      "hasRecords": "This item has orders or inventory records and cannot be deleted.",
+      "submit": "Delete shop item"
+    },
+    "archive": {
+      "title": "Archive shop item",
+      "description": "Archive \"{name}\"? It will be hidden from the public shop and marked inactive.",
+      "submit": "Archive shop item"
+    },
+    "orders": {
+      "metaTitle": "Shop orders",
+      "title": "Shop orders",
+      "description": "Review customer reward redemptions and refund orders.",
+      "searchPlaceholder": "Search by item or customer…",
+      "statusFilter": "Status",
+      "allStatuses": "All statuses",
+      "emptyTitle": "No orders yet",
+      "emptyDescription": "Customer purchases will appear here.",
+      "noResultsTitle": "No matching orders",
+      "noResultsDescription": "Try changing your search or filters.",
+      "errorTitle": "Orders could not be loaded",
+      "customer": "Customer",
+      "item": "Item",
+      "totalPoints": "Points",
+      "status": "Status",
+      "createdAt": "Ordered",
+      "view": "View order",
+      "orderId": "Order {id}",
+      "redemptionCode": "Redemption code",
+      "inventoryStatus": "Inventory status",
+      "noInventory": "No inventory row",
+      "refund": "Refund order",
+      "refundTitle": "Refund order",
+      "refundDescription": "Refund {points} points to {customer} and revoke the issued reward?",
+      "refundNote": "Refund note",
+      "refundNotePlaceholder": "Optional reason or note",
+      "refundSubmit": "Refund order",
+      "back": "All orders",
+      "customerBalance": "Customer balance"
+    },
+    "inventory": {
+      "metaTitle": "Customer inventory",
+      "title": "Customer inventory",
+      "description": "Inspect issued rewards, redemption codes, and statuses.",
+      "searchPlaceholder": "Search by item, customer, or code…",
+      "statusFilter": "Status",
+      "allStatuses": "All statuses",
+      "emptyTitle": "No inventory items yet",
+      "emptyDescription": "Rewards issued through shop orders will appear here.",
+      "noResultsTitle": "No matching inventory items",
+      "noResultsDescription": "Try changing your search or filters.",
+      "errorTitle": "Inventory could not be loaded",
+      "customer": "Customer",
+      "item": "Item",
+      "status": "Status",
+      "acquiredAt": "Acquired",
+      "expiresAt": "Expires",
+      "redeemedAt": "Redeemed",
+      "redemptionCode": "Redemption code",
+      "order": "Order",
+      "view": "View inventory item",
+      "back": "All inventory"
+    },
+    "inventoryDetail": {
+      "metaTitle": "Inventory item",
+      "eyebrow": "Customer inventory",
+      "title": "Issued reward",
+      "customerTitle": "Customer",
+      "itemTitle": "Reward",
+      "detailsTitle": "Redemption details",
+      "updateTitle": "Update inventory",
+      "updateDescription": "Change the redemption status, code, or expiry date.",
+      "status": "Status",
+      "redemptionCode": "Redemption code",
+      "expiresAt": "Expiry date",
+      "clearExpiry": "Clear expiry date",
+      "instructions": "Redemption instructions",
+      "noInstructions": "No redemption instructions.",
+      "save": "Update inventory"
+    },
+    "transactions": {
+      "metaTitle": "Loyalty transactions",
+      "title": "Loyalty transactions",
+      "description": "Description",
+      "searchPlaceholder": "Search by customer, item, or description…",
+      "directionFilter": "Direction",
+      "allDirections": "All directions",
+      "typeFilter": "Transaction type",
+      "allTypes": "All types",
+      "emptyTitle": "No transactions yet",
+      "emptyDescription": "Points earnings, redemptions, refunds, and adjustments will appear here.",
+      "noResultsTitle": "No matching transactions",
+      "noResultsDescription": "Try changing your search or filters.",
+      "errorTitle": "Transactions could not be loaded",
+      "customer": "Customer",
+      "type": "Type",
+      "points": "Points",
+      "createdAt": "Date",
+      "createdBy": "Created by",
+      "adjustTitle": "Manual points adjustment",
+      "adjustDescription": "Record a credit or debit for a customer. The ledger and balance update together.",
+      "customerLabel": "Customer",
+      "customerPlaceholder": "Select a customer",
+      "directionLabel": "Direction",
+      "pointsLabel": "Points",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Reason for this adjustment",
+      "adjustSubmit": "Record adjustment",
+      "credit": "Credit",
+      "debit": "Debit",
+      "system": "System",
+      "balance": "Balance: {points}",
+      "orderReference": "Order {id}",
+      "claimReference": "Claim {id}",
+      "invalidAdjustment": "Select a customer, enter a positive points amount, and provide a description."
+    },
+    "stock": {
+      "metaTitle": "Shop stock",
+      "title": "Shop stock",
+      "description": "Monitor reward stock levels and recent stock movements.",
+      "summaryTracked": "Tracked items",
+      "summaryOutOfStock": "Out of stock",
+      "summaryUntracked": "Untracked items",
+      "itemsTitle": "Stock levels",
+      "emptyItems": "No shop items yet.",
+      "stockValue": "{count} in stock",
+      "stockUntracked": "Untracked",
+      "outOfStock": "Out of stock",
+      "movementsTitle": "Recent stock movements",
+      "movementsDescription": "Latest purchases and refunds affecting tracked rewards.",
+      "movementsEmpty": "No stock movements yet.",
+      "movementPurchased": "Customer purchase",
+      "movementRefunded": "Refunded order",
+      "movementDate": "Date",
+      "movementItem": "Item",
+      "movementChange": "Change",
+      "movementOrder": "Order",
+      "editItem": "Manage item"
+    },
+    "errors": {
+      "notFound": "This shop item does not exist.",
+      "translationRequired": "An English translation is required.",
+      "mediaInvalid": "The selected image is invalid.",
+      "hasRecords": "This shop item has related orders or inventory and cannot be deleted.",
+      "orderNotFound": "This order does not exist.",
+      "orderAlreadyRefunded": "This order has already been refunded.",
+      "orderNotRefundable": "This order cannot be refunded.",
+      "inventoryNotFound": "This inventory item does not exist.",
+      "customerRequired": "Loyalty adjustments can only be applied to customer accounts.",
+      "insufficientPoints": "The customer does not have enough points for this deduction."
+    },
+    "navigation": {
+      "backToItems": "All shop items"
     }
   }
 }

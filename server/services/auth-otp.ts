@@ -15,7 +15,7 @@ export interface ClaimOtpContext {
   securityCode: string
 }
 
-type OtpPurpose = 'login' | 'claim'
+type OtpPurpose = 'login' | 'claim' | 'profile'
 
 interface BaseOtpChallenge {
   code: string
@@ -35,7 +35,12 @@ interface ClaimOtpChallenge extends BaseOtpChallenge {
   claim: ClaimOtpContext
 }
 
-type OtpChallenge = LoginOtpChallenge | ClaimOtpChallenge
+interface ProfileOtpChallenge extends BaseOtpChallenge {
+  purpose: 'profile'
+  userId: string
+}
+
+type OtpChallenge = LoginOtpChallenge | ClaimOtpChallenge | ProfileOtpChallenge
 
 export type OtpIssueResult =
   | { status: 'ok'; expiresInSeconds: number; resendAfterSeconds: number }
@@ -53,6 +58,8 @@ type OtpVerification = { status: 'ok'; userId: string } | ChallengeFailure
 
 type ClaimOtpVerification =
   { status: 'ok'; claim: ClaimOtpContext } | ChallengeFailure
+
+type ProfileOtpVerification = { status: 'ok' } | ChallengeFailure
 
 // Nitro re-evaluates server modules during development reloads. Keeping the
 // challenges on globalThis preserves active codes across those reloads.
@@ -122,7 +129,8 @@ async function issueChallenge(
   locale: SupportedLocale,
   metadata:
     | { purpose: 'login'; userId: string }
-    | { purpose: 'claim'; claim: ClaimOtpContext },
+    | { purpose: 'claim'; claim: ClaimOtpContext }
+    | { purpose: 'profile'; userId: string },
 ): Promise<OtpIssueResult> {
   const now = Date.now()
   const rateLimitingEnabled = isRateLimitingEnabled()
@@ -149,7 +157,9 @@ async function issueChallenge(
   const challenge: OtpChallenge =
     metadata.purpose === 'login'
       ? { ...base, purpose: 'login', userId: metadata.userId }
-      : { ...base, purpose: 'claim', claim: metadata.claim }
+      : metadata.purpose === 'claim'
+        ? { ...base, purpose: 'claim', claim: metadata.claim }
+        : { ...base, purpose: 'profile', userId: metadata.userId }
 
   if (import.meta.dev) {
     // Development logs the code instead of sending email.
@@ -185,6 +195,7 @@ function verifyChallenge(
   channel: LoginChannel,
   identifier: string,
   code: string,
+  expectedUserId?: string,
 ): ChallengeVerification {
   const key = challengeKey(purpose, channel, identifier)
   const challenge = challenges().get(key)
@@ -196,6 +207,14 @@ function verifyChallenge(
   if (challenge.expiresAt <= Date.now()) {
     challenges().delete(key)
     cooldowns().delete(key)
+    return { status: 'expired' }
+  }
+
+  if (
+    purpose === 'profile' &&
+    expectedUserId &&
+    (challenge.purpose !== 'profile' || challenge.userId !== expectedUserId)
+  ) {
     return { status: 'expired' }
   }
 
@@ -282,4 +301,35 @@ export function verifyClaimOtp(
   }
 
   return { status: 'ok', claim: result.challenge.claim }
+}
+
+export function issueProfileIdentifierOtp(
+  channel: LoginChannel,
+  identifier: string,
+  userId: string,
+  locale: SupportedLocale,
+): Promise<OtpIssueResult> {
+  return issueChallenge('profile', channel, identifier, locale, {
+    purpose: 'profile',
+    userId,
+  })
+}
+
+export function verifyProfileIdentifierOtp(
+  channel: LoginChannel,
+  identifier: string,
+  code: string,
+  userId: string,
+): ProfileOtpVerification {
+  const result = verifyChallenge('profile', channel, identifier, code, userId)
+
+  if (result.status !== 'ok') {
+    return result
+  }
+
+  if (result.challenge.purpose !== 'profile') {
+    return { status: 'expired' }
+  }
+
+  return { status: 'ok' }
 }

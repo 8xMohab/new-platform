@@ -86,6 +86,7 @@ Permission columns on `roles` mirror the centralized registry in `shared/permiss
     shop_orders_refund: bool
 
     user_inventory_read: bool
+    user_inventory_update: bool
     user_transactions_read: bool
 
     loyalty_transactions_adjust: bool
@@ -107,7 +108,8 @@ Permission columns on `roles` mirror the centralized registry in `shared/permiss
     phone: string, unique, nullable
     phone verified: bool (default false)
     phone verified on: nullable date
-    avatar url: string, nullable
+    avatar url: string, nullable (legacy external URL fallback)
+    avatar media: [media-id, nullable] (staff profile picture selected from the media library)
     job title: string, nullable
     status: [active, suspended, disabled] (default active)
     registration status: [provisional, registered] (default provisional)
@@ -276,7 +278,7 @@ A code slot can only be assigned once. A physical unit can have only one active 
     title: string, nullable
     alt: string, nullable
 
-Media objects are stored in Cloudflare R2 (or the local S3-compatible simulator) and referenced from product and review metadata. The database stores object keys and metadata; public URLs are resolved from the configured R2 public base URL. Deleting media referenced by a product or review is blocked until those references are cleared.
+Media objects are stored in Cloudflare R2 (or the local S3-compatible simulator) and referenced from product, review, shop item, and staff profile metadata. The database stores object keys and metadata; public URLs are resolved from the configured R2 public base URL. Deleting media referenced by a product, review, shop item, or staff profile is blocked until those references are cleared.
 
 ## Notifications
 
@@ -356,7 +358,8 @@ A published review must have both `published_at` and `published_by`.
     created by: [user]
     last updated on: [date]
     last updated by: [user]
-    image url: string, nullable
+    image url: string, nullable (legacy external URL fallback)
+    image media: [media-id, nullable]
     type: [coupon, voucher, gift card, physical item, other]
     stock: int (nullable; null means no stock tracking; >= 0 when present)
     price: integer (points, >= 0)

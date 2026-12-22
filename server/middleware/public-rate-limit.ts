@@ -19,6 +19,10 @@ function isPublicApiPath(path: string): boolean {
     return false
   }
 
+  if (path === '/api/profile' || path.startsWith('/api/profile/')) {
+    return false
+  }
+
   return true
 }
 

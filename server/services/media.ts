@@ -6,7 +6,7 @@ import type { AuthUser } from '#shared/types/auth'
 import type { MediaItem } from '#shared/types/media'
 import type { MediaListQuery, UpdateMediaInput } from '#shared/validation/media'
 import { getDb } from '../db'
-import { media, products, reviews } from '../db/schema'
+import { media, products, reviews, shopItems, users } from '../db/schema'
 import {
   buildMediaUrl,
   deleteMediaObject,
@@ -229,7 +229,7 @@ export async function deleteMedia(mediaId: string): Promise<void> {
     throwApiError(404, 'MEDIA_NOT_FOUND')
   }
 
-  const [productRefs, reviewRefs] = await Promise.all([
+  const [productRefs, reviewRefs, shopItemRefs, userRefs] = await Promise.all([
     db
       .select({ value: count().mapWith(Number) })
       .from(products)
@@ -238,9 +238,22 @@ export async function deleteMedia(mediaId: string): Promise<void> {
       .select({ value: count().mapWith(Number) })
       .from(reviews)
       .where(eq(reviews.coverMediaId, mediaId)),
+    db
+      .select({ value: count().mapWith(Number) })
+      .from(shopItems)
+      .where(eq(shopItems.imageMediaId, mediaId)),
+    db
+      .select({ value: count().mapWith(Number) })
+      .from(users)
+      .where(eq(users.avatarMediaId, mediaId)),
   ])
 
-  if ((productRefs[0]?.value ?? 0) > 0 || (reviewRefs[0]?.value ?? 0) > 0) {
+  if (
+    (productRefs[0]?.value ?? 0) > 0 ||
+    (reviewRefs[0]?.value ?? 0) > 0 ||
+    (shopItemRefs[0]?.value ?? 0) > 0 ||
+    (userRefs[0]?.value ?? 0) > 0
+  ) {
     throwApiError(409, 'MEDIA_IN_USE')
   }
 

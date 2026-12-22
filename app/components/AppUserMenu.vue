@@ -14,6 +14,19 @@ const { user } = usePermissions()
 const { displayName, roleLabel, avatarText } = useAuthDisplay()
 const { logout } = useLogout()
 
+const avatarFailed = ref(false)
+const showAvatarImage = computed(
+  () =>
+    Boolean(user.value?.staff && user.value?.avatarUrl) && !avatarFailed.value,
+)
+
+watch(
+  () => user.value?.avatarUrl,
+  () => {
+    avatarFailed.value = false
+  },
+)
+
 const workspaceItem = computed(() => {
   if (user.value?.staff) {
     return {
@@ -41,6 +54,11 @@ const userMenuItems = computed(() => [
       icon: 'i-lucide-bell',
       to: localePath('/notifications'),
     },
+    {
+      label: t('navigation.items.profile'),
+      icon: 'i-lucide-user-pen',
+      to: localePath('/account/profile'),
+    },
     workspaceItem.value,
   ],
   [
@@ -57,10 +75,19 @@ const userMenuItems = computed(() => [
   <UDropdownMenu :items="userMenuItems" :content="{ align: 'end' }">
     <UButton color="neutral" variant="ghost" :square="!showName" class="gap-2">
       <span
-        class="inline-flex size-8 items-center justify-center rounded-full bg-elevated text-sm font-semibold text-toned"
+        class="inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated text-sm font-semibold text-toned"
       >
-        {{ avatarText ?? '' }}
-        <UIcon v-if="!avatarText" name="i-lucide-user-round" class="size-4" />
+        <img
+          v-if="showAvatarImage"
+          :src="user?.avatarUrl ?? undefined"
+          :alt="user?.avatarAlt || displayName"
+          class="size-full object-cover"
+          @error="avatarFailed = true"
+        />
+        <template v-else>
+          {{ avatarText ?? '' }}
+          <UIcon v-if="!avatarText" name="i-lucide-user-round" class="size-4" />
+        </template>
       </span>
       <span v-if="showName" class="hidden max-w-32 truncate sm:inline">
         {{ displayName }}

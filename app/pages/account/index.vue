@@ -24,9 +24,43 @@ useSeoMeta({
           {{ t('account.description') }}
         </p>
       </div>
-      <UButton :to="localePath('/shop')" icon="i-lucide-shopping-bag">
-        {{ t('navigation.items.shop') }}
-      </UButton>
+      <div class="flex flex-wrap items-center gap-2">
+        <UButton
+          :to="localePath('/account/profile')"
+          icon="i-lucide-user-pen"
+          color="neutral"
+          variant="soft"
+        >
+          {{ t('account.profileAction') }}
+        </UButton>
+        <UButton :to="localePath('/shop')" icon="i-lucide-shopping-bag">
+          {{ t('navigation.items.shop') }}
+        </UButton>
+        <UButton
+          :to="localePath('/shop/orders')"
+          color="neutral"
+          variant="soft"
+          icon="i-lucide-receipt-text"
+        >
+          {{ t('shop.actions.viewOrders') }}
+        </UButton>
+        <UButton
+          :to="localePath('/account/inventory')"
+          color="neutral"
+          variant="soft"
+          icon="i-lucide-package-check"
+        >
+          {{ t('shop.actions.viewInventory') }}
+        </UButton>
+        <UButton
+          :to="localePath('/account/transactions')"
+          color="neutral"
+          variant="soft"
+          icon="i-lucide-coins"
+        >
+          {{ t('shop.actions.viewTransactions') }}
+        </UButton>
+      </div>
     </div>
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

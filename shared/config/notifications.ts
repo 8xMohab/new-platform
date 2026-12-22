@@ -14,6 +14,14 @@ export const notificationTypes = {
     icon: 'i-lucide-badge-check',
     to: '/account',
   },
+  'shop.order_created': {
+    icon: 'i-lucide-shopping-bag',
+    to: '/shop/orders',
+  },
+  'shop.order_refunded': {
+    icon: 'i-lucide-rotate-ccw',
+    to: '/shop/orders',
+  },
   announcement: {
     icon: 'i-lucide-megaphone',
     to: null,

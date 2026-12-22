@@ -10,6 +10,7 @@ import {
   uuid,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core'
+import { media } from './media'
 import { roles } from './roles'
 
 export const userStatusEnum = pgEnum('user_status', [
@@ -44,6 +45,12 @@ export const users = pgTable(
     phoneVerified: boolean('phone_verified').notNull().default(false),
     phoneVerifiedAt: timestamp('phone_verified_at', { withTimezone: true }),
     avatarUrl: text('avatar_url'),
+    avatarMediaId: uuid('avatar_media_id').references(
+      (): AnyPgColumn => media.id,
+      {
+        onDelete: 'set null',
+      },
+    ),
     jobTitle: text('job_title'),
     status: userStatusEnum('status').notNull().default('active'),
     registrationStatus: registrationStatusEnum('registration_status')

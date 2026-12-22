@@ -9,6 +9,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core'
+import { media } from './media'
 import { users } from './users'
 
 export const shopItemTypeEnum = pgEnum('shop_item_type', [
@@ -57,6 +58,9 @@ export const shopItems = pgTable(
       .notNull()
       .references(() => users.id),
     imageUrl: text('image_url'),
+    imageMediaId: uuid('image_media_id').references(() => media.id, {
+      onDelete: 'set null',
+    }),
     type: shopItemTypeEnum('type').notNull(),
     stock: integer('stock'),
     price: integer('price').notNull(),

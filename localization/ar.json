@@ -34,7 +34,13 @@
       "announcements": "الإعلانات",
       "claims": "المطالبات",
       "invalidations": "الإبطالات",
-      "media": "الوسائط"
+      "media": "الوسائط",
+      "profile": "الملف الشخصي",
+      "shopItems": "عناصر المتجر",
+      "shopOrders": "طلبات المتجر",
+      "shopInventory": "مخزون العملاء",
+      "shopTransactions": "معاملات الولاء",
+      "shopStock": "مخزون المتجر"
     },
     "groups": {
       "home": "الرئيسية",
@@ -47,7 +53,8 @@
       "publicPages": "الصفحات العامة"
     },
     "settings": {
-      "theme": "المظهر"
+      "theme": "المظهر",
+      "language": "اللغة"
     },
     "notificationsWithCount": "الإشعارات، {count} غير مقروء"
   },
@@ -60,7 +67,8 @@
     "ar": "العربية"
   },
   "common": {
-    "retry": "حاول مرة أخرى"
+    "retry": "حاول مرة أخرى",
+    "cancel": "إلغاء"
   },
   "errors": {
     "generic": "حدث خطأ. حاول مرة أخرى.",
@@ -211,7 +219,8 @@
         "refund": "استرداد طلبات المتجر"
       },
       "user_inventory": {
-        "read": "عرض مخزون العملاء"
+        "read": "عرض مخزون العملاء",
+        "update": "تحديث مخزون العملاء"
       },
       "user_transactions": {
         "read": "عرض معاملات العملاء"
@@ -1232,6 +1241,9 @@
       },
       "loyalty": {
         "title": "الولاء"
+      },
+      "settings": {
+        "title": "الإعدادات"
       }
     },
     "entries": {
@@ -1282,6 +1294,30 @@
       "media": {
         "title": "مكتبة الوسائط",
         "description": "ارفع الصور وأدرها للمنتجات والمراجعات."
+      },
+      "profile": {
+        "title": "ملفي الشخصي",
+        "description": "حدّث معلوماتك الشخصية وبيانات التواصل وصورة الملف الشخصي للموظفين."
+      },
+      "shopItems": {
+        "title": "عناصر المتجر",
+        "description": "أنشئ وحرّر وأرشف وحدد أسعار مكافآت الولاء."
+      },
+      "shopOrders": {
+        "title": "طلبات المتجر",
+        "description": "راجع طلبات العملاء وأصدر عمليات الاسترداد."
+      },
+      "shopInventory": {
+        "title": "مخزون العملاء",
+        "description": "افحص وحدّث المكافآت الصادرة ورموز الاستبدال."
+      },
+      "shopTransactions": {
+        "title": "معاملات الولاء",
+        "description": "راجع سجل النقاط وسجّل التعديلات اليدوية."
+      },
+      "shopStock": {
+        "title": "مخزون المتجر",
+        "description": "راقب مستويات المخزون وحركات المخزون الأخيرة."
       }
     },
     "categories": {
@@ -1304,7 +1340,8 @@
     },
     "values": {
       "notSet": "غير محدد"
-    }
+    },
+    "profileAction": "عرض الملف الشخصي"
   },
   "home": {
     "meta": {
@@ -1434,6 +1471,16 @@
         "title": "إعلان",
         "description": "لديك إعلان جديد.",
         "fallbackNotice": "هذا الإعلان غير متاح بهذه اللغة بعد، لذا تُعرض نسخة {locale}."
+      },
+      "shop": {
+        "order_created": {
+          "title": "تم إكمال الطلب",
+          "description": "تم إكمال استبدال المتجر وخصم {points} نقطة ولاء."
+        },
+        "order_refunded": {
+          "title": "تم استرداد الطلب",
+          "description": "تم استرداد طلبك وإعادة {points} نقطة ولاء إلى حسابك."
+        }
       }
     },
     "errors": {
@@ -1673,6 +1720,508 @@
       "inUse": "هذه الصورة مستخدمة في منتج أو مراجعة. أزل استخدامها قبل حذفها.",
       "copyFailed": "تعذر نسخ رابط الصورة.",
       "storage": "تخزين الوسائط غير متاح حالياً."
+    }
+  },
+  "profile": {
+    "meta": {
+      "title": "الملف الشخصي",
+      "description": "اعرض معلومات ملفك الشخصي وحدّثها."
+    },
+    "eyebrow": "الحساب",
+    "title": "ملفك الشخصي",
+    "description": "إدارة معلوماتك الشخصية وبيانات التواصل.",
+    "back": "العودة إلى الحساب",
+    "sections": {
+      "picture": {
+        "title": "صورة الملف الشخصي",
+        "description": "اختر صورة من مكتبة الوسائط أو ارفع صورة جديدة. صور الملفات الشخصية متاحة لحسابات الموظفين فقط."
+      },
+      "personal": {
+        "title": "المعلومات الشخصية",
+        "description": "حدّث اسمك، ولموظفي النظام، مسمّاك الوظيفي."
+      },
+      "contact": {
+        "title": "بيانات التواصل",
+        "description": "يتطلب تغيير البريد الإلكتروني أو رقم الهاتف التحقق من القيمة الجديدة أولاً."
+      }
+    },
+    "fields": {
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "سارة أحمد",
+      "jobTitle": "المسمى الوظيفي",
+      "jobTitlePlaceholder": "منسق العمليات",
+      "email": "البريد الإلكتروني",
+      "phone": "رقم الهاتف",
+      "notSet": "غير محدد",
+      "verified": "موثّق",
+      "notVerified": "غير موثّق"
+    },
+    "actions": {
+      "save": "حفظ التغييرات",
+      "changeEmail": "تغيير البريد الإلكتروني",
+      "addEmail": "إضافة بريد إلكتروني",
+      "changePhone": "تغيير رقم الهاتف",
+      "addPhone": "إضافة رقم هاتف",
+      "sendCode": "إرسال رمز التحقق",
+      "verify": "تحقق وحدّث",
+      "resend": "إعادة إرسال الرمز",
+      "changeIdentifier": "استخدام قيمة مختلفة",
+      "cancel": "إلغاء"
+    },
+    "dialogs": {
+      "requestEmailTitle": "تغيير البريد الإلكتروني",
+      "requestEmailDescription": "أدخل عنوان البريد الإلكتروني الجديد. سنرسل إليه رمز تحقق قبل تطبيق التغيير.",
+      "requestPhoneTitle": "تغيير رقم الهاتف",
+      "requestPhoneDescription": "أدخل رقم الجوال السعودي الجديد. سنرسل رمز تحقق قبل تطبيق التغيير.",
+      "newEmailLabel": "البريد الإلكتروني الجديد",
+      "newPhoneLabel": "رقم الهاتف الجديد",
+      "verifyEmailTitle": "تحقق من البريد الإلكتروني الجديد",
+      "verifyPhoneTitle": "تحقق من رقم الهاتف الجديد",
+      "verifyEmailDescription": "أدخل الرمز المكوّن من 6 أرقام المرسل إلى {identifier}.",
+      "verifyPhoneDescription": "أدخل الرمز المكوّن من 6 أرقام المرسل بخصوص {identifier}.",
+      "codeLabel": "رمز التحقق",
+      "codePlaceholder": "000000",
+      "resendIn": "إعادة الإرسال متاحة خلال {seconds} ثانية"
+    },
+    "messages": {
+      "saved": "تم تحديث الملف الشخصي.",
+      "codeSent": "تم إرسال رمز التحقق.",
+      "codeResent": "تم إرسال رمز تحقق جديد.",
+      "emailChanged": "تم تحديث البريد الإلكتروني.",
+      "phoneChanged": "تم تحديث رقم الهاتف."
+    },
+    "errors": {
+      "identifierInvalid": "أدخل بريداً إلكترونياً صحيحاً أو رقم جوال سعودي صحيح.",
+      "identifierUnchanged": "أدخل بريداً إلكترونياً أو رقم هاتف مختلفاً.",
+      "emailTaken": "هذا البريد الإلكتروني مستخدم بالفعل في حساب آخر.",
+      "phoneTaken": "رقم الهاتف هذا مستخدم بالفعل في حساب آخر.",
+      "codeRequired": "أدخل رمز التحقق المكوّن من 6 أرقام."
+    }
+  },
+  "shop": {
+    "meta": {
+      "title": "متجر الولاء",
+      "description": "استبدل نقاط الولاء الخاصة بك بمكافآت."
+    },
+    "eyebrow": "متجر الولاء",
+    "title": "استبدل نقاطك",
+    "description": "تصفّح المكافآت المتاحة واستبدلها بنقاط الولاء الخاصة بك.",
+    "fallbackNotice": "هذا العنصر غير متوفر بهذه اللغة بعد، لذا يتم عرض النسخة بلغة {locale}.",
+    "loading": "جارٍ تحميل المتجر…",
+    "errorTitle": "تعذر تحميل عناصر المتجر",
+    "emptyTitle": "لا توجد مكافآت متاحة بعد",
+    "emptyDescription": "ستظهر المكافآت الجديدة هنا بمجرد إضافتها.",
+    "actions": {
+      "viewDetails": "عرض التفاصيل",
+      "redeem": "استبدال",
+      "viewOrders": "طلباتي",
+      "viewInventory": "مخزوني",
+      "viewTransactions": "سجل النقاط",
+      "backToShop": "العودة إلى المتجر",
+      "backToAccount": "العودة إلى الحساب",
+      "backToOrders": "العودة إلى الطلبات",
+      "confirmRedemption": "تأكيد الاستبدال",
+      "redeeming": "جارٍ الاستبدال…",
+      "loginToRedeem": "سجّل الدخول للاستبدال",
+      "redeemReward": "استبدال المكافأة"
+    },
+    "stock": {
+      "available": "متبقٍ {count}",
+      "outOfStock": "غير متوفر في المخزون",
+      "inStock": "متوفر",
+      "untracked": "متاح دائماً"
+    },
+    "itemTypes": {
+      "coupon": "كوبون",
+      "voucher": "قسيمة",
+      "gift_card": "بطاقة هدايا",
+      "physical_item": "عنصر مادي",
+      "other": "أخرى"
+    },
+    "itemStatuses": {
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "discontinued": "متوقف"
+    },
+    "orderStatuses": {
+      "pending": "قيد الانتظار",
+      "completed": "مكتمل",
+      "cancelled": "ملغى",
+      "refunded": "مسترد"
+    },
+    "inventoryStatuses": {
+      "available": "متاح",
+      "redeemed": "مستبدل",
+      "expired": "منتهي الصلاحية",
+      "revoked": "ملغى"
+    },
+    "ledgerTypes": {
+      "product_verification_earning": "أرباح تأكيد المنتج",
+      "shop_purchase": "شراء من المتجر",
+      "shop_refund": "استرداد من المتجر",
+      "manual_adjustment": "تعديل يدوي"
+    },
+    "ledgerDirections": {
+      "credit": "إضافة",
+      "debit": "خصم"
+    },
+    "detail": {
+      "redemptionInstructionsTitle": "تعليمات الاستبدال",
+      "noInstructions": "لم يتم تقديم تعليمات استبدال لهذه المكافأة.",
+      "reviewTitle": "تفاصيل المكافأة",
+      "priceLabel": "السعر بالنقاط",
+      "priceValue": "{points} نقطة",
+      "availabilityLabel": "التوفر",
+      "customerOnlyTitle": "لحسابات العملاء فقط",
+      "customerOnlyDescription": "لا يمكن لحسابات الموظفين استبدال مكافآت الولاء."
+    },
+    "checkout": {
+      "metaTitle": "تأكيد الاستبدال",
+      "eyebrow": "الدفع",
+      "title": "تأكيد مكافأتك",
+      "description": "راجع هذه المكافأة قبل استبدال نقاط الولاء.",
+      "missingItemTitle": "لم يتم اختيار مكافأة",
+      "missingItemDescription": "اختر مكافأة من المتجر قبل المتابعة إلى الدفع.",
+      "summaryTitle": "ملخص الطلب",
+      "balanceLabel": "الرصيد الحالي",
+      "costLabel": "التكلفة",
+      "afterLabel": "الرصيد بعد الاستبدال",
+      "insufficientPoints": "ليست لديك نقاط ولاء كافية لهذه المكافأة.",
+      "outOfStock": "هذه المكافأة غير متوفرة حالياً في المخزون.",
+      "unavailable": "هذه المكافأة لم تعد متاحة.",
+      "success": "تم استبدال المكافأة بنجاح.",
+      "successWithCode": "تم استبدال المكافأة بنجاح. رمز الاستبدال الخاص بك هو {code}."
+    },
+    "orders": {
+      "metaTitle": "طلباتي",
+      "eyebrow": "المتجر",
+      "title": "طلباتي",
+      "description": "راجع عمليات استبدال المكافآت السابقة وحالتها.",
+      "orderNumber": "طلب {id}",
+      "points": "{points} نقطة",
+      "orderedAt": "تم الطلب في {date}",
+      "redemptionCode": "رمز الاستبدال",
+      "noInventory": "لم تصدر مكافأة",
+      "inventoryStatus": "حالة المكافأة",
+      "emptyTitle": "لا توجد طلبات بعد",
+      "emptyDescription": "ستظهر هنا المكافآت التي تستبدلها بنقاط الولاء.",
+      "errorTitle": "تعذر تحميل الطلبات",
+      "orderLabel": "معرّف الطلب"
+    },
+    "inventory": {
+      "metaTitle": "مخزوني",
+      "eyebrow": "الحساب",
+      "title": "مخزوني",
+      "description": "اعرض المكافآت المشتراة ورموز الاستبدال وحالاتها.",
+      "acquiredAt": "تم الحصول عليه في {date}",
+      "expiresAt": "تنتهي الصلاحية في {date}",
+      "redeemedAt": "تم الاستبدال في {date}",
+      "redemptionCode": "رمز الاستبدال",
+      "instructionsTitle": "تعليمات الاستبدال",
+      "noInstructions": "لا توجد تعليمات استبدال.",
+      "redeemAction": "تحديد كمستبدل",
+      "redeemSuccess": "تم تحديد المكافأة كمستبدلة.",
+      "emptyTitle": "مخزونك فارغ",
+      "emptyDescription": "ستظهر هنا المكافآت التي تستبدلها من المتجر.",
+      "errorTitle": "تعذر تحميل المخزون"
+    },
+    "transactions": {
+      "metaTitle": "سجل النقاط",
+      "eyebrow": "الحساب",
+      "title": "سجل النقاط",
+      "description": "كل حركة لنقاط الولاء على حسابك.",
+      "balanceLabel": "النقاط المتاحة",
+      "emptyTitle": "لا توجد معاملات بعد",
+      "emptyDescription": "ستظهر هنا النقاط المكتسبة والمستبدلة.",
+      "errorTitle": "تعذر تحميل المعاملات",
+      "orderReference": "طلب المتجر {id}",
+      "claimReference": "المطالبة {id}"
+    },
+    "errors": {
+      "itemsNotFound": "هذه المكافأة غير موجودة.",
+      "itemUnavailable": "هذه المكافأة لم تعد متاحة.",
+      "outOfStock": "هذه المكافأة غير متوفرة حالياً في المخزون.",
+      "insufficientPoints": "ليست لديك نقاط ولاء كافية لهذه المكافأة.",
+      "ordersNotFound": "هذا الطلب غير موجود.",
+      "orderAlreadyRefunded": "تم استرداد هذا الطلب بالفعل.",
+      "orderNotRefundable": "لا يمكن استرداد هذا الطلب.",
+      "inventoryNotFound": "عنصر المخزون هذا غير موجود.",
+      "inventoryNotAvailable": "هذه المكافأة غير متاحة للاستبدال.",
+      "inventoryExpired": "انتهت صلاحية هذه المكافأة."
+    }
+  },
+  "adminShop": {
+    "meta": {
+      "title": "متجر الولاء",
+      "description": "إدارة عناصر المتجر والطلبات والمخزون ومعاملات الولاء."
+    },
+    "eyebrow": "الإدارة",
+    "title": "متجر الولاء",
+    "description": "إدارة المكافآت والطلبات ومخزون العملاء والمخزون وسجل النقاط.",
+    "overview": {
+      "items": "عناصر المتجر",
+      "activeItems": "{count} نشط",
+      "outOfStock": "{count} غير متوفر",
+      "orders": "الطلبات",
+      "completedOrders": "{count} مكتمل",
+      "refundedOrders": "{count} مسترد",
+      "inventory": "مخزون العملاء",
+      "availableInventory": "{count} متاح",
+      "redeemedInventory": "{count} مستبدل",
+      "transactions": "قيود السجل",
+      "creditPoints": "{points} إضافة",
+      "debitPoints": "{points} خصم",
+      "sectionsTitle": "إدارة المتجر",
+      "sectionsDescription": "افتح أحد الأقسام المتاحة لدورك."
+    },
+    "sections": {
+      "items": {
+        "title": "عناصر المتجر",
+        "description": "أنشئ وحرّر وأرشف وحدد أسعار مكافآت الولاء."
+      },
+      "orders": {
+        "title": "الطلبات",
+        "description": "راجع طلبات العملاء وأصدر عمليات الاسترداد."
+      },
+      "inventory": {
+        "title": "مخزون العملاء",
+        "description": "افحص وحدّث المكافآت الصادرة ورموز الاستبدال."
+      },
+      "transactions": {
+        "title": "معاملات الولاء",
+        "description": "راجع سجل النقاط وسجّل التعديلات اليدوية."
+      },
+      "stock": {
+        "title": "المخزون",
+        "description": "راقب مستويات المخزون وحركات المخزون الأخيرة."
+      }
+    },
+    "items": {
+      "metaTitle": "عناصر المتجر",
+      "title": "عناصر المتجر",
+      "description": "أنشئ وأدر المكافآت المتاحة في متجر الولاء.",
+      "searchPlaceholder": "البحث في العناصر…",
+      "statusFilter": "الحالة",
+      "typeFilter": "النوع",
+      "allStatuses": "كل الحالات",
+      "allTypes": "كل الأنواع",
+      "emptyTitle": "لا توجد عناصر متجر بعد",
+      "emptyDescription": "أنشئ أول مكافأة ليستبدلها العملاء.",
+      "noResultsTitle": "لا توجد عناصر مطابقة",
+      "noResultsDescription": "جرّب تغيير البحث أو الفلاتر.",
+      "errorTitle": "تعذر تحميل عناصر المتجر",
+      "pointsPrice": "{points} نقطة",
+      "stockValue": "المخزون: {stock}",
+      "stockUntracked": "المخزون: غير متتبع",
+      "translationCount": "{count} ترجمات"
+    },
+    "form": {
+      "createTitle": "عنصر متجر جديد",
+      "createDescription": "أنشئ مكافأة مع الترجمات والتسعير وإعدادات المخزون.",
+      "editTitle": "تعديل عنصر المتجر",
+      "editDescription": "حدّث تفاصيل هذه المكافأة وترجماتها وتسعيرها ومخزونها.",
+      "submitCreate": "إنشاء عنصر المتجر",
+      "submitEdit": "حفظ عنصر المتجر",
+      "image": "صورة العنصر",
+      "type": "نوع العنصر",
+      "status": "الحالة",
+      "price": "السعر بالنقاط",
+      "trackStock": "تتبع كمية المخزون",
+      "stock": "كمية المخزون",
+      "stockUntrackedHint": "أوقف تتبع المخزون للسماح بعمليات استبدال غير محدودة.",
+      "translationHint": "الإنجليزية مطلوبة. العربية اختيارية ويتم الرجوع إلى الإنجليزية عند غيابها.",
+      "name": "الاسم",
+      "description": "الوصف",
+      "redemptionInstructions": "تعليمات الاستبدال",
+      "invalidPrice": "أدخل سعراً صحيحاً غير سالب.",
+      "invalidStock": "أدخل كمية مخزون صحيحة غير سالبة.",
+      "invalidTranslation": "أكمل الاسم والوصف للغة {locale}.",
+      "translationRequired": "الترجمة الإنجليزية مطلوبة."
+    },
+    "detail": {
+      "metaTitle": "تفاصيل عنصر المتجر",
+      "eyebrow": "عنصر المتجر",
+      "detailsTitle": "معلومات المكافأة",
+      "translationsTitle": "الترجمات",
+      "noTranslations": "لا توجد ترجمات",
+      "price": "السعر",
+      "stock": "المخزون",
+      "stockUntracked": "غير متتبع",
+      "type": "النوع",
+      "status": "الحالة",
+      "image": "الصورة",
+      "createdAt": "أُنشئ في {date}",
+      "updatedAt": "حُدّث في {date}",
+      "outOfStock": "غير متوفر في المخزون",
+      "availableStock": "{count} متاح",
+      "publicLink": "فتح الصفحة العامة",
+      "createdLabel": "تاريخ الإنشاء",
+      "updatedLabel": "آخر تحديث"
+    },
+    "messages": {
+      "created": "تم إنشاء عنصر المتجر.",
+      "saved": "تم حفظ عنصر المتجر.",
+      "archived": "تمت أرشفة عنصر المتجر.",
+      "deleted": "تم حذف عنصر المتجر.",
+      "orderRefunded": "تم استرداد الطلب.",
+      "inventoryUpdated": "تم تحديث المخزون.",
+      "adjustmentRecorded": "تم تسجيل تعديل الولاء."
+    },
+    "delete": {
+      "title": "حذف عنصر المتجر",
+      "description": "حذف \"{name}\"؟ لا يمكن التراجع عن ذلك.",
+      "hasRecords": "هذا العنصر مرتبط بطلبات أو مخزون ولا يمكن حذفه.",
+      "submit": "حذف عنصر المتجر"
+    },
+    "archive": {
+      "title": "أرشفة عنصر المتجر",
+      "description": "أرشفة \"{name}\"؟ سيُخفى من المتجر العام ويُعلّم كغير نشط.",
+      "submit": "أرشفة عنصر المتجر"
+    },
+    "orders": {
+      "metaTitle": "طلبات المتجر",
+      "title": "طلبات المتجر",
+      "description": "راجع عمليات استبدال مكافآت العملاء واسترد الطلبات.",
+      "searchPlaceholder": "البحث بعنصر أو عميل…",
+      "statusFilter": "الحالة",
+      "allStatuses": "كل الحالات",
+      "emptyTitle": "لا توجد طلبات بعد",
+      "emptyDescription": "ستظهر مشتريات العملاء هنا.",
+      "noResultsTitle": "لا توجد طلبات مطابقة",
+      "noResultsDescription": "جرّب تغيير البحث أو الفلاتر.",
+      "errorTitle": "تعذر تحميل الطلبات",
+      "customer": "العميل",
+      "item": "العنصر",
+      "totalPoints": "النقاط",
+      "status": "الحالة",
+      "createdAt": "تاريخ الطلب",
+      "view": "عرض الطلب",
+      "orderId": "طلب {id}",
+      "redemptionCode": "رمز الاستبدال",
+      "inventoryStatus": "حالة المخزون",
+      "noInventory": "لا يوجد صف مخزون",
+      "refund": "استرداد الطلب",
+      "refundTitle": "استرداد الطلب",
+      "refundDescription": "إعادة {points} نقطة إلى {customer} وإلغاء المكافأة الصادرة؟",
+      "refundNote": "ملاحظة الاسترداد",
+      "refundNotePlaceholder": "سبب أو ملاحظة اختيارية",
+      "refundSubmit": "استرداد الطلب",
+      "back": "كل الطلبات",
+      "customerBalance": "رصيد العميل"
+    },
+    "inventory": {
+      "metaTitle": "مخزون العملاء",
+      "title": "مخزون العملاء",
+      "description": "افحص المكافآت الصادرة ورموز الاستبدال وحالاتها.",
+      "searchPlaceholder": "البحث بعنصر أو عميل أو رمز…",
+      "statusFilter": "الحالة",
+      "allStatuses": "كل الحالات",
+      "emptyTitle": "لا توجد عناصر مخزون بعد",
+      "emptyDescription": "ستظهر المكافآت الصادرة عبر طلبات المتجر هنا.",
+      "noResultsTitle": "لا توجد عناصر مخزون مطابقة",
+      "noResultsDescription": "جرّب تغيير البحث أو الفلاتر.",
+      "errorTitle": "تعذر تحميل المخزون",
+      "customer": "العميل",
+      "item": "العنصر",
+      "status": "الحالة",
+      "acquiredAt": "تاريخ الحصول",
+      "expiresAt": "تاريخ الانتهاء",
+      "redeemedAt": "تاريخ الاستبدال",
+      "redemptionCode": "رمز الاستبدال",
+      "order": "الطلب",
+      "view": "عرض عنصر المخزون",
+      "back": "كل المخزون"
+    },
+    "inventoryDetail": {
+      "metaTitle": "عنصر المخزون",
+      "eyebrow": "مخزون العملاء",
+      "title": "المكافأة الصادرة",
+      "customerTitle": "العميل",
+      "itemTitle": "المكافأة",
+      "detailsTitle": "تفاصيل الاستبدال",
+      "updateTitle": "تحديث المخزون",
+      "updateDescription": "غيّر حالة الاستبدال أو الرمز أو تاريخ الانتهاء.",
+      "status": "الحالة",
+      "redemptionCode": "رمز الاستبدال",
+      "expiresAt": "تاريخ الانتهاء",
+      "clearExpiry": "مسح تاريخ الانتهاء",
+      "instructions": "تعليمات الاستبدال",
+      "noInstructions": "لا توجد تعليمات استبدال.",
+      "save": "تحديث المخزون"
+    },
+    "transactions": {
+      "metaTitle": "معاملات الولاء",
+      "title": "معاملات الولاء",
+      "description": "الوصف",
+      "searchPlaceholder": "البحث بعميل أو عنصر أو وصف…",
+      "directionFilter": "الاتجاه",
+      "allDirections": "كل الاتجاهات",
+      "typeFilter": "نوع المعاملة",
+      "allTypes": "كل الأنواع",
+      "emptyTitle": "لا توجد معاملات بعد",
+      "emptyDescription": "ستظهر هنا النقاط المكتسبة والاستبدالات والاستردادات والتعديلات.",
+      "noResultsTitle": "لا توجد معاملات مطابقة",
+      "noResultsDescription": "جرّب تغيير البحث أو الفلاتر.",
+      "errorTitle": "تعذر تحميل المعاملات",
+      "customer": "العميل",
+      "type": "النوع",
+      "points": "النقاط",
+      "createdAt": "التاريخ",
+      "createdBy": "أنشئ بواسطة",
+      "adjustTitle": "تعديل نقاط يدوي",
+      "adjustDescription": "سجّل إضافة أو خصماً لعميل. يتم تحديث السجل والرصيد معاً.",
+      "customerLabel": "العميل",
+      "customerPlaceholder": "اختر عميلاً",
+      "directionLabel": "الاتجاه",
+      "pointsLabel": "النقاط",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "سبب هذا التعديل",
+      "adjustSubmit": "تسجيل التعديل",
+      "credit": "إضافة",
+      "debit": "خصم",
+      "system": "النظام",
+      "balance": "الرصيد: {points}",
+      "orderReference": "الطلب {id}",
+      "claimReference": "المطالبة {id}",
+      "invalidAdjustment": "اختر عميلاً وأدخل عدد نقاط موجباً وقدّم وصفاً."
+    },
+    "stock": {
+      "metaTitle": "مخزون المتجر",
+      "title": "مخزون المتجر",
+      "description": "راقب مستويات مخزون المكافآت وحركات المخزون الأخيرة.",
+      "summaryTracked": "العناصر المتتبعة",
+      "summaryOutOfStock": "غير متوفر",
+      "summaryUntracked": "العناصر غير المتتبعة",
+      "itemsTitle": "مستويات المخزون",
+      "emptyItems": "لا توجد عناصر متجر بعد.",
+      "stockValue": "{count} في المخزون",
+      "stockUntracked": "غير متتبع",
+      "outOfStock": "غير متوفر في المخزون",
+      "movementsTitle": "حركات المخزون الأخيرة",
+      "movementsDescription": "أحدث المشتريات والاستردادات التي تؤثر على المكافآت المتتبعة.",
+      "movementsEmpty": "لا توجد حركات مخزون بعد.",
+      "movementPurchased": "شراء عميل",
+      "movementRefunded": "طلب مسترد",
+      "movementDate": "التاريخ",
+      "movementItem": "العنصر",
+      "movementChange": "التغيير",
+      "movementOrder": "الطلب",
+      "editItem": "إدارة العنصر"
+    },
+    "errors": {
+      "notFound": "عنصر المتجر هذا غير موجود.",
+      "translationRequired": "الترجمة الإنجليزية مطلوبة.",
+      "mediaInvalid": "الصورة المحددة غير صالحة.",
+      "hasRecords": "هذا العنصر مرتبط بطلبات أو مخزون ولا يمكن حذفه.",
+      "orderNotFound": "هذا الطلب غير موجود.",
+      "orderAlreadyRefunded": "تم استرداد هذا الطلب بالفعل.",
+      "orderNotRefundable": "لا يمكن استرداد هذا الطلب.",
+      "inventoryNotFound": "عنصر المخزون هذا غير موجود.",
+      "customerRequired": "يمكن تطبيق تعديلات الولاء على حسابات العملاء فقط.",
+      "insufficientPoints": "ليست لدى العميل نقاط كافية لهذا الخصم."
+    },
+    "navigation": {
+      "backToItems": "كل عناصر المتجر"
     }
   }
 }

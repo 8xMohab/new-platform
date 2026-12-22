@@ -49,6 +49,16 @@ export async function requireAuth(event: H3Event): Promise<AuthUser> {
   return user
 }
 
+export async function requireStaff(event: H3Event): Promise<AuthUser> {
+  const user = await requireAuth(event)
+
+  if (!user.staff) {
+    throwApiError(403, 'AUTH_FORBIDDEN')
+  }
+
+  return user
+}
+
 export async function requirePermission(
   event: H3Event,
   permission: Permission,
@@ -58,6 +68,19 @@ export async function requirePermission(
   // Ordinary permissions are assigned to staff accounts through roles; a
   // customer account must never gain admin API access through stray role data.
   assertPermission(user, permission)
+
+  return user
+}
+
+export async function requireAnyPermission(
+  event: H3Event,
+  permissions: Permission[],
+): Promise<AuthUser> {
+  const user = await requireAuth(event)
+
+  if (!permissions.some((permission) => hasPermission(user, permission))) {
+    throwApiError(403, 'AUTH_FORBIDDEN')
+  }
 
   return user
 }

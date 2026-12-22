@@ -39,6 +39,11 @@ export function useAppNavigation() {
       ],
     },
     item('navigation.items.shop', '/shop', 'i-lucide-shopping-bag'),
+    item(
+      'navigation.items.shopOrders',
+      '/shop/orders',
+      'i-lucide-receipt-text',
+    ),
     item('navigation.items.account', '/account', 'i-lucide-user-round'),
   ])
 
@@ -190,14 +195,72 @@ export function useAppNavigation() {
       })
     }
 
-    if (can('shop_items_read') || can('shop_orders_read')) {
+    const loyalty: NavigationItem[] = []
+
+    if (
+      can('shop_items_read') ||
+      can('shop_items_create') ||
+      can('shop_orders_read') ||
+      can('user_inventory_read') ||
+      can('user_transactions_read') ||
+      can('loyalty_transactions_adjust')
+    ) {
+      loyalty.push(
+        item('navigation.items.shop', '/admin/shop', 'i-lucide-store'),
+      )
+    }
+
+    if (can('shop_items_read')) {
+      loyalty.push(
+        item(
+          'navigation.items.shopItems',
+          '/admin/shop/items',
+          'i-lucide-gift',
+        ),
+        item(
+          'navigation.items.shopStock',
+          '/admin/shop/stock',
+          'i-lucide-warehouse',
+        ),
+      )
+    }
+
+    if (can('shop_orders_read')) {
+      loyalty.push(
+        item(
+          'navigation.items.shopOrders',
+          '/admin/shop/orders',
+          'i-lucide-receipt-text',
+        ),
+      )
+    }
+
+    if (can('user_inventory_read')) {
+      loyalty.push(
+        item(
+          'navigation.items.shopInventory',
+          '/admin/shop/inventory',
+          'i-lucide-package-check',
+        ),
+      )
+    }
+
+    if (can('user_transactions_read') || can('loyalty_transactions_adjust')) {
+      loyalty.push(
+        item(
+          'navigation.items.shopTransactions',
+          '/admin/shop/transactions',
+          'i-lucide-book-open-text',
+        ),
+      )
+    }
+
+    if (loyalty.length) {
       groups.push({
         label: t('navigation.groups.loyalty'),
         icon: 'i-lucide-gift',
         defaultOpen: true,
-        children: [
-          item('navigation.items.shop', '/admin/shop', 'i-lucide-store'),
-        ],
+        children: loyalty,
       })
     }
 

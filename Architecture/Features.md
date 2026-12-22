@@ -609,6 +609,15 @@ Customers can access:
 - Purchased rewards and inventory.
     
 - Order history.
+
+### Profile management
+
+Both staff and customers can view and update their own profile at `/account/profile`. The profile is reachable from the sidebar Settings category (alongside the theme and language switchers), the top-bar profile menu, the account overview, and (for staff) the administrative dashboard.
+
+- All users can change their full name. Staff can also change their job title and choose a profile picture from the shared media library; customers cannot set a profile picture.
+- Email and phone numbers are normalized and unique across users. Changing an email address or phone number requires a verification code sent for the new identifier before the change is applied; the current identifier remains active until verification succeeds. OTP delivery follows the existing authentication channel rules (email goes to the new address, while phone OTPs are delivered through the configured test email recipient because SMS is not implemented yet).
+- Successful identifier-change verification updates the account and session but does not mark the email or phone as genuinely verified; verification state remains separate from OTP delivery.
+- Profile updates are available to any authenticated active user and do not require administrative permissions.
     
 
 ### Authentication requirements
@@ -646,7 +655,7 @@ In non-development environments, all public API endpoints are protected by slidi
 - OTP requests for login and claims have a server-enforced **two-minute resend cooldown** for the same purpose, channel, and identifier. Attempts inside the cooldown return `429 AUTH_OTP_RESEND_COOLDOWN` with `Retry-After`, `data.retryAfterSeconds`, and `resendAfterSeconds: 120` on successful issuance. Successful OTP verification clears the cooldown. Login and claim OTP UIs show a resend countdown while the button is disabled.
 - Login and claim OTP request/verification endpoints have per-IP limits; verification endpoints additionally limit per identifier/phone. OTP challenges retain their five-attempt maximum.
 - Product verification applies a general per-IP attempt limiter plus failed-attempt limits per IP and per IP+segment. Ten failed attempts for the same IP and segment lock out that pair for ten minutes; successful verification resets the segment failure counter. Every non-rate-limited verification attempt, including failures, is still recorded.
-- Public read endpoints (products, reviews, categories, verification info, and session lookup) apply per-IP limits to every public route; admin and authenticated notification APIs are outside the public limiter.
+- Public read endpoints (products, reviews, categories, verification info, and session lookup) apply per-IP limits to every public route; admin, notification, and profile APIs are outside the public limiter. Profile identifier-change OTP requests/verification have their own per-IP and per-identifier limits.
 - Rate-limit buckets are in-memory and stored on `globalThis` so development reloads retain state; a multi-instance production deployment should replace the bucket store with a shared store (for example Redis or Durable Objects).
 
 ## 10. Reviews & Editorial Content
@@ -702,7 +711,7 @@ Editorial content is stored as Markdown in PostgreSQL and edited with the Nuxt U
 - Review Markdown, titles, slugs, and descriptions are edited on the admin review pages under `reviews_update` using the same server-rendered Markdown approach as products.
 - Staff with `reviews_update` can open a published review's administrative edit page from a pen control on the public review page.
 
-Media assets are stored in Cloudflare R2 through the shared media library. Staff with the media permissions can upload images, edit titles and alt text, and copy URLs from `/admin/media`. Editors select product images and review cover images through the media picker. Public product and review views render the resolved image URL and alt text; deleting an image still referenced by a product or review is blocked.
+Media assets are stored in Cloudflare R2 through the shared media library. Staff with the media permissions can upload images, edit titles and alt text, and copy URLs from `/admin/media`. Editors select product images and review cover images through the media picker, and staff can select or upload a profile picture from their profile page (staff only). Public product and review views render the resolved image URL and alt text; deleting an image still referenced by a product, review, or staff profile picture is blocked.
 
 The editorial system should keep review content and transactional business data appropriately separated.
 
@@ -968,6 +977,16 @@ Available points are calculated from earned points, redeemed points, and adjustm
 
 Any stored balance must remain consistent with the transaction ledger.
 
+### Implemented shop behavior
+
+- Active shop items are public with active-locale → English translation fallback, resolved media-library images, points pricing, stock availability, and optional redemption instructions. Archived/inactive/discontinued items are hidden from public listing and detail endpoints.
+- Shop item images use `shop_items.image_media_id` with media-library deletion protection; legacy `image_url` remains a fallback.
+- Redemption is one atomic transaction: lock item and customer, reject staff and non-active customers, enforce active status, tracked stock, and sufficient points, decrement tracked stock, deduct points, create a completed shop order, issue user inventory with a redemption code, record a `shop_purchase` debit ledger entry, and create a `shop.order_created` notification. Unlimited stock is represented by `stock = NULL`.
+- Customers can mark an available inventory reward as redeemed once; ownership is enforced and non-available rewards reject with `INVENTORY_NOT_AVAILABLE`.
+- Staff with `shop_orders_refund` can refund pending/completed orders atomically: mark the order refunded, return points, restock tracked items by one, revoke the order's inventory rows, record a `shop_refund` credit ledger entry, and create a `shop.order_refunded` notification. Already refunded orders are rejected and cancelled orders cannot be refunded.
+- Staff with `loyalty_transactions_adjust` can record manual credit/debit adjustments for customer accounts only; debits cannot exceed the customer's available points. Balance updates and ledger rows are committed atomically.
+- Staff with `user_inventory_update` can update inventory status, redemption code, and expiry date. Customers and staff only read their permitted scopes.
+
 ## 14. Notifications
 
 The platform supports user notifications.
@@ -1075,6 +1094,8 @@ Examples include:
 - Managing shop items.
     
 - Reading orders and inventory.
+    
+- Updating customer inventory.
     
 - Adjusting loyalty transactions.
     

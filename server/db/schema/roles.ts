@@ -85,6 +85,9 @@ const permissionColumns = {
   shopOrdersRefund: boolean('shop_orders_refund').notNull().default(false),
 
   userInventoryRead: boolean('user_inventory_read').notNull().default(false),
+  userInventoryUpdate: boolean('user_inventory_update')
+    .notNull()
+    .default(false),
   userTransactionsRead: boolean('user_transactions_read')
     .notNull()
     .default(false),

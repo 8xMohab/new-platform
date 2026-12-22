@@ -102,10 +102,62 @@ const groups = computed<DashboardGroup[]>(() => {
       : null,
   ])
 
+  const canAccessShop =
+    can('shop_items_read') ||
+    can('shop_items_create') ||
+    can('shop_items_update') ||
+    can('shop_items_archive') ||
+    can('shop_items_delete') ||
+    can('shop_orders_read') ||
+    can('shop_orders_refund') ||
+    can('user_inventory_read') ||
+    can('user_inventory_update') ||
+    can('user_transactions_read') ||
+    can('loyalty_transactions_adjust')
+
   add('loyalty', [
-    can('shop_items_read') || can('shop_orders_read')
+    canAccessShop
       ? { key: 'shop', to: '/admin/shop', icon: 'i-lucide-store' }
       : null,
+    can('shop_items_read')
+      ? { key: 'shopItems', to: '/admin/shop/items', icon: 'i-lucide-gift' }
+      : null,
+    can('shop_orders_read')
+      ? {
+          key: 'shopOrders',
+          to: '/admin/shop/orders',
+          icon: 'i-lucide-receipt-text',
+        }
+      : null,
+    can('user_inventory_read')
+      ? {
+          key: 'shopInventory',
+          to: '/admin/shop/inventory',
+          icon: 'i-lucide-package-check',
+        }
+      : null,
+    can('user_transactions_read') || can('loyalty_transactions_adjust')
+      ? {
+          key: 'shopTransactions',
+          to: '/admin/shop/transactions',
+          icon: 'i-lucide-book-open-text',
+        }
+      : null,
+    can('shop_items_read')
+      ? {
+          key: 'shopStock',
+          to: '/admin/shop/stock',
+          icon: 'i-lucide-warehouse',
+        }
+      : null,
+  ])
+
+  add('settings', [
+    {
+      key: 'profile',
+      to: '/account/profile',
+      icon: 'i-lucide-user-pen',
+    },
   ])
 
   return result

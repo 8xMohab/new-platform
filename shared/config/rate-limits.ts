@@ -27,6 +27,11 @@ export const rateLimitConfig = {
   claimVerifyOtpIp: { limit: 30, windowSeconds: 900 },
   claimVerifyOtpPhone: { limit: 10, windowSeconds: 900 },
 
+  // Profile identifier-change OTP requests and verification.
+  profileRequestOtpIp: { limit: 10, windowSeconds: 900 },
+  profileVerifyOtpIp: { limit: 30, windowSeconds: 900 },
+  profileVerifyOtpIdentifier: { limit: 10, windowSeconds: 900 },
+
   // Product verification requests and failed-code lockout.
   verifyInfoIp: { limit: 60, windowSeconds: 60 },
   verifyAttemptIp: { limit: 60, windowSeconds: 60 },

@@ -71,6 +71,20 @@
       "when": 1797818031594,
       "tag": "0009_media_management",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797901053077,
+      "tag": "0010_profile_avatars",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797909710897,
+      "tag": "0011_shop_and_inventory",
+      "breakpoints": true
     }
   ]
 }
