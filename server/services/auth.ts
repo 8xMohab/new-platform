@@ -39,7 +39,7 @@ function toAuthUser({ user, role, avatarMedia }: UserWithRole): AuthUser {
     status: user.status,
     registrationStatus: user.registrationStatus,
     fullName: user.fullName,
-    email: user.email,
+    email: user.staff ? user.email : null,
     phone: user.phone,
     avatarUrl: avatarMedia ? buildMediaUrl(avatarMedia.key) : user.avatarUrl,
     avatarAlt: avatarMedia?.alt ?? null,

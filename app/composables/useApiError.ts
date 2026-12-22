@@ -38,6 +38,7 @@ const errorKeys = {
   USERS_EMAIL_TAKEN: 'users.errors.emailTaken',
   USERS_HAS_RECORDS: 'users.errors.hasRecords',
   USERS_CUSTOMER_ROLE: 'users.errors.customerRole',
+  USERS_CUSTOMER_EMAIL: 'users.errors.customerEmail',
   USERS_SELF_DELETE: 'users.errors.selfDelete',
   USERS_SELF_STATUS: 'users.errors.selfStatus',
   PROFILE_IDENTIFIER_INVALID: 'profile.errors.identifierInvalid',

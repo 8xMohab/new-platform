@@ -133,18 +133,27 @@ const contactItems = computed(() => {
     return []
   }
 
-  return [
-    {
+  const items: {
+    channel: ContactChannel
+    value: string | null
+    verified: boolean
+  }[] = []
+
+  if (profile.value.staff) {
+    items.push({
       channel: 'email' as const,
       value: profile.value.email,
       verified: profile.value.emailVerified,
-    },
-    {
-      channel: 'phone' as const,
-      value: profile.value.phone,
-      verified: profile.value.phoneVerified,
-    },
-  ]
+    })
+  }
+
+  items.push({
+    channel: 'phone' as const,
+    value: profile.value.phone,
+    verified: profile.value.phoneVerified,
+  })
+
+  return items
 })
 
 function contactLabel(channel: ContactChannel): string {
@@ -508,7 +517,13 @@ useSeoMeta({
         {{ t('profile.sections.contact.title') }}
       </h2>
       <p class="mt-1 max-w-2xl text-sm leading-6 text-muted">
-        {{ t('profile.sections.contact.description') }}
+        {{
+          t(
+            profile.staff
+              ? 'profile.sections.contact.description'
+              : 'profile.sections.contact.descriptionPhoneOnly',
+          )
+        }}
       </p>
 
       <div class="mt-4 grid gap-4 md:grid-cols-2">

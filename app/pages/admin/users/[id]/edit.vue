@@ -182,16 +182,31 @@ async function save() {
 
   if (canEditProfile.value) {
     const trimmedFullName = fullName.value.trim()
-    const trimmedEmail = email.value.trim()
 
-    if (!trimmedFullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      errorMessage.value = t('users.form.invalid')
+    if (!trimmedFullName) {
+      errorMessage.value = t(
+        targetUser.value?.staff
+          ? 'users.form.invalid'
+          : 'users.form.invalidCustomer',
+      )
 
       return
     }
 
     body.fullName = trimmedFullName
-    body.email = trimmedEmail
+
+    if (targetUser.value?.staff) {
+      const trimmedEmail = email.value.trim()
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        errorMessage.value = t('users.form.invalid')
+
+        return
+      }
+
+      body.email = trimmedEmail
+    }
+
     body.jobTitle = jobTitle.value.trim() || null
   }
 
@@ -277,7 +292,11 @@ useSeoMeta({
               />
             </UFormField>
 
-            <UFormField :label="t('users.fields.email')" name="email">
+            <UFormField
+              v-if="targetUser.staff"
+              :label="t('users.fields.email')"
+              name="email"
+            >
               <UInput
                 v-model="email"
                 type="email"

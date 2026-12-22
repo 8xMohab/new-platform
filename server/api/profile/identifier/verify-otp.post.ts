@@ -20,6 +20,11 @@ export default defineEventHandler(async (event) => {
     event,
     verifyProfileIdentifierSchema.parse,
   )
+
+  if (body.channel === 'email' && !actor.staff) {
+    throwApiError(403, 'AUTH_FORBIDDEN')
+  }
+
   const identifier = normalizeProfileIdentifier(body.channel, body.identifier)
 
   if (!identifier) {
@@ -52,5 +57,5 @@ export default defineEventHandler(async (event) => {
     throwApiError(400, 'AUTH_OTP_INVALID')
   }
 
-  return applyProfileIdentifierChange(actor.id, body.channel, identifier)
+  return applyProfileIdentifierChange(actor.id, body.channel, identifier, actor)
 })

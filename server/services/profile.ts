@@ -29,8 +29,8 @@ function toUserProfile({ user, role, avatarMedia }: ProfileRow): UserProfile {
     registrationStatus: user.registrationStatus,
     fullName: user.fullName,
     jobTitle: user.jobTitle,
-    email: user.email,
-    emailVerified: user.emailVerified,
+    email: user.staff ? user.email : null,
+    emailVerified: user.staff ? user.emailVerified : false,
     phone: user.phone,
     phoneVerified: user.phoneVerified,
     availablePoints: user.availablePoints,
@@ -136,6 +136,10 @@ export async function prepareProfileIdentifierChange(
   channel: LoginChannel,
   rawIdentifier: string,
 ): Promise<string> {
+  if (channel === 'email' && !actor.staff) {
+    throwApiError(403, 'AUTH_FORBIDDEN')
+  }
+
   const identifier = normalizeProfileIdentifier(channel, rawIdentifier)
 
   if (!identifier) {
@@ -166,7 +170,12 @@ export async function applyProfileIdentifierChange(
   userId: string,
   channel: LoginChannel,
   rawIdentifier: string,
+  actor?: Pick<AuthUser, 'staff'>,
 ): Promise<UserProfile> {
+  if (channel === 'email' && actor && !actor.staff) {
+    throwApiError(403, 'AUTH_FORBIDDEN')
+  }
+
   const identifier = normalizeProfileIdentifier(channel, rawIdentifier)
 
   if (!identifier) {
@@ -184,6 +193,10 @@ export async function applyProfileIdentifierChange(
 
       if (!target) {
         throwApiError(404, 'USERS_NOT_FOUND')
+      }
+
+      if (channel === 'email' && !target.staff) {
+        throwApiError(403, 'AUTH_FORBIDDEN')
       }
 
       const current = channel === 'email' ? target.email : target.phone

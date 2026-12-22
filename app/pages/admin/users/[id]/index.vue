@@ -219,7 +219,7 @@ useSeoMeta({
         </h2>
 
         <dl class="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
+          <div v-if="user.staff">
             <dt class="text-xs font-medium text-muted uppercase">
               {{ t('users.fields.email') }}
             </dt>

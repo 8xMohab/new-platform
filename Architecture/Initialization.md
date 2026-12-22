@@ -364,7 +364,7 @@ Implement the authentication flow with OTP delivery separated from account looku
 - Sessions are sealed cookies managed by `nuxt-auth-utils`.
 - Protected routes preserve the requested internal path and return the user there after login.
 - Login is available at `/login`; there is no `/register` route.
-- Email/phone changes require OTP verification for the new identifier through the profile endpoints, and phone numbers are globally unique across staff and customers. Staff phone numbers are locked to the employee account and rejected by customer claim/loyalty earning flows.
+- Staff email/phone changes and customer phone changes require OTP verification for the new identifier through the profile endpoints, and phone numbers are globally unique across staff and customers. Customers use only a phone credential and cannot set or change an email address. Staff phone numbers are locked to the employee account and rejected by customer claim/loyalty earning flows.
 - Login, claim, and profile identifier-change OTP flows are protected by sliding-window rate limiting in non-development environments; `NODE_ENV=development` disables all rate limiters and the two-minute OTP resend cooldown (see `shared/config/rate-limits.ts`, `server/utils/rate-limit.ts`, and `server/middleware/public-rate-limit.ts`).
 
 Do not mark an email or phone number as genuinely verified simply because a user entered it or received an OTP. Keep verification state separate from successful authentication.

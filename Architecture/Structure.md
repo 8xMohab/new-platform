@@ -57,7 +57,7 @@ Items are created and managed within their parent batch. There is no separate gl
 - `pages/admin/users/index.vue` — Users listing with search, account-type/status/role filters, and permission-gated status changes.
 - `pages/admin/users/create.vue` — Create a staff account with email, full name, optional job title, and optional role assignment.
 - `pages/admin/users/[id]/index.vue` — User details, account information, verification flags, role/access information, loyalty balance, and edit/delete actions.
-- `pages/admin/users/[id]/edit.vue` — Edit full name, job title, role assignment, and account status with hierarchy checks. Email changes for the user's own account use the OTP-validated profile flow; phone is not editable here and is managed only through `/account/profile`.
+- `pages/admin/users/[id]/edit.vue` — Edit full name, job title, role assignment, and account status with hierarchy checks. The email field is shown only for staff accounts; customer email creation/change is rejected. Phone is not editable here and is managed only through `/account/profile`.
 - `pages/admin/users/[id]/transactions.vue` — View the user's loyalty transaction history. **Planned**.
 - `pages/admin/users/[id]/inventory.vue` — View rewards and items owned by the user. **Planned**.
 - `pages/admin/users/[id]/notifications.vue` — View notifications sent to the user. **Planned**.
@@ -149,7 +149,7 @@ Items are created and managed within their parent batch. There is no separate gl
 
 - `pages/notifications.vue` — In-app notification inbox with localized notification text (claim confirmation, shop order created/refunded, announcements), seen state, mark-as-seen, and mark-all-seen actions.
 - `pages/account/index.vue` — Account overview with welcome message, loyalty points balance, phone, registration status, and shortcuts to profile, shop, orders, inventory, and points history.
-- `pages/account/profile.vue` — View and update personal information; all users can update full name; staff can update job title and choose/upload a media-library profile picture; changing email or phone uses OTP verification for the new identifier and refreshes the session.
+- `pages/account/profile.vue` — View and update personal information; all users can update full name; staff can update job title and choose/upload a media-library profile picture; staff can change email or phone and customers can change phone through OTP verification for the new identifier, refreshing the session. Customers see and manage only their phone contact, never an email field.
 - `pages/account/inventory.vue` — View purchased rewards, redemption codes/instructions, statuses, expiry dates, and mark available rewards as redeemed.
 - `pages/account/transactions.vue` — Personal loyalty points ledger with balance, directions, types, references, and descriptions.
 - `pages/account/claims.vue` — View product units successfully claimed by the customer. **Planned**.

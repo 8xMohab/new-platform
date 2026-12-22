@@ -121,11 +121,11 @@ Permission columns on `roles` mirror the centralized registry in `shared/permiss
 Constraints:
 - A staff user (`staff = true`) must have an `email`.
 - A customer (`staff = false`) must have a `phone`.
-- The secondary identifier is optional for either kind of user.
+- Staff phone numbers are optional; customers use their phone number as their only credential and cannot set an email address. Customer email changes are rejected by profile and admin APIs (`USERS_CUSTOMER_EMAIL`), and customer accounts never authenticate by email. The nullable `email` column may retain legacy customer values, but customer profile/session/admin responses expose `email: null` and ignore those values.
 - A customer cannot have a `role_id` (`staff` must be true when `role_id` is set).
 - Email and phone are unique when present.
 
-Profile self-service updates `full_name` for all active users; staff may also update `job_title` and `avatar_media_id`. Changing `email` or `phone` requires an OTP challenge bound to the requesting user and new identifier; the new value is applied only after verification and remains unique across users. OTP verification for login or identifier changes does not set `email_verified`/`phone_verified`; those verification flags remain separate from authentication and currently default to `false`.
+Profile self-service updates `full_name` for all active users; staff may also update `job_title` and `avatar_media_id`. Staff can change `email` or `phone` through an OTP challenge bound to the requesting user and new identifier; the new value is applied only after verification and remains unique across users. Customers can change only `phone` through the same OTP-validated flow and cannot add or change email through profile or admin APIs. OTP verification for login or identifier changes does not set `email_verified`/`phone_verified`; those verification flags remain separate from authentication and currently default to `false`.
 
 `phone` is globally unique across staff and customers (`users_phone_unique`); normalized Saudi numbers are used for all writes. A phone attached to a staff account is locked to that employee account and cannot be used for a customer claim/loyalty earning (`CLAIMS_PHONE_UNAVAILABLE`), shop redemption, or manual loyalty adjustment. Staff phone changes use the OTP-validated profile identifier flow; the admin user edit API/UI does not modify `phone`.
 

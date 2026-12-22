@@ -105,7 +105,7 @@ function assertCanAssignRole(actor: AuthUser, role: RoleRow): void {
 function toAdminUser({ user, role }: UserWithRole): AdminUser {
   return {
     id: user.id,
-    email: user.email,
+    email: user.staff ? user.email : null,
     phone: user.phone,
     fullName: user.fullName,
     jobTitle: user.jobTitle,
@@ -284,6 +284,10 @@ export async function updateAdminUser(
 
       if (!profileChanged && !roleChanged && !statusChanged) {
         return
+      }
+
+      if (!targetUser.staff && input.email !== undefined) {
+        throwApiError(400, 'USERS_CUSTOMER_EMAIL')
       }
 
       if (targetUser.id === actor.id && nextStatus !== 'active') {

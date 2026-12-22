@@ -393,7 +393,8 @@
       "deleted": "User deleted."
     },
     "form": {
-      "invalid": "Enter a full name and valid email address."
+      "invalid": "Enter a full name and valid email address.",
+      "invalidCustomer": "Enter a full name."
     },
     "errors": {
       "notFound": "This user does not exist.",
@@ -401,7 +402,8 @@
       "hasRecords": "This user has related history and cannot be deleted.",
       "customerRole": "Customer accounts cannot be assigned roles.",
       "selfDelete": "You cannot delete your own account.",
-      "selfStatus": "You cannot suspend or disable your own account."
+      "selfStatus": "You cannot suspend or disable your own account.",
+      "customerEmail": "Customer accounts cannot use an email address; customers use their phone number."
     }
   },
   "products": {
@@ -1742,7 +1744,8 @@
       },
       "contact": {
         "title": "Contact details",
-        "description": "Changing your email address or phone number requires verifying the new identifier first."
+        "description": "Changing your email address or phone number requires verifying the new identifier first.",
+        "descriptionPhoneOnly": "Customers sign in and earn loyalty with their phone number only. Changing your phone number requires verifying the new number first."
       }
     },
     "fields": {
