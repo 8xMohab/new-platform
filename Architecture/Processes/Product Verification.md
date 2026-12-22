@@ -224,7 +224,7 @@ The server returns JSON containing each segment's public QR URL, an SVG QR image
 
 The browser bundles the response into a ZIP archive. Each segment folder contains `qr.svg`, `security-codes.csv`, and `manifest.json`. The item export contains all segments under one item archive. The CSV includes segment ID, unit number, code slot, security code, QR URL, key version, and algorithm version.
 
-The QR URL currently uses the origin of the administrative API request. Use a configured public site URL once deployment domains are introduced so QR codes always target the public verification site.
+The QR URL uses `PUBLIC_SITE_URL` when configured (preserving any optional base path); when unset, it falls back to the origin of the incoming administrative API request. Exports are generated server-side and bundled into ZIP archives in the browser.
 
 ---
 
@@ -282,37 +282,18 @@ The replacement code still resolves to physical unit `120`.
 
 Administrative replacement accepts the printed security code as input and resolves it to the physical unit (including an active earlier replacement code). Inputs resolve distinctly: malformed, unassigned, or out-of-range codes are invalid security codes; previously active codes that were replaced or revoked are revoked security codes; deactivated segments are revoked/inactive segments. Batch replacement accepts a text/CSV file with one security code per line; blank lines and `//` or `#` comments are ignored and hyphens/spaces inside codes are optional. A template can be downloaded and the per-line results (input code, resolved unit, replacement code, reserve slot, error) can be downloaded as CSV.
 
-### Important data-model requirement
+### Reserve-code assignment model
 
-The existing models need a way to track reserve-code assignments.
-
-Add a `code_assignments` entity or an equivalent structure to the data model before implementing replacements.
-
-It must record:
-
-- Segment.
-    
-- Code slot number.
-    
-- Physical unit number.
-    
-- Assignment status.
-    
-- Creation timestamp.
-    
+Reserve-code assignments are implemented in the `code_assignments` table documented in `../Data Model.md` (`id`, `segment_id`, `code_slot`, `unit_number`, `status` active/revoked, `created_at`, `created_by`, nullable `revoked_at`, `revoked_by`; unique `(segment_id, code_slot)` and unique active `(segment_id, unit_number)`).
 
 Enforce that:
 
 - A code slot can only be assigned once.
-    
 - A physical unit can have only one active security code at a time.
-    
 - Previously invalidated codes cannot become active again accidentally.
-    
+- Revoked assignments remain as history and are never reactivated.
 
-The original code can be represented by the default mapping between original code slots and physical unit numbers. Reserve assignments must be explicitly tracked.
-
-Do not simply decrypt a reserve code and assume its decrypted number is the physical unit number.
+The original code slots map directly to physical unit numbers by default. Reserve assignments are tracked explicitly; verification resolves only the active assignment for a physical unit and never assumes the decrypted reserve slot is the unit number.
 
 ---
 
@@ -381,7 +362,7 @@ POST /api/verify/:segmentId
 12. Return the appropriate result, including whether the unit is already claimed and its successful scan count and scan dates.
     
 
-All verification attempts should be recorded, including unsuccessful attempts.
+All verification attempts that pass rate limiting are recorded, including unsuccessful attempts. Rate-limited requests are rejected before verification and are not recorded.
 
 ### Verification outcomes
 
@@ -416,6 +397,20 @@ The verification result escalates with the scan count:
 - More than 50 scans: error that the product might be original but the excessive scans suggest a fake product using a stolen code.
 
 Do not expose internal cryptographic details, code slot numbers, or other implementation information to customers.
+
+### Rate limiting and failed-attempt lockout
+
+Public verification endpoints are protected by the in-memory sliding-window limiter (`server/utils/rate-limit.ts`, configured in `shared/config/rate-limits.ts`, applied by `server/middleware/public-rate-limit.ts`):
+
+- General verification attempts: 60/min per IP.
+- Failed attempts: 10 failures per IP+segment per 10 minutes and 30 failures per IP per 10 minutes.
+- Successful verification resets the IP+segment failure bucket.
+- Blocked requests return `429 RATE_LIMITED` with `Retry-After`, `data.retryAfterSeconds`, and `X-RateLimit-*` headers.
+- All rate limiters are disabled when `NODE_ENV=development`; production/staging environments enforce them.
+
+### Claims rate limiting and OTP cooldown
+
+Claim request OTP is limited to 10 requests/15 minutes per IP; claim verify OTP is limited to 30 requests/15 minutes per IP and 10 requests/15 minutes per phone. Claim OTP resend has the same server-enforced two-minute cooldown as login OTP, returns `429 AUTH_OTP_RESEND_COOLDOWN` with `Retry-After`, and maintains a five-attempt OTP maximum.
 
 ---
 
@@ -491,7 +486,7 @@ POST /api/claims/verify-otp
 }
 ```
 
-The OTP challenge context is stored server-side; the client does not resubmit the security code when verifying the OTP.
+The OTP challenge context is stored server-side; the client does not resubmit the security code when verifying the OTP. Successful OTP verification clears the resend cooldown, and OTP emails are localized from `auth.otpEmail`; development logs codes.
 
 ---
 

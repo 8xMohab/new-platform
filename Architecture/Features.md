@@ -93,6 +93,11 @@ A product can have one translation per supported locale. The same product must n
 
 Refer to `Data Model.md` for the product schema and translation relationships.
 
+#### Current implementation
+
+- Public catalogue: active products with ten-item infinite scroll and product details are implemented, including media-library images, categories, rendered Markdown content, and latest-three review suggestions. Public search and category filtering are not implemented yet.
+- Admin: the permission-aware searchable product card list and translation/content/image edit page are implemented. Product creation, product detail with associated batches, archiving, category assignment from the product form, server-side list filters, and pagination are not implemented yet.
+
 ## 3. Production & Batch Management
 
 ### Batches
@@ -103,7 +108,7 @@ A batch can contain multiple items, and each item references one product.
 
 An archived batch is read-only. Products can only be added to active batches, and only active products can be added. Items in an archived batch cannot be deleted.
 
-A batch can have a localized label. Its batch number and operational data are language-independent.
+A batch has a plain text label and a unique batch number; batch translations are deferred (there is no batch translation table in the current schema).
 
 ### Items
 
@@ -129,6 +134,8 @@ An item can be deleted by staff with the `batches_update` permission only when n
 An item can be divided into multiple segments.
 
 When a product is added to a batch, its item is divided automatically. The quantity is split into segments of at most the maximum segment size, so only the last segment can be smaller. The item and its segments are created together.
+
+Current implementation: batch creation, batch detail with item/segment counts, and adding products to active batches with automatic segment splitting are implemented. Editing/archiving batch metadata, batch-list filters/pagination, and localized batch labels are not implemented yet.
 
 A segment is a technical subdivision of an item used for QR-code and security-code generation.
 
@@ -179,6 +186,8 @@ For example:
 The code quantity must always be an integer, rounded up using `Math.ceil()`.
 
 Every integer in the resulting range must represent an allocated code slot. No undefined or unused gaps are permitted.
+
+Current implementation: segment detail, exports, replacement, verification/claim/invalidation history, and segment deactivation are implemented. A global segments listing page is not implemented yet.
 
 ## 4. QR Codes & Security Codes
 
@@ -551,6 +560,8 @@ Preserve existing user data and claims when upgrading a provisional account.
 
 Phone numbers and email addresses must be normalized and unique when present.
 
+Current implementation: customers enter through successful claims as provisional accounts; staff are created administratively; there is no public self-registration route and no provisional-to-registered upgrade flow yet. Profile editing supports name/contact updates through OTP validation.
+
 ## 9. Users & Accounts
 
 The platform supports customers, editors, administrators, and other operational users.
@@ -615,8 +626,9 @@ Customers can access:
 Both staff and customers can view and update their own profile at `/account/profile`. The profile is reachable from the sidebar Settings category (alongside the theme and language switchers), the top-bar profile menu, the account overview, and (for staff) the administrative dashboard.
 
 - All users can change their full name. Staff can also change their job title and choose a profile picture from the shared media library; customers cannot set a profile picture.
-- Email and phone numbers are normalized and unique across users. Changing an email address or phone number requires a verification code sent for the new identifier before the change is applied; the current identifier remains active until verification succeeds. OTP delivery follows the existing authentication channel rules (email goes to the new address, while phone OTPs are delivered through the configured test email recipient because SMS is not implemented yet).
+- Email and phone numbers are normalized and unique across users. Changing an email address or phone number requires a verification code sent for the new identifier before the change is applied; the current identifier remains active until verification succeeds. OTP delivery follows the existing authentication channel rules (email goes to the new address, while phone OTPs go to `ROOT_USER_EMAIL` because SMS is not implemented yet).
 - Successful identifier-change verification updates the account and session but does not mark the email or phone as genuinely verified; verification state remains separate from OTP delivery.
+- Phone numbers are globally unique across staff and customers, and all writes normalize Saudi mobile numbers first. Staff phone numbers are optional and can only be added or changed through the OTP-validated profile flow (the admin user edit form does not expose phone). Once attached to a staff account, the phone is locked to that account: claim OTP request/verification rejects it with `409 CLAIMS_PHONE_UNAVAILABLE`, and staff accounts are also rejected from shop redemption and manual loyalty adjustments, so an employee phone cannot earn loyalty points.
 - Profile updates are available to any authenticated active user and do not require administrative permissions.
     
 
@@ -639,9 +651,9 @@ For the initial implementation:
     
 - Normalize identifiers before looking up users.
     
-- Development logs the OTP; production sends OTP codes by email through SMTP. Actual SMS delivery is not implemented, so phone OTPs are currently delivered by email.
+- Development logs the OTP; non-development builds send OTP codes by email through SMTP. Actual SMS delivery is not implemented, so phone OTPs are delivered by email.
     
-- Every OTP is currently redirected to the configured test recipient (`it.nrsen@gmail.com` by default) until real recipient delivery is enabled.
+- OTP emails go to the staff email address, or to `ROOT_USER_EMAIL` for phone-login and claim OTPs that have no email address.
     
 - A successful login preserves a safe internal redirect target so users return to the page they requested.
     
@@ -652,10 +664,10 @@ OTP authentication must not incorrectly mark an email address or phone number as
 
 In non-development environments, all public API endpoints are protected by sliding-window rate limiters implemented in `server/utils/rate-limit.ts`, applied by `server/middleware/public-rate-limit.ts` for every non-admin, non-authenticated `/api/` route. All public API limiters and the OTP resend cooldown are disabled when `NODE_ENV=development`; development OTP responses return `resendAfterSeconds: 0` and no rate-limit headers are emitted. Rules live in `shared/config/rate-limits.ts`. Requests are keyed by client IP (honoring forwarded client addresses) and, where applicable, by narrower subjects (OTP identifier/phone, failed verification segment, and so on). Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; blocked requests return `429 RATE_LIMITED` with `Retry-After` and `data.retryAfterSeconds`.
 
-- OTP requests for login and claims have a server-enforced **two-minute resend cooldown** for the same purpose, channel, and identifier. Attempts inside the cooldown return `429 AUTH_OTP_RESEND_COOLDOWN` with `Retry-After`, `data.retryAfterSeconds`, and `resendAfterSeconds: 120` on successful issuance. Successful OTP verification clears the cooldown. Login and claim OTP UIs show a resend countdown while the button is disabled.
-- Login and claim OTP request/verification endpoints have per-IP limits; verification endpoints additionally limit per identifier/phone. OTP challenges retain their five-attempt maximum.
+- OTP requests for login, claims, and profile identifier changes have a server-enforced **two-minute resend cooldown** for the same purpose, channel, and identifier. Attempts inside the cooldown return `429 AUTH_OTP_RESEND_COOLDOWN` with `Retry-After`, `data.retryAfterSeconds`, and `resendAfterSeconds: 120` on successful issuance. Successful OTP verification clears the cooldown. Login and claim OTP UIs show a resend countdown while the button is disabled.
+- Login and claim OTP request/verification endpoints have per-IP limits; verification endpoints additionally limit per identifier/phone. Profile identifier-change OTP requests/verification have their own per-IP and per-identifier limits. OTP challenges retain their five-attempt maximum.
 - Product verification applies a general per-IP attempt limiter plus failed-attempt limits per IP and per IP+segment. Ten failed attempts for the same IP and segment lock out that pair for ten minutes; successful verification resets the segment failure counter. Every non-rate-limited verification attempt, including failures, is still recorded.
-- Public read endpoints (products, reviews, categories, verification info, and session lookup) apply per-IP limits to every public route; admin, notification, and profile APIs are outside the public limiter. Profile identifier-change OTP requests/verification have their own per-IP and per-identifier limits.
+- Public read endpoints (products, reviews, categories, shop catalogue/items, verification info, and session lookup) apply per-IP limits to every public route; other public API paths receive a generic per-IP fallback rule. Admin, notification, and profile APIs are outside the public limiter.
 - Rate-limit buckets are in-memory and stored on `globalThis` so development reloads retain state; a multi-instance production deployment should replace the bucket store with a shared store (for example Redis or Durable Objects).
 
 ## 10. Reviews & Editorial Content
@@ -711,7 +723,7 @@ Editorial content is stored as Markdown in PostgreSQL and edited with the Nuxt U
 - Review Markdown, titles, slugs, and descriptions are edited on the admin review pages under `reviews_update` using the same server-rendered Markdown approach as products.
 - Staff with `reviews_update` can open a published review's administrative edit page from a pen control on the public review page.
 
-Media assets are stored in Cloudflare R2 through the shared media library. Staff with the media permissions can upload images, edit titles and alt text, and copy URLs from `/admin/media`. Editors select product images and review cover images through the media picker, and staff can select or upload a profile picture from their profile page (staff only). Public product and review views render the resolved image URL and alt text; deleting an image still referenced by a product, review, or staff profile picture is blocked.
+Media assets are stored in Cloudflare R2 through the shared media library. Staff with the media permissions can upload images, edit titles and alt text, and copy URLs from `/admin/media`. Editors select product images, review cover images, and shop item images through the media picker; staff can select or upload a profile picture from their profile page (staff only). Public product, review, and shop views render the resolved image URL and alt text; deleting an image still referenced by a product, review, shop item, or staff profile picture is blocked.
 
 The editorial system should keep review content and transactional business data appropriately separated.
 
@@ -837,10 +849,11 @@ The following entities require translations:
 |Entity|Localized fields|
 |---|---|
 |Products|Name, slug, description|
-|Batches|Label|
 |Reviews|Title, slug, description, editorial Markdown content|
 |Categories|Name, slug, description|
 |Shop items|Name, description, redemption instructions|
+
+Batch labels are currently plain text (`batches.label`); batch translation tables are deferred and not implemented.
 
 Each parent entity can have one translation per supported locale.
 
@@ -986,35 +999,28 @@ Any stored balance must remain consistent with the transaction ledger.
 - Staff with `shop_orders_refund` can refund pending/completed orders atomically: mark the order refunded, return points, restock tracked items by one, revoke the order's inventory rows, record a `shop_refund` credit ledger entry, and create a `shop.order_refunded` notification. Already refunded orders are rejected and cancelled orders cannot be refunded.
 - Staff with `loyalty_transactions_adjust` can record manual credit/debit adjustments for customer accounts only; debits cannot exceed the customer's available points. Balance updates and ledger rows are committed atomically.
 - Staff with `user_inventory_update` can update inventory status, redemption code, and expiry date. Customers and staff only read their permitted scopes.
+- The admin stock page shows current tracked stock and recent purchase/refund movements derived from completed/refunded shop orders; there is no separate stock-movement ledger table.
 
 ## 14. Notifications
 
-The platform supports user notifications.
+The platform supports in-app user notifications at `/notifications`, with a top-bar unread badge, mark-one-seen, and mark-all-seen actions.
 
-Users can view their notifications and whether they have been seen.
+Implemented notification types are registered in `shared/config/notifications.ts`:
 
-Notifications can later support:
+- `claim.created` — claim confirmation and awarded loyalty points (written in the claim transaction).
+- `shop.order_created` — completed reward redemption.
+- `shop.order_refunded` — refunded order and restored points.
+- `announcement` — localized administrative announcements resolved through announcement translations with English fallback.
 
-- Loyalty events.
-    
-- Claim confirmations.
-    
-- Order updates.
-    
-- Account events.
-    
-- Administrative announcements.
-    
+Notification messages are rendered in the user's active locale from the notification type and structured `data`; no localized sentence is stored in the `notifications` table. New notification types can be added without changing the notification schema. Email/SMS notification delivery is not implemented.
 
-Notifications are in-app; notification email/SMS delivery is not required in the initial implementation.
-
-Notification messages must be rendered in the user's active locale using the notification type and structured data.
-
-Administrative announcements are authored in the dashboard by staff with the announcement permissions. They target customers, staff, or everyone, carry localized titles, descriptions, and optional call-to-action labels with a shared CTA URL, and are delivered to each recipient's in-app notification inbox.
+Administrative announcements are authored in the dashboard by staff with `announcements_read`/`announcements_create`. They target customers, staff, or everyone, carry localized titles, descriptions, and optional call-to-action labels with a shared CTA URL, and are delivered to each recipient's in-app notification inbox.
 
 ## 15. Administrative Dashboard
 
 The admin dashboard is the operational control center.
+
+Current implementation: `pages/admin/index.vue` shows account status, role, and permission summary; permission-aware quick-access cards across Catalogue, Content, Production, Administration, Loyalty (shop overview/items/orders/inventory/transactions/stock), and Settings (profile); and category shortcut chips. The loyalty shop has its own statistics overview (`/admin/shop`). Global platform statistics, date-filtered reporting, and per-user activity subpages remain planned.
 
 It must provide access to:
 
@@ -1114,155 +1120,47 @@ The database permission model, TypeScript permission types, and predefined class
 
 Permission identifiers must remain language-independent. Permission labels displayed in the interface must be localized.
 
-## 17. Initial Implementation Priorities
+## 17. Implementation Status and Priorities
 
-Implement the platform incrementally in the following order.
+The platform is implemented incrementally in the following order.
 
-### Phase 1 — Infrastructure
+### Phase 1 — Infrastructure (Complete)
 
-- Environment validation.
-    
-- PostgreSQL connection.
-    
-- Drizzle ORM.
-    
-- Database schemas and migrations.
-    
-- ESLint and Prettier.
-    
-- Typechecking and build scripts.
-    
-- Custom commit script.
-    
-- Basic Nuxt UI layout.
-    
-- Nuxt i18n configuration.
-    
-- English and Arabic locale configuration.
-    
-- RTL/LTR support and locale-aware formatting.
-    
+- Environment validation (`server/utils/env.ts`), PostgreSQL connection, Drizzle ORM, domain schemas and migrations (`0000` through `0011`), ESLint/Prettier, typechecking, build and custom commit scripts, Nuxt UI layout, Nuxt i18n, English/Arabic locales, RTL/LTR support, and locale-aware formatting.
 
-### Phase 2 — Authentication & Authorization
+### Phase 2 — Authentication & Authorization (Complete)
 
-- Email login placeholder.
-    
-- Saudi phone login placeholder.
-    
-- User creation and lookup.
-    
-- Provisional and registered account handling.
-    
-- Classes and permissions.
-    
-- Server-side permission enforcement.
-    
-- Localized authentication and validation messages.
-    
+- Email OTP login for staff and Saudi phone OTP login for customers (no public registration route); user creation/lookup; provisional customer accounts created through claims; roles and permission classes; backend and frontend permission enforcement; hierarchy checks; profile management; rate limiting and OTP resend cooldown.
+- Remote staging deployment via `scripts/build-stage.sh` syncs local/remote repositories, installs locked dependencies, regenerates/applies migrations, builds, uploads and activates the standalone artifact, and restarts the systemd service.
 
-### Phase 3 — Product & Production Management
+### Phase 3 — Product & Production Management (Partially complete)
 
-- Product management.
-    
-- Product translations.
-    
-- Batch management.
-    
-- Batch translations.
-    
-- Batch items.
-    
-- Segment management.
-    
-- Production quantity validation.
-    
-- Localized administrative interfaces.
-    
+- Implemented: public product catalogue with infinite scroll and detail pages; product translations/content/image editing; batch list/create/detail and adding items with automatic segment generation; item detail, deletion, code exports, and segment deactivation; segment detail, code replacement (single/batch), verification/claim/invalidation history; localized administrative interfaces; verification/claim/invalidation listings.
+- Planned: admin product creation/detail/archive and category assignment; public product search and category filtering; batch editing/archival and list filters/pagination; item editing; global segments listing; batch label translations.
 
-### Phase 4 — Verification Engine
+### Phase 4 — Verification Engine (Complete)
 
-- Shared verification configuration.
-    
-- AES-FF1 integration.
-    
-- Segment-specific key derivation.
-    
-- Deterministic security-code generation.
-    
-- Printer exports.
-    
-- Reserve-code allocation and replacement.
-    
-- Public verification page.
-    
-- Verification history.
-    
-- Individual and segment-wide invalidation.
-    
-- Localized verification experience.
-    
+- Shared verification configuration, AES-FF1 via a vetted package, HKDF-SHA256 segment keys, deterministic code generation/decryption, printer exports, reserve-code assignment/replacement, public verification page with scan history and escalating warnings, verification history, individual unit invalidation, segment deactivation, and localized verification experience.
+- Abuse protection includes per-IP verification limits and failed-attempt lockouts (10 failures/10 min per IP+segment, 30 failures/10 min per IP), resetting the segment failure bucket on success.
 
-### Phase 5 — Claims & Loyalty
+### Phase 5 — Claims & Loyalty (Mostly complete)
 
-- Customer claim flow.
-    
-- Provisional user creation.
-    
-- Duplicate claim prevention.
-    
-- Loyalty transaction ledger.
-    
-- Points awarding.
-    
-- Localized claim and loyalty messages.
-    
+- Implemented: customer claim flow with phone OTP and two-minute resend cooldown, provisional customer creation, duplicate claim prevention, atomic loyalty transaction ledger and points snapshot, points awarding, customer shop orders/inventory/ledger pages, claim/order/refund notifications, and self-service profiles.
+- Planned: customer account claims page (`/account/claims`), admin user activity subpages, and provisional-to-registered account completion flow.
 
-### Phase 6 — Public Content
+### Phase 6 — Public Content (Complete)
 
-- Public product catalogue.
-    
-- Categories and category translations.
-    
-- Reviews and review translations.
-    
-- Localized public content routes.
-    
-- Database-backed Markdown product content and Nuxt UI editor.
-    
-- Cloudflare R2 media integration.
-    
+- Public catalogue, category and review pages with active-locale → English fallback, review search/category filtering, database-backed Markdown content rendered server-side with raw HTML disabled, inline admin/public editors, categories administration, announcements, and Cloudflare R2 media integration.
 
-### Phase 7 — Loyalty Shop
+### Phase 7 — Loyalty Shop (Complete)
 
-- Shop items and translations.
-    
-- Orders.
-    
-- Stock management.
-    
-- Customer inventory.
-    
-- Redemption flow.
-    
-- Refunds and loyalty transactions.
-    
-- Localized shop experience.
-    
+- Implemented: shop item CRUD/translations/media/pricing/stock status, public shop browsing/detail/checkout, atomic redemption with inventory codes and ledger entries, customer orders/inventory/transactions, admin overview/items/orders/refunds/inventory/transactions/manual adjustments/stock, and localized shop/notification/error messages.
+- Stock movements are derived from completed/refunded orders on the stock page; a separate stock-movement ledger table is not implemented.
 
-### Phase 8 — Administration & Reporting
+### Phase 8 — Administration & Reporting (Partially complete)
 
-- Dashboard statistics.
-    
-- Global verification and claim reporting.
-    
-- Invalidation management.
-    
-- User activity.
-    
-- Operational reporting.
-    
-- Complete English and Arabic administrative experience.
-    
+- Implemented: full RBAC role/user administration, permission-aware navigation/dashboard quick access, verifications/claims/invalidations listings and details, reviews/categories/announcements/media administration, loyalty shop administration and statistics, and thorough English/Arabic administrative UI.
+- Planned: global dashboard statistics/operational reporting, date-filtered reports, per-user transactions/inventory/notifications/claims subpages, and admin product create/detail/archive, batch/item edit, global segments listing, and public catalogue search/category filtering.
 
 ## 18. Source of Truth
 

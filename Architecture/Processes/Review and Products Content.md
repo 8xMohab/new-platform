@@ -33,11 +33,11 @@ Stores language-independent product information.
 | updated_at | Date | Required |
 | created_by | User ID | Required |
 | sku | String | Unique, required |
-| brand | Brand ID | Required |
-| category | Category ID | Required |
+| brand | String | Required (stored as text) |
 | status | Boolean | Default true (active) |
+| image_media_id | Media ID | Nullable; shared R2 media reference |
 
-Brand and category should reference their respective entities rather than storing arbitrary strings.
+Product categories are many-to-many through `product_categories (product_id, category_id)`; there is no single category column on `products`. Product images use the shared `media` table; products may also be linked through category forms. Product creation, detail, and archive screens are currently planned; the existing admin product edit screen edits translations, Markdown content, and image selection.
 
 ### `product_translations`
 
@@ -50,7 +50,7 @@ Stores localized product information and detailed Markdown content.
 | locale | String | Required |
 | name | String | Required |
 | slug | String | Required |
-| description | Text | Short description |
+| description | Text | Description text; public cards show an excerpt derived from it |
 | content | Text | Nullable Markdown |
 
 Constraints:
@@ -87,7 +87,8 @@ Stores language-independent article information and publication state.
 | created_by | User ID | Required |
 | updated_at | Date | Required |
 | updated_by | User ID | Required |
-| cover_image_url | String | Nullable |
+| cover_image_url | String | Nullable legacy external URL fallback |
+| cover_media_id | Media ID | Nullable; shared R2 cover image reference |
 | status | Enum | `draft`, `published`, `archived` (default `draft`) |
 | published_at | Date | Nullable |
 | published_by | User ID | Nullable |
@@ -141,11 +142,12 @@ Long-form content is stored as Markdown text on the translation row itself (`pro
 
 ### Content editing
 
-- **Admin product page (`/admin/products/[id]/edit`):** Staff with `products_update` edit each translation's name, slug, short description, and detailed Markdown content. Saving replaces the submitted translation set and stores normalized content on the translation rows.
-- **Public product page:** Staff with `products_update` see a pin icon on the detailed content section. It opens an inline rich editor for the resolved translation's Markdown only. Product metadata (name, slug, short description) is changed only on the admin product page.
+- **Admin product page (`/admin/products/[id]/edit`):** Staff with `products_update` edit each translation's name, slug, description, and detailed Markdown content, plus the media-library product image. Saving replaces the submitted translation set and stores normalized content on the translation rows. Product category associations are managed from the category create/edit screens.
+- **Public product page:** Staff with `products_update` see a pin icon on the detailed content section. It opens an inline rich editor for the resolved translation's Markdown only through `GET/PUT /api/admin/products/[id]/content`. Product metadata (name, slug, description, image) is changed only on the admin product page.
 - Both editor surfaces use the Nuxt UI rich editor (`UEditor` / `MarkdownEditor`), which reads and writes Markdown. They call server endpoints that enforce `products_update` and validate input with Zod.
-- **Admin review pages (`/admin/reviews/create`, `/admin/reviews/[id]/edit`):** Staff with `reviews_update` edit each translation's title, slug, short description, and Markdown content, together with the review's shared metadata, categories, and related products. Publishing and archiving are separate status actions protected by `reviews_update` and `reviews_archive`.
+- **Admin review pages (`/admin/reviews/create`, `/admin/reviews/[id]/edit`):** Staff with `reviews_update` edit each translation's title, slug, description, and Markdown content, together with the review's shared metadata, media-library cover image, categories, and related products. Publishing and archiving are separate status actions protected by `reviews_update` and `reviews_archive`.
 - **Public review page:** Staff with `reviews_update` see a pen control on the published review detail page that links to the review's administrative edit page (`/admin/reviews/[id]/edit`), where all translations, metadata, and relations are edited.
+- Product creation/detail/archive pages and public catalogue search/category filtering remain planned; product listing currently provides client-side search across SKU, brand, and translations.
 - Empty or whitespace-only product content is stored as `NULL`, which hides the detailed content section on public pages.
 - Review translation content is required and non-empty whenever that translation exists.
 
@@ -190,7 +192,7 @@ Draft and archived reviews must never be accessible through public endpoints, an
 8. Markdown content is stored on the translation row, keyed by the stable entity relationship, never by slug.
 9. Changing a slug must not require moving or renaming content.
 10. The database is the source of truth for publication, public visibility, and content.
-11. Draft and archived reviews, archived products, and archived categories must not be publicly accessible.
+11. Draft and archived reviews, archived products, and archived categories must not be publicly accessible. Product images and review covers resolve from media references (with legacy external URL fallback for review covers); deleting in-use media is blocked with `409 MEDIA_IN_USE`.
 12. When a translation is missing, resolve the active locale to English as the documented fallback and indicate the fallback in the interface rather than showing blank content.
 
 ---

@@ -1,5 +1,7 @@
 # Admin Search Bar
 
+> **Status:** illustrative design sketch only. No generic `SearchBar` component exists in the application yet. Current admin listings use Nuxt UI `UInput`/`USelect` search and filter controls directly (for example `/admin/media`, `/admin/reviews`, `/admin/shop/items`, `/admin/shop/orders`), with client-side or query-param filtering as documented in `Structure.md`.
+
 ```
 export interface SearchBarProps {
   filters: SearchFilter[]

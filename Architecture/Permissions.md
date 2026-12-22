@@ -19,7 +19,7 @@ The system must:
 
 ## 2. Permission Definitions — Single Source of Truth
 
-Create a centralized permission registry, for example:
+The centralized permission registry is:
 
 `shared/permissions.ts`
 
@@ -27,156 +27,28 @@ This registry is the authoritative definition of all permissions.
 
 Organize permissions by resource and action. Each permission should have a human-readable label for the class-management interface.
 
-Example:
+The authoritative registry is `shared/permissions.ts`. It currently defines these resources and actions:
 
-```ts
-export const permissionDefinitions = {
-  products: {
-    label: 'Products',
-    permissions: {
-      read: 'Read products',
-      create: 'Create products',
-      update: 'Update products',
-      archive: 'Archive products',
-      delete: 'Delete products',
-    },
-  },
-
-  batches: {
-    label: 'Batches',
-    permissions: {
-      read: 'Read batches',
-      create: 'Create batches',
-      update: 'Update batches',
-      archive: 'Archive batches',
-      delete: 'Delete batches',
-      generate_tokens: 'Generate tokens',
-    },
-  },
-
-  tokens: {
-    label: 'Tokens',
-    permissions: {
-      read: 'Read tokens',
-      revoke: 'Revoke tokens',
-    },
-  },
-
-  partners: {
-    label: 'Partners',
-    permissions: {
-      read: 'Read partners',
-      create: 'Create partners',
-      update: 'Update partners',
-      archive: 'Archive partners',
-      delete: 'Delete partners',
-    },
-  },
-
-  reviews: {
-    label: 'Reviews',
-    permissions: {
-      read: 'Read reviews',
-      create: 'Create reviews',
-      update: 'Update reviews',
-      archive: 'Archive reviews',
-      delete: 'Delete reviews',
-    },
-  },
-
-  users: {
-    label: 'Users',
-    permissions: {
-      read: 'Read users',
-      create: 'Create users',
-      update: 'Update users',
-      suspend: 'Suspend users',
-      delete: 'Delete users',
-      assign_role: 'Assign permission class',
-    },
-  },
-
-  roles: {
-    label: 'Roles',
-    permissions: {
-      read: 'Read roles',
-      create: 'Create roles',
-      update: 'Update roles',
-      delete: 'Delete roles',
-    },
-  },
-
-  categories: {
-    label: 'Categories',
-    permissions: {
-      read: 'Read categories',
-      create: 'Create categories',
-      update: 'Update categories',
-      archive: 'Archive categories',
-      delete: 'Delete categories',
-    },
-  },
-
-  announcements: {
-    label: 'Announcements',
-    permissions: {
-      read: 'Read announcements',
-      create: 'Send announcements',
-    },
-  },
-
-  media: {
-    label: 'Media',
-    permissions: {
-      read: 'Read media',
-      create: 'Upload media',
-      update: 'Update media',
-      delete: 'Delete media',
-    },
-  },
-
-  shop_items: {
-    label: 'Shop Items',
-    permissions: {
-      read: 'Read shop items',
-      create: 'Create shop items',
-      update: 'Update shop items',
-      archive: 'Archive shop items',
-      delete: 'Delete shop items',
-    },
-  },
-
-  shop_orders: {
-    label: 'Shop Orders',
-    permissions: {
-      read: 'Read shop orders',
-      refund: 'Refund shop orders',
-    },
-  },
-
-  user_inventory: {
-    label: 'User Inventory',
-    permissions: {
-      read: 'Read user inventory',
-    },
-  },
-
-  user_transactions: {
-    label: 'User Transactions',
-    permissions: {
-      read: 'Read user transactions',
-    },
-  },
-
-  loyalty_transactions: {
-    label: 'Loyalty Transactions',
-    permissions: {
-      adjust: 'Adjust loyalty transactions',
-    },
-  },
-} as const
+```text
+products: read, create, update, archive, delete
+batches: read, create, update, archive, delete, generate_tokens
+tokens: read, revoke
+verifications: read
+partners: read, create, update, archive, delete (reserved; no partner module yet)
+reviews: read, create, update, archive, delete
+users: read, create, update, suspend, delete, assign_role
+roles: read, create, update, delete
+categories: read, create, update, archive, delete
+announcements: read, create
+media: read, create, update, delete
+shop_items: read, create, update, archive, delete
+shop_orders: read, refund
+user_inventory: read, update
+user_transactions: read
+loyalty_transactions: adjust
 ```
 
+Each resource label and action label in the registry is displayed localized through `localization/en.json` and `localization/ar.json`; the string values in the registry are fallback labels, not a duplicate permission union.
 The registry must also be used to derive:
 - The `Permission` TypeScript union.
 - The list of all available permissions.
@@ -196,7 +68,7 @@ export type Permission = {
 }[keyof PermissionDefinitions]
 ```
 
-The registry above is illustrative. Keep it synchronized with the final approved permission list.
+`shared/permissions.ts` is the single source of truth for the permission union, all-permissions list, resource/action metadata, and localization keys through `permissionColumnKey()`. Keep `server/db/schema/roles.ts`, `Architecture/Data Model.md`, and the localized labels synchronized whenever permissions change.
 
 ---
 
@@ -305,11 +177,11 @@ Backend authorization is mandatory.
 
 Frontend permission checks are only for presentation. They must never be treated as security enforcement.
 
-Create a centralized utility, for example:
+The centralized authorization helpers currently live in:
 
-`server/utils/permissions.ts`
+`server/utils/auth.ts`
 
-Provide a helper such as:
+Provide helpers such as `requirePermission(event, permission)`, `requireAnyPermission(event, permissions)`, `requireStaff(event)`, and `requireAuth(event)`.
 
 ```ts
 const actor = await requirePermission(event, 'products_create')
@@ -332,6 +204,8 @@ Expected behavior:
 - Inactive or invalid user: reject authentication/authorization.
 
 The current implementation lives in `server/utils/auth.ts` alongside the session helpers. Always default to denying access when permission data is missing or invalid. Ordinary permissions can only be exercised by staff accounts; customer accounts are denied even if stray role data exists.
+
+`requirePermission(event, permission)` enforces a single capability, `requireAnyPermission(event, permissions)` enforces at least one of a list (used for shop overview, customer options, and ledger read/adjust access), and `requireStaff(event)` is used for active staff self-service such as profile media uploads.
 
 ### API Usage
 
@@ -399,7 +273,17 @@ Reading verification history, claims, and invalidations requires `verifications_
 
 ### Media permissions
 
-The media library requires `media_read` to list and select images, `media_create` to upload, `media_update` to edit title/alt metadata, and `media_delete` to remove unreferenced images. Editing products or reviews remains gated by `products_update`/`reviews_update`; assigning an image also validates that the chosen media record exists. Deleting media that is still referenced by a product or review is rejected with `409 MEDIA_IN_USE`.
+The media library requires `media_read` to list and select images, `media_create` to upload, `media_update` to edit title/alt metadata, and `media_delete` to remove unreferenced images. Editing products or reviews remains gated by `products_update`/`reviews_update`; setting product, review, or shop-item images requires the respective update permission plus an existing media record. Deleting media still referenced by a product, review, shop item, or staff profile picture is rejected with `409 MEDIA_IN_USE`.
+
+Staff profile-picture selection and upload use `/api/profile/media` and are available to active staff accounts without media administration permissions; customers are rejected. This self-service exception applies only to the staff member's own avatar, not to the shared admin media library.
+
+### Shop, inventory, and ledger permissions
+
+- `shop_items_read/create/update/archive/delete` gate shop item listing/detail, creation, edits/translations/stock, archiving, and deletion. Deleting an item with related orders or inventory is rejected with `409 SHOP_ITEMS_HAS_RECORDS`.
+- `shop_orders_read` gates order listing/detail; `shop_orders_refund` gates order refunds (refund atomically restores points, restocks tracked items, revokes order inventory, records a refund ledger entry, and notifies the customer).
+- `user_inventory_read` gates inventory listing/detail; `user_inventory_update` gates inventory status, redemption-code, and expiry updates.
+- `user_transactions_read` or `loyalty_transactions_adjust` can view the global ledger; only `loyalty_transactions_adjust` can record manual credit/debit adjustments for customer accounts.
+- Shop overview and customer option endpoints accept any shop permission (`requireAnyShopStaff`). Customer-facing shop redemption/inventory operations require only an active customer session and enforce ownership/balance/stock rules inside the business transaction.
 
 ---
 
@@ -533,7 +417,7 @@ Add tests covering at least:
 
 Keep the system centralized and maintainable.
 
-Suggested organization:
+Current organization:
 
 ```text
 shared/
@@ -541,16 +425,23 @@ shared/
 
 server/
   utils/
-    permissions.ts
-  api/
-    auth/
-      me.get.ts
+    auth.ts          # session/auth helpers and permission enforcement
+    shop-auth.ts     # any-shop-permission helper
   services/
-    users/
-    classes/
-```
+    auth.ts          # auth user loading and role permissions
+  api/
+    auth/me.get.ts
+  db/
+    schema/
+      roles.ts
 
-Adapt this structure to the existing project conventions rather than creating duplicate abstractions.
+app/
+  composables/
+    usePermissions.ts
+  middleware/
+    permission.global.ts
+    auth-refresh.global.ts
+```
 
 Implement this as part of the existing modular monolith. Do not introduce an external authorization service or a complex policy engine.
 

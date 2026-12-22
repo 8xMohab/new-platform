@@ -194,7 +194,7 @@ Examples include:
     
 - Shop items and shop item translations.
     
-- Batches and batch translations when their labels need to be displayed in localized interfaces.
+- Batch labels are currently plain text columns (`batches.label`); batch translation tables are deferred and no batch translations exist yet.
     
 
 Translation records must:
@@ -271,6 +271,8 @@ Requirements:
 
 As the project grows, add new environment variables to the centralized schema rather than introducing independent environment access patterns.
 
+Currently validated server variables include `NODE_ENV`, `DATABASE_URL`, optional `NUXT_APP_SECRET`, required `VERIFICATION_MASTER_SECRETS`, `PUBLIC_SITE_URL`, `ROOT_USER_EMAIL`, SMTP/DKIM/DMARC mail settings, and R2 settings (`R2_URL`, `R2_PORT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, optional `R2_PUBLIC_URL`). When `NODE_ENV=development`, OTP codes are logged instead of emailed and all public API rate limiters and the OTP resend cooldown are disabled; non-development builds enforce rate limits and send OTP email when configured.
+
 ## 6. Database & ORM
 
 Use PostgreSQL with Drizzle ORM.
@@ -310,7 +312,7 @@ The authoritative business data model is:
 
 `Architecture/Data Model.md`
 
-Do not introduce conflicting schemas or duplicate sources of truth. If implementation requires a model change, update the data model documentation accordingly.
+Do not introduce conflicting schemas or duplicate sources of truth. If implementation requires a model change, update the data model documentation accordingly. Current migrations live in `server/db/migrations/` and run through `0011_shop_and_inventory`.
 
 ## 7. Authentication
 
@@ -362,6 +364,8 @@ Implement the authentication flow with OTP delivery separated from account looku
 - Sessions are sealed cookies managed by `nuxt-auth-utils`.
 - Protected routes preserve the requested internal path and return the user there after login.
 - Login is available at `/login`; there is no `/register` route.
+- Email/phone changes require OTP verification for the new identifier through the profile endpoints, and phone numbers are globally unique across staff and customers. Staff phone numbers are locked to the employee account and rejected by customer claim/loyalty earning flows.
+- Login, claim, and profile identifier-change OTP flows are protected by sliding-window rate limiting in non-development environments; `NODE_ENV=development` disables all rate limiters and the two-minute OTP resend cooldown (see `shared/config/rate-limits.ts`, `server/utils/rate-limit.ts`, and `server/middleware/public-rate-limit.ts`).
 
 Do not mark an email or phone number as genuinely verified simply because a user entered it or received an OTP. Keep verification state separate from successful authentication.
 
@@ -522,11 +526,11 @@ Never skip the checks to make a commit succeed.
 
 The platform has an editorial section called **Reviews**.
 
-Product and review content is stored as Markdown in PostgreSQL and rendered server-side. Editors use the Nuxt UI rich editor instead of a Git-based content system.
+Product and review content is stored as Markdown in PostgreSQL and rendered server-side. Editors use the Nuxt UI rich editor instead of a Git-based content system. Shop item descriptions, redemption instructions, and translations are stored in PostgreSQL using dedicated translation tables; profile data (name, job title) is user-provided and is not automatically translated.
 
 Media files are stored in Cloudflare R2 through its S3-compatible API.
 
-The media library stores image metadata in PostgreSQL (`key`, file name, MIME type, byte size, width/height, title, alt, audit timestamps) and keeps the object itself in R2. Uploads are validated as JPEG, PNG, WebP, GIF, or AVIF images with size and dimension limits. Products and reviews store media references; public responses resolve media URLs and alt text. Deleting media in use is blocked.
+The media library stores image metadata in PostgreSQL (`key`, file name, MIME type, byte size, width/height, title, alt, audit timestamps) and keeps the object itself in R2. Uploads are validated as JPEG, PNG, WebP, GIF, or AVIF images with size and dimension limits. Products, reviews, shop items, and staff profile avatars store media references; public responses resolve media URLs and alt text. Deleting media referenced by any of those entities is blocked with `409 MEDIA_IN_USE`.
 
 For local development, a lightweight S3-compatible simulator stores objects under `.r2-simulator/`:
 
@@ -546,7 +550,7 @@ Requirements:
     
 - Keep R2 credentials server-side.
     
-- Store media references/URLs in the relevant content metadata.
+- Store media references in product, review, shop-item, and staff-profile metadata; legacy external URL columns remain fallbacks for reviews/shop items/profile avatars.
     
 - Keep editorial content separate from transactional database entities where appropriate.
     
@@ -555,7 +559,18 @@ Requirements:
 - Do not duplicate editorial content between files or external storage and PostgreSQL.
     
 
-Cloudflare will be the future deployment platform. Do not prematurely introduce deployment-specific dependencies into application business logic.
+Cloudflare R2 is the current media backend. Staging deploys the Nuxt Node server to a VPS and runs it under systemd; avoid coupling business logic to deployment tooling.
+
+### Staging deployment
+
+`pnpm build:stage` runs `scripts/build-stage.sh`:
+
+1. Pulls the latest local branch with `git pull --ff-only`.
+2. SSHes to the staging VPS repository (`/home/deploy/new-platform`) and runs `git pull --ff-only`, `pnpm install --frozen-lockfile`, `pnpm db:generate`, and `pnpm db:migrate` so the remote source and staging database match the repository.
+3. Builds the production artifact locally (`pnpm build`), which also runs `db:create-root`.
+4. Uploads `.output/` into a timestamped release directory under `/home/deploy/apps/new-platform/releases`, verifies the entrypoint, atomically switches the `current` symlink, restarts `new-platform` via systemd, and verifies the service is active.
+
+Staging uses the remote repository's `.env` for its staging database and service environment. Secrets remain on the server and are never copied into the build artifact.
 
 ## 13. Implementation Workflow
 

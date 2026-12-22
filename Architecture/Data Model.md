@@ -91,7 +91,7 @@ Permission columns on `roles` mirror the centralized registry in `shared/permiss
 
     loyalty_transactions_adjust: bool
 
-`root` is not a role permission. It is a per-user privilege (`users.is_root`) that bypasses ordinary permission checks. Hierarchy rules are enforced in application logic using the user's role `level` and `is_root`.
+`root` is not a role permission. It is a per-user privilege (`users.is_root`) that bypasses ordinary permission checks. Hierarchy rules are enforced in application logic using the user's role `level` and `is_root`. The `partners_*` columns are reserved permission resources in the registry/schema but currently have no partner feature, API, or UI. `user_inventory_update` was added in migration `0011_shop_and_inventory` with existing roles defaulting to `false`.
 
 ## Users
 
@@ -124,6 +124,10 @@ Constraints:
 - The secondary identifier is optional for either kind of user.
 - A customer cannot have a `role_id` (`staff` must be true when `role_id` is set).
 - Email and phone are unique when present.
+
+Profile self-service updates `full_name` for all active users; staff may also update `job_title` and `avatar_media_id`. Changing `email` or `phone` requires an OTP challenge bound to the requesting user and new identifier; the new value is applied only after verification and remains unique across users. OTP verification for login or identifier changes does not set `email_verified`/`phone_verified`; those verification flags remain separate from authentication and currently default to `false`.
+
+`phone` is globally unique across staff and customers (`users_phone_unique`); normalized Saudi numbers are used for all writes. A phone attached to a staff account is locked to that employee account and cannot be used for a customer claim/loyalty earning (`CLAIMS_PHONE_UNAVAILABLE`), shop redemption, or manual loyalty adjustment. Staff phone changes use the OTP-validated profile identifier flow; the admin user edit API/UI does not modify `phone`.
 
 ## Catalog
 
@@ -290,7 +294,7 @@ Media objects are stored in Cloudflare R2 (or the local S3-compatible simulator)
     data: jsonb (structured data, default `{}`)
     seen: bool (default false)
 
-Notification text is rendered in the active locale from the type and structured data; no localized sentence is stored.
+Notification text is rendered in the active locale from the type and structured data; no localized sentence is stored. Notification types are application strings registered in `shared/config/notifications.ts`; implemented types are `claim.created`, `shop.order_created`, `shop.order_refunded`, and `announcement`.
 
 - [ ] announcements
     id: [key]
@@ -396,6 +400,8 @@ A published review must have both `published_at` and `published_by`.
     redeemed on: nullable date
 
 ## Loyalty ledger
+
+Shop behavior: redemption atomically creates a completed `shop_orders` row (default `pending` is overridden on redemption), decrements tracked stock (`stock = NULL` means untracked/unlimited), deducts points, creates an `available` `user_inventory` row with a redemption code, writes a `shop_purchase` debit in `loyalty_transactions`, and creates a `shop.order_created` notification. Refunding a pending/completed order marks it `refunded`, returns points, increments tracked stock by one, revokes order inventory rows, writes a `shop_refund` credit, and creates `shop.order_refunded`. Manual loyalty adjustments write `manual_adjustment` ledger rows and update `users.available_points` atomically.
 
 - [ ] loyalty transactions
     id: [key]

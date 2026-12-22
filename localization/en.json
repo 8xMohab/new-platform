@@ -1064,7 +1064,7 @@
       "invalidSecurityCode": "The security code is no longer valid for this product.",
       "unitInvalidated": "This product unit has been invalidated.",
       "alreadyClaimed": "This product unit has already been claimed.",
-      "phoneUnavailable": "This phone number cannot be used for a customer account.",
+      "phoneUnavailable": "This phone number belongs to a staff account and cannot be used to earn loyalty points.",
       "loyaltyDisabled": "The loyalty program is not enabled for this product.",
       "notFound": "This claim does not exist."
     },
