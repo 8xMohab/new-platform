@@ -45,12 +45,12 @@
     "groups": {
       "home": "Home",
       "catalog": "Catalog",
-      "production": "Production",
       "content": "Content",
       "administration": "Administration",
       "loyalty": "Loyalty",
       "settings": "Settings",
-      "publicPages": "Public pages"
+      "publicPages": "Public pages",
+      "verification": "Verification process"
     },
     "settings": {
       "theme": "Theme",
@@ -359,11 +359,7 @@
       "points": "Available loyalty points",
       "created": "Created",
       "updated": "Last updated",
-      "emailVerified": "Email verification",
-      "phoneVerified": "Phone verification",
-      "noRole": "No role",
-      "notVerified": "Not verified",
-      "verified": "Verified"
+      "noRole": "No role"
     },
     "create": {
       "title": "New staff user",
@@ -1235,8 +1231,8 @@
       "content": {
         "title": "Content"
       },
-      "production": {
-        "title": "Production"
+      "verification": {
+        "title": "Verification process"
       },
       "administration": {
         "title": "Administration"
@@ -1755,9 +1751,7 @@
       "jobTitlePlaceholder": "Operations coordinator",
       "email": "Email address",
       "phone": "Phone number",
-      "notSet": "Not set",
-      "verified": "Verified",
-      "notVerified": "Not verified"
+      "notSet": "Not set"
     },
     "actions": {
       "save": "Save changes",

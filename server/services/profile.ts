@@ -30,9 +30,7 @@ function toUserProfile({ user, role, avatarMedia }: ProfileRow): UserProfile {
     fullName: user.fullName,
     jobTitle: user.jobTitle,
     email: user.staff ? user.email : null,
-    emailVerified: user.staff ? user.emailVerified : false,
     phone: user.phone,
-    phoneVerified: user.phoneVerified,
     availablePoints: user.availablePoints,
     role: role ? { id: role.id, label: role.label, level: role.level } : null,
     avatarMediaId: user.avatarMediaId,
@@ -218,18 +216,8 @@ export async function applyProfileIdentifierChange(
 
       const updates: Partial<typeof users.$inferInsert> =
         channel === 'email'
-          ? {
-              email: identifier,
-              emailVerified: false,
-              emailVerifiedAt: null,
-              updatedAt: new Date(),
-            }
-          : {
-              phone: identifier,
-              phoneVerified: false,
-              phoneVerifiedAt: null,
-              updatedAt: new Date(),
-            }
+          ? { email: identifier, updatedAt: new Date() }
+          : { phone: identifier, updatedAt: new Date() }
 
       await tx.update(users).set(updates).where(eq(users.id, userId))
     })

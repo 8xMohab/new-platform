@@ -20,8 +20,6 @@ interface AdminUser {
   status: 'active' | 'suspended' | 'disabled'
   registrationStatus: 'provisional' | 'registered'
   availablePoints: number
-  emailVerified: boolean
-  phoneVerified: boolean
   role: AdminUserRole | null
   createdBy: string | null
   createdAt: string
@@ -226,13 +224,6 @@ useSeoMeta({
             <dd class="mt-1 break-all font-medium" dir="ltr">
               {{ user.email ?? '—' }}
             </dd>
-            <dd v-if="user.email" class="mt-1 text-xs text-muted">
-              {{
-                user.emailVerified
-                  ? t('users.fields.verified')
-                  : t('users.fields.notVerified')
-              }}
-            </dd>
           </div>
 
           <div>
@@ -241,13 +232,6 @@ useSeoMeta({
             </dt>
             <dd class="mt-1 font-medium" dir="ltr">
               {{ user.phone ?? '—' }}
-            </dd>
-            <dd v-if="user.phone" class="mt-1 text-xs text-muted">
-              {{
-                user.phoneVerified
-                  ? t('users.fields.verified')
-                  : t('users.fields.notVerified')
-              }}
             </dd>
           </div>
 

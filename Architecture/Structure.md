@@ -6,7 +6,7 @@ This document maps the planned and existing Nuxt pages. Unless an entry is expli
 
 ### Dashboard
 
-- `pages/admin/index.vue` — Permission-aware dashboard with the signed-in staff member's status, role, and permission summary; quick-access cards for Catalogue, Content, Production, Administration, Loyalty (including shop overview/items/orders/inventory/transactions/stock), and Settings (profile); and links to each catalogue category.
+- `pages/admin/index.vue` — Permission-aware dashboard with the signed-in staff member's status, role, and permission summary; quick-access cards for Catalogue, Content, Verification process (batches, verifications, invalidations), Loyalty (including shop overview/items/orders/inventory/transactions/stock and claims), Administration, and Settings (profile); and links to each catalogue category.
 
 ### Products
 
@@ -56,7 +56,7 @@ Items are created and managed within their parent batch. There is no separate gl
 
 - `pages/admin/users/index.vue` — Users listing with search, account-type/status/role filters, and permission-gated status changes.
 - `pages/admin/users/create.vue` — Create a staff account with email, full name, optional job title, and optional role assignment.
-- `pages/admin/users/[id]/index.vue` — User details, account information, verification flags, role/access information, loyalty balance, and edit/delete actions.
+- `pages/admin/users/[id]/index.vue` — User details, account information, role/access information, loyalty balance, and edit/delete actions.
 - `pages/admin/users/[id]/edit.vue` — Edit full name, job title, role assignment, and account status with hierarchy checks. The email field is shown only for staff accounts; customer email creation/change is rejected. Phone is not editable here and is managed only through `/account/profile`.
 - `pages/admin/users/[id]/transactions.vue` — View the user's loyalty transaction history. **Planned**.
 - `pages/admin/users/[id]/inventory.vue` — View rewards and items owned by the user. **Planned**.

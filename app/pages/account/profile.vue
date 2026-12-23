@@ -136,21 +136,18 @@ const contactItems = computed(() => {
   const items: {
     channel: ContactChannel
     value: string | null
-    verified: boolean
   }[] = []
 
   if (profile.value.staff) {
     items.push({
       channel: 'email' as const,
       value: profile.value.email,
-      verified: profile.value.emailVerified,
     })
   }
 
   items.push({
     channel: 'phone' as const,
     value: profile.value.phone,
-    verified: profile.value.phoneVerified,
   })
 
   return items
@@ -535,13 +532,6 @@ useSeoMeta({
               </p>
               <p class="mt-2 break-all font-semibold" dir="ltr">
                 {{ item.value ?? t('profile.fields.notSet') }}
-              </p>
-              <p v-if="item.value" class="mt-1 text-xs text-muted">
-                {{
-                  item.verified
-                    ? t('profile.fields.verified')
-                    : t('profile.fields.notVerified')
-                }}
               </p>
             </div>
 

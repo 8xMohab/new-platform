@@ -101,13 +101,9 @@ Permission columns on `roles` mirror the centralized registry in `shared/permiss
     last updated on: [date]
     created by: [user, nullable]
     email: string, unique, nullable
-    email verified: bool (default false)
-    email verified on: nullable date
     password: hash, nullable
     full name: string, nullable
     phone: string, unique, nullable
-    phone verified: bool (default false)
-    phone verified on: nullable date
     avatar url: string, nullable (legacy external URL fallback)
     avatar media: [media-id, nullable] (staff profile picture selected from the media library)
     job title: string, nullable
@@ -125,7 +121,7 @@ Constraints:
 - A customer cannot have a `role_id` (`staff` must be true when `role_id` is set).
 - Email and phone are unique when present.
 
-Profile self-service updates `full_name` for all active users; staff may also update `job_title` and `avatar_media_id`. Staff can change `email` or `phone` through an OTP challenge bound to the requesting user and new identifier; the new value is applied only after verification and remains unique across users. Customers can change only `phone` through the same OTP-validated flow and cannot add or change email through profile or admin APIs. OTP verification for login or identifier changes does not set `email_verified`/`phone_verified`; those verification flags remain separate from authentication and currently default to `false`.
+Profile self-service updates `full_name` for all active users; staff may also update `job_title` and `avatar_media_id`. Staff can change `email` or `phone` through an OTP challenge bound to the requesting user and new identifier; the new value is applied only after verification and remains unique across users. Customers can change only `phone` through the same OTP-validated flow and cannot add or change email through profile or admin APIs. There are no separate email/phone verified flags or timestamps; identifiers are only registered or changed through OTP-validated flows, so per-identifier verification-state columns are not stored.
 
 `phone` is globally unique across staff and customers (`users_phone_unique`); normalized Saudi numbers are used for all writes. A phone attached to a staff account is locked to that employee account and cannot be used for a customer claim/loyalty earning (`CLAIMS_PHONE_UNAVAILABLE`), shop redemption, or manual loyalty adjustment. Staff phone changes use the OTP-validated profile identifier flow; the admin user edit API/UI does not modify `phone`.
 

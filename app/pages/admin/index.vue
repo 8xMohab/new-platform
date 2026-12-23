@@ -70,7 +70,7 @@ const groups = computed<DashboardGroup[]>(() => {
       : null,
   ])
 
-  add('production', [
+  add('verification', [
     can('batches_read')
       ? { key: 'batches', to: '/admin/batches', icon: 'i-lucide-boxes' }
       : null,
@@ -82,23 +82,11 @@ const groups = computed<DashboardGroup[]>(() => {
         }
       : null,
     can('verifications_read')
-      ? { key: 'claims', to: '/admin/claims', icon: 'i-lucide-badge-check' }
-      : null,
-    can('verifications_read')
       ? {
           key: 'invalidations',
           to: '/admin/invalidations',
           icon: 'i-lucide-shield-off',
         }
-      : null,
-  ])
-
-  add('administration', [
-    can('users_read')
-      ? { key: 'users', to: '/admin/users', icon: 'i-lucide-users' }
-      : null,
-    can('roles_read')
-      ? { key: 'roles', to: '/admin/roles', icon: 'i-lucide-key-round' }
       : null,
   ])
 
@@ -149,6 +137,18 @@ const groups = computed<DashboardGroup[]>(() => {
           to: '/admin/shop/stock',
           icon: 'i-lucide-warehouse',
         }
+      : null,
+    can('verifications_read')
+      ? { key: 'claims', to: '/admin/claims', icon: 'i-lucide-badge-check' }
+      : null,
+  ])
+
+  add('administration', [
+    can('users_read')
+      ? { key: 'users', to: '/admin/users', icon: 'i-lucide-users' }
+      : null,
+    can('roles_read')
+      ? { key: 'roles', to: '/admin/roles', icon: 'i-lucide-key-round' }
       : null,
   ])
 

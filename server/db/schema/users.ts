@@ -37,13 +37,9 @@ export const users = pgTable(
       .$onUpdate(() => new Date()),
     createdBy: uuid('created_by').references((): AnyPgColumn => users.id),
     email: text('email').unique(),
-    emailVerified: boolean('email_verified').notNull().default(false),
-    emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
     passwordHash: text('password_hash'),
     fullName: text('full_name'),
     phone: text('phone').unique(),
-    phoneVerified: boolean('phone_verified').notNull().default(false),
-    phoneVerifiedAt: timestamp('phone_verified_at', { withTimezone: true }),
     avatarUrl: text('avatar_url'),
     avatarMediaId: uuid('avatar_media_id').references(
       (): AnyPgColumn => media.id,

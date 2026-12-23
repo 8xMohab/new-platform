@@ -628,7 +628,7 @@ Both staff and customers can view and update their own profile at `/account/prof
 - All users can change their full name. Staff can also change their job title and choose a profile picture from the shared media library; customers cannot set a profile picture.
 - Staff have email as their required credential and phone as an optional secondary credential; customers have only a phone credential. Customers cannot add, set, or change an email address through the profile UI/API or admin user edit, and cannot sign in by email.
 - Staff can change email or phone, and customers can change phone. Each change requires a verification code sent for the new identifier before the change is applied; the current identifier remains active until verification succeeds. OTP delivery follows the existing authentication channel rules (email goes to the new address, while phone OTPs go to `ROOT_USER_EMAIL` because SMS is not implemented yet).
-- Successful identifier-change verification updates the account and session but does not mark the email or phone as genuinely verified; verification state remains separate from OTP delivery.
+- Successful identifier-change verification updates the account and session; no separate email/phone verified flag or timestamp is stored because identifiers are only registered or changed through OTP validation.
 - Phone numbers are globally unique across staff and customers, and all writes normalize Saudi mobile numbers first. Staff phone numbers are optional and can only be added or changed through the OTP-validated profile flow (the admin user edit form does not expose phone). Once attached to a staff account, the phone is locked to that account: claim OTP request/verification rejects it with `409 CLAIMS_PHONE_UNAVAILABLE`, and staff accounts are also rejected from shop redemption and manual loyalty adjustments, so an employee phone cannot earn loyalty points.
 - Profile updates are available to any authenticated active user and do not require administrative permissions.
     
@@ -659,7 +659,7 @@ For the initial implementation:
 - A successful login preserves a safe internal redirect target so users return to the page they requested.
     
 
-OTP authentication must not incorrectly mark an email address or phone number as genuinely verified. Actual verification state must remain distinct from authentication.
+No separate email or phone verified flag is persisted on users; identifiers are only registered or changed through OTP validation, and OTP authentication grants only a session.
 
 ### Rate limiting and abuse protection
 
@@ -1021,7 +1021,7 @@ Administrative announcements are authored in the dashboard by staff with `announ
 
 The admin dashboard is the operational control center.
 
-Current implementation: `pages/admin/index.vue` shows account status, role, and permission summary; permission-aware quick-access cards across Catalogue, Content, Production, Administration, Loyalty (shop overview/items/orders/inventory/transactions/stock), and Settings (profile); and category shortcut chips. The loyalty shop has its own statistics overview (`/admin/shop`). Global platform statistics, date-filtered reporting, and per-user activity subpages remain planned.
+Current implementation: `pages/admin/index.vue` shows account status, role, and permission summary; permission-aware quick-access cards across Catalogue, Content, Verification process (batches, verifications, invalidations), Loyalty (shop overview/items/orders/inventory/transactions/stock, claims), Administration, and Settings (profile); and category shortcut chips. The loyalty shop has its own statistics overview (`/admin/shop`). Global platform statistics, date-filtered reporting, and per-user activity subpages remain planned.
 
 It must provide access to:
 

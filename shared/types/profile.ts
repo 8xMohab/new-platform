@@ -9,9 +9,7 @@ export interface UserProfile {
   fullName: string | null
   jobTitle: string | null
   email: string | null
-  emailVerified: boolean
   phone: string | null
-  phoneVerified: boolean
   availablePoints: number
   role: AuthRole | null
   avatarMediaId: string | null

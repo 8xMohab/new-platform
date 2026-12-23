@@ -22,8 +22,6 @@ interface AdminUser {
   status: UserStatus
   registrationStatus: 'provisional' | 'registered'
   availablePoints: number
-  emailVerified: boolean
-  phoneVerified: boolean
   role: AdminUserRole | null
   createdBy: string | null
   createdAt: string

@@ -26,8 +26,6 @@ export interface AdminUser {
   status: 'active' | 'suspended' | 'disabled'
   registrationStatus: 'provisional' | 'registered'
   availablePoints: number
-  emailVerified: boolean
-  phoneVerified: boolean
   role: AdminUserRole | null
   createdBy: string | null
   createdAt: Date
@@ -114,8 +112,6 @@ function toAdminUser({ user, role }: UserWithRole): AdminUser {
     status: user.status,
     registrationStatus: user.registrationStatus,
     availablePoints: user.availablePoints,
-    emailVerified: user.emailVerified,
-    phoneVerified: user.phoneVerified,
     role: role ? { id: role.id, label: role.label, level: role.level } : null,
     createdBy: user.createdBy,
     createdAt: user.createdAt,

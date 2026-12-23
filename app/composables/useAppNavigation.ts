@@ -98,43 +98,6 @@ export function useAppNavigation() {
       })
     }
 
-    const production: NavigationItem[] = []
-
-    if (can('batches_read')) {
-      production.push(
-        item('navigation.items.batches', '/admin/batches', 'i-lucide-boxes'),
-      )
-    }
-
-    if (can('verifications_read')) {
-      production.push(
-        item(
-          'navigation.items.verifications',
-          '/admin/verifications',
-          'i-lucide-shield-check',
-        ),
-        item(
-          'navigation.items.claims',
-          '/admin/claims',
-          'i-lucide-badge-check',
-        ),
-        item(
-          'navigation.items.invalidations',
-          '/admin/invalidations',
-          'i-lucide-shield-off',
-        ),
-      )
-    }
-
-    if (production.length) {
-      groups.push({
-        label: t('navigation.groups.production'),
-        icon: 'i-lucide-factory',
-        defaultOpen: true,
-        children: production,
-      })
-    }
-
     const content: NavigationItem[] = []
 
     if (can('reviews_read')) {
@@ -172,26 +135,35 @@ export function useAppNavigation() {
       })
     }
 
-    const administration: NavigationItem[] = []
+    const verification: NavigationItem[] = []
 
-    if (can('users_read')) {
-      administration.push(
-        item('navigation.items.users', '/admin/users', 'i-lucide-users'),
+    if (can('batches_read')) {
+      verification.push(
+        item('navigation.items.batches', '/admin/batches', 'i-lucide-boxes'),
       )
     }
 
-    if (can('roles_read')) {
-      administration.push(
-        item('navigation.items.roles', '/admin/roles', 'i-lucide-key-round'),
+    if (can('verifications_read')) {
+      verification.push(
+        item(
+          'navigation.items.verifications',
+          '/admin/verifications',
+          'i-lucide-shield-check',
+        ),
+        item(
+          'navigation.items.invalidations',
+          '/admin/invalidations',
+          'i-lucide-shield-off',
+        ),
       )
     }
 
-    if (administration.length) {
+    if (verification.length) {
       groups.push({
-        label: t('navigation.groups.administration'),
-        icon: 'i-lucide-shield',
+        label: t('navigation.groups.verification'),
+        icon: 'i-lucide-shield-check',
         defaultOpen: true,
-        children: administration,
+        children: verification,
       })
     }
 
@@ -255,12 +227,45 @@ export function useAppNavigation() {
       )
     }
 
+    if (can('verifications_read')) {
+      loyalty.push(
+        item(
+          'navigation.items.claims',
+          '/admin/claims',
+          'i-lucide-badge-check',
+        ),
+      )
+    }
+
     if (loyalty.length) {
       groups.push({
         label: t('navigation.groups.loyalty'),
         icon: 'i-lucide-gift',
         defaultOpen: true,
         children: loyalty,
+      })
+    }
+
+    const administration: NavigationItem[] = []
+
+    if (can('users_read')) {
+      administration.push(
+        item('navigation.items.users', '/admin/users', 'i-lucide-users'),
+      )
+    }
+
+    if (can('roles_read')) {
+      administration.push(
+        item('navigation.items.roles', '/admin/roles', 'i-lucide-key-round'),
+      )
+    }
+
+    if (administration.length) {
+      groups.push({
+        label: t('navigation.groups.administration'),
+        icon: 'i-lucide-shield',
+        defaultOpen: true,
+        children: administration,
       })
     }
 

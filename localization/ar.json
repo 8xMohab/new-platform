@@ -45,12 +45,12 @@
     "groups": {
       "home": "الرئيسية",
       "catalog": "الكتالوج",
-      "production": "الإنتاج",
       "content": "المحتوى",
       "administration": "الإدارة",
       "loyalty": "الولاء",
       "settings": "الإعدادات",
-      "publicPages": "الصفحات العامة"
+      "publicPages": "الصفحات العامة",
+      "verification": "عملية التحقق"
     },
     "settings": {
       "theme": "المظهر",
@@ -359,11 +359,7 @@
       "points": "نقاط الولاء المتاحة",
       "created": "تاريخ الإنشاء",
       "updated": "آخر تحديث",
-      "emailVerified": "التحقق من البريد الإلكتروني",
-      "phoneVerified": "التحقق من الهاتف",
-      "noRole": "بدون دور",
-      "notVerified": "غير مُتحقق",
-      "verified": "مُتحقق"
+      "noRole": "بدون دور"
     },
     "create": {
       "title": "موظف جديد",
@@ -1235,8 +1231,8 @@
       "content": {
         "title": "المحتوى"
       },
-      "production": {
-        "title": "الإنتاج"
+      "verification": {
+        "title": "عملية التحقق"
       },
       "administration": {
         "title": "الإدارة"
@@ -1755,9 +1751,7 @@
       "jobTitlePlaceholder": "منسق العمليات",
       "email": "البريد الإلكتروني",
       "phone": "رقم الهاتف",
-      "notSet": "غير محدد",
-      "verified": "موثّق",
-      "notVerified": "غير موثّق"
+      "notSet": "غير محدد"
     },
     "actions": {
       "save": "حفظ التغييرات",
