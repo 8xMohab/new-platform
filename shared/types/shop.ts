@@ -16,6 +16,8 @@ export type LoyaltyTransactionType =
   | 'shop_purchase'
   | 'shop_refund'
   | 'manual_adjustment'
+  | 'claim_revocation'
+  | 'claim_unrevocation'
 
 export interface PublicShopItem {
   id: string

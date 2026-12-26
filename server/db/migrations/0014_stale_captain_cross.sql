@@ -1,0 +1,1 @@
+ALTER TYPE "public"."loyalty_transaction_type" ADD VALUE 'claim_unrevocation';

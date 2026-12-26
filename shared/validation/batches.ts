@@ -28,4 +28,6 @@ export const addBatchItemSchema = z.object({
   quantity: z.coerce.number().int().min(1).max(MAX_BATCH_ITEM_QUANTITY),
   loyaltyProgram: z.boolean().default(false),
   loyaltyPointsPerToken: z.coerce.number().int().min(0).default(0),
+  redundancyEnabled: z.boolean().default(true),
+  redundancyPercentage: z.coerce.number().int().min(0).max(100).default(10),
 })

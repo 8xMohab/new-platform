@@ -130,6 +130,8 @@ export async function getItem(itemId: string, locale: SupportedLocale) {
       quantity: items.quantity,
       loyaltyProgram: items.loyaltyProgram,
       loyaltyPointsPerToken: items.loyaltyPointsPerToken,
+      redundancyEnabled: items.redundancyEnabled,
+      redundancyPercentage: items.redundancyPercentage,
       createdAt: items.createdAt,
       updatedAt: items.updatedAt,
       batchId: batches.id,
@@ -189,6 +191,8 @@ export async function getItem(itemId: string, locale: SupportedLocale) {
     quantity: row.quantity,
     loyaltyProgram: row.loyaltyProgram,
     loyaltyPointsPerToken: row.loyaltyPointsPerToken,
+    redundancyEnabled: row.redundancyEnabled,
+    redundancyPercentage: row.redundancyPercentage,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     batch: {

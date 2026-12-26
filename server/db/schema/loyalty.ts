@@ -22,6 +22,8 @@ export const loyaltyTransactionTypeEnum = pgEnum('loyalty_transaction_type', [
   'shop_purchase',
   'shop_refund',
   'manual_adjustment',
+  'claim_revocation',
+  'claim_unrevocation',
 ])
 
 export const loyaltyTransactions = pgTable(

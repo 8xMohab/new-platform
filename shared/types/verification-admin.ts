@@ -49,12 +49,22 @@ export interface AdminClaimCustomer {
   availablePoints: number
 }
 
+export type ClaimStatus = 'active' | 'revoked'
+
 export interface AdminClaim {
   id: string
   segmentId: string
   unitNumber: number
   pointsAwarded: number
   claimedAt: string
+  status: ClaimStatus
+  revokedAt: string | null
+  revokedBy: {
+    id: string
+    email: string | null
+    fullName: string | null
+  } | null
+  revocationReason: string | null
   customer: AdminClaimCustomer
   product: AdminProductRef | null
   batch: AdminBatchRef | null
@@ -83,6 +93,8 @@ export interface AdminCodeAssignment {
   codeSlot: number
   unitNumber: number
   status: 'active' | 'revoked'
+  replacedAssignmentId: string | null
+  replacementBatchId: string | null
   createdAt: string
   createdBy: {
     id: string
@@ -123,6 +135,20 @@ export interface AdminSegmentDetail {
     available: number
   }
   assignments: AdminCodeAssignment[]
+  replacementBatches: AdminReplacementBatch[]
+}
+
+export interface AdminReplacementBatch {
+  id: string
+  segmentId: string
+  createdAt: string
+  createdBy: {
+    id: string
+    email: string | null
+    fullName: string | null
+  } | null
+  assignmentCount: number
+  activeCount: number
 }
 
 export interface ReplacementCodeResult {
@@ -132,29 +158,20 @@ export interface ReplacementCodeResult {
   securityCode: string
   assignmentId: string
   revokedAssignmentId: string | null
+  replacementBatchId: string | null
 }
 
-export type BatchReplacementErrorCode =
-  | 'SEGMENTS_INVALID_SECURITY_CODE'
-  | 'SEGMENTS_REVOKED_SECURITY_CODE'
-  | 'SEGMENTS_NO_RESERVE_CODES'
-
-export interface BatchReplacementResultItem {
-  lineNumber: number
-  input: string
-  status: 'replaced' | 'failed'
-  unitNumber: number | null
-  codeSlot: number | null
-  replacementCode: string | null
-  assignmentId: string | null
-  revokedAssignmentId: string | null
-  errorCode: BatchReplacementErrorCode | null
-}
-
-export interface BatchReplacementResult {
+export interface ReplacementDeleteResult {
   segmentId: string
-  total: number
-  replaced: number
-  failed: number
-  results: BatchReplacementResultItem[]
+  assignmentId: string
+  unitNumber: number
+  codeSlot: number
+  reactivatedAssignmentId: string | null
+  restoredSecurityCode: string
+}
+
+export interface ReplacementBatchDeleteResult {
+  segmentId: string
+  replacementBatchId: string
+  deleted: number
 }

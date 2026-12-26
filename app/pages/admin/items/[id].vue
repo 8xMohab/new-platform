@@ -238,6 +238,16 @@ useSeoMeta({
                 : t('items.loyaltyOff')
             }}
           </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {{
+              item.redundancyEnabled
+                ? t('items.redundancyOn', {
+                    percentage: n(item.redundancyPercentage),
+                  })
+                : t('items.redundancyOff')
+            }}
+          </span>
         </div>
       </div>
 
@@ -378,6 +388,12 @@ useSeoMeta({
                 {{
                   t('segments.labels.quantity', {
                     quantity: n(segment.quantity),
+                  })
+                }}
+                ·
+                {{
+                  t('segments.labels.codeQuantity', {
+                    quantity: n(segment.codeQuantity),
                   })
                 }}
                 ·

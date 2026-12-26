@@ -1,4 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm'
+import type { AuthUser } from '#shared/types/auth'
 import { getDb } from '../db'
 import {
   claims,
@@ -59,6 +60,7 @@ export async function assertClaimEligible(
     .select({
       id: segments.id,
       quantity: segments.quantity,
+      codeQuantity: segments.codeQuantity,
       keyVersion: segments.keyVersion,
       algorithmVersion: segments.algorithmVersion,
       status: segments.status,
@@ -113,6 +115,7 @@ export async function assertClaimEligible(
       and(
         eq(claims.segmentId, segment.id),
         eq(claims.unitNumber, resolution.unitNumber),
+        eq(claims.status, 'active'),
       ),
     )
     .limit(1)
@@ -151,6 +154,7 @@ export async function claimProductUnit(
           id: segments.id,
           itemId: segments.itemId,
           quantity: segments.quantity,
+          codeQuantity: segments.codeQuantity,
           keyVersion: segments.keyVersion,
           algorithmVersion: segments.algorithmVersion,
           status: segments.status,
@@ -202,6 +206,7 @@ export async function claimProductUnit(
           and(
             eq(claims.segmentId, segment.id),
             eq(claims.unitNumber, unitNumber),
+            eq(claims.status, 'active'),
           ),
         )
         .limit(1)
@@ -333,10 +338,214 @@ export async function claimProductUnit(
       }
     })
   } catch (error) {
-    if (isUniqueViolation(error, 'claims_segment_unit_unique')) {
+    if (isUniqueViolation(error, 'claims_segment_unit_active_unique')) {
       throwApiError(409, 'CLAIMS_ALREADY_CLAIMED')
     }
 
     throw error
   }
+}
+
+export interface RevokeClaimResult {
+  claimId: string
+  customerId: string
+  pointsReversed: number
+  revokedAt: Date
+}
+
+/**
+ * Revokes an active claim without deleting it. A contra debit ledger entry
+ * reverses the awarded points, and the customer receives an in-app notice.
+ * Revocation is rejected when the customer no longer has enough points.
+ */
+export async function revokeClaim(
+  actor: AuthUser,
+  claimId: string,
+  reason: string | null,
+): Promise<RevokeClaimResult> {
+  return getDb().transaction(async (tx) => {
+    const [claim] = await tx
+      .select()
+      .from(claims)
+      .where(eq(claims.id, claimId))
+      .limit(1)
+      .for('update')
+
+    if (!claim) {
+      throwApiError(404, 'CLAIMS_NOT_FOUND')
+    }
+
+    if (claim.status === 'revoked') {
+      throwApiError(409, 'CLAIMS_ALREADY_REVOKED')
+    }
+
+    const [customer] = await tx
+      .select({
+        id: users.id,
+        availablePoints: users.availablePoints,
+      })
+      .from(users)
+      .where(eq(users.id, claim.customerId))
+      .limit(1)
+      .for('update')
+
+    if (!customer) {
+      throwApiError(404, 'USERS_NOT_FOUND')
+    }
+
+    if (
+      claim.pointsAwarded > 0 &&
+      customer.availablePoints < claim.pointsAwarded
+    ) {
+      throwApiError(409, 'CLAIMS_INSUFFICIENT_POINTS')
+    }
+
+    const revokedAt = new Date()
+
+    await tx
+      .update(claims)
+      .set({
+        status: 'revoked',
+        revokedAt,
+        revokedBy: actor.id,
+        revocationReason: reason,
+      })
+      .where(eq(claims.id, claim.id))
+
+    if (claim.pointsAwarded > 0) {
+      await tx
+        .update(users)
+        .set({
+          availablePoints: sql`${users.availablePoints} - ${claim.pointsAwarded}`,
+        })
+        .where(eq(users.id, claim.customerId))
+
+      await tx.insert(loyaltyTransactions).values({
+        createdBy: actor.id,
+        userId: claim.customerId,
+        direction: 'debit',
+        type: 'claim_revocation',
+        points: claim.pointsAwarded,
+        claimId: claim.id,
+        description: reason,
+      })
+    }
+
+    await createNotification(tx, {
+      userId: claim.customerId,
+      type: 'claim.revoked',
+      data: { claimId: claim.id, points: claim.pointsAwarded },
+    })
+
+    return {
+      claimId: claim.id,
+      customerId: claim.customerId,
+      pointsReversed: claim.pointsAwarded,
+      revokedAt,
+    }
+  })
+}
+
+export interface UnrevokeClaimResult {
+  claimId: string
+  customerId: string
+  pointsRestored: number
+}
+
+/**
+ * Unrevokes a revoked claim without creating a new claim row. The awarded
+ * points are restored with an opposite-direction credit ledger entry, and the
+ * customer receives an in-app notice.
+ */
+export async function unrevokeClaim(
+  actor: AuthUser,
+  claimId: string,
+): Promise<UnrevokeClaimResult> {
+  return getDb().transaction(async (tx) => {
+    const [claim] = await tx
+      .select()
+      .from(claims)
+      .where(eq(claims.id, claimId))
+      .limit(1)
+      .for('update')
+
+    if (!claim) {
+      throwApiError(404, 'CLAIMS_NOT_FOUND')
+    }
+
+    if (claim.status !== 'revoked') {
+      throwApiError(409, 'CLAIMS_NOT_REVOKED')
+    }
+
+    const [activeConflict] = await tx
+      .select({ id: claims.id })
+      .from(claims)
+      .where(
+        and(
+          eq(claims.segmentId, claim.segmentId),
+          eq(claims.unitNumber, claim.unitNumber),
+          eq(claims.status, 'active'),
+        ),
+      )
+      .limit(1)
+      .for('update')
+
+    if (activeConflict) {
+      throwApiError(409, 'CLAIMS_ALREADY_CLAIMED')
+    }
+
+    const [customer] = await tx
+      .select({
+        id: users.id,
+        availablePoints: users.availablePoints,
+      })
+      .from(users)
+      .where(eq(users.id, claim.customerId))
+      .limit(1)
+      .for('update')
+
+    if (!customer) {
+      throwApiError(404, 'USERS_NOT_FOUND')
+    }
+
+    await tx
+      .update(claims)
+      .set({
+        status: 'active',
+        revokedAt: null,
+        revokedBy: null,
+        revocationReason: null,
+      })
+      .where(eq(claims.id, claim.id))
+
+    if (claim.pointsAwarded > 0) {
+      await tx
+        .update(users)
+        .set({
+          availablePoints: sql`${users.availablePoints} + ${claim.pointsAwarded}`,
+        })
+        .where(eq(users.id, claim.customerId))
+
+      await tx.insert(loyaltyTransactions).values({
+        createdBy: actor.id,
+        userId: claim.customerId,
+        direction: 'credit',
+        type: 'claim_unrevocation',
+        points: claim.pointsAwarded,
+        claimId: claim.id,
+      })
+    }
+
+    await createNotification(tx, {
+      userId: claim.customerId,
+      type: 'claim.unrevoked',
+      data: { claimId: claim.id, points: claim.pointsAwarded },
+    })
+
+    return {
+      claimId: claim.id,
+      customerId: claim.customerId,
+      pointsRestored: claim.pointsAwarded,
+    }
+  })
 }

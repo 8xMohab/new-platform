@@ -4,6 +4,14 @@ definePageMeta({
 })
 
 const { t } = useI18n()
+const { can } = usePermissions()
+
+const canRevoke = computed(() => can('verifications_revoke'))
+const listKey = ref(0)
+
+function onBulkCompleted() {
+  listKey.value += 1
+}
 
 useSeoMeta({ title: () => t('claims.management.title') })
 </script>
@@ -20,8 +28,18 @@ useSeoMeta({ title: () => t('claims.management.title') })
       {{ t('claims.management.description') }}
     </p>
 
+    <div v-if="canRevoke" class="mt-8">
+      <AdminBulkOperation
+        :title="t('claims.bulk.title')"
+        :description="t('claims.bulk.description')"
+        :actions="['revoke_claim', 'unrevoke_claim']"
+        test-id="claims-bulk-revoke"
+        @completed="onBulkCompleted"
+      />
+    </div>
+
     <div class="mt-8">
-      <AdminClaimsList />
+      <AdminClaimsList :key="listKey" />
     </div>
   </UContainer>
 </template>

@@ -22,6 +22,14 @@ export const notificationTypes = {
     icon: 'i-lucide-rotate-ccw',
     to: '/shop/orders',
   },
+  'claim.revoked': {
+    icon: 'i-lucide-undo-2',
+    to: '/account/transactions',
+  },
+  'claim.unrevoked': {
+    icon: 'i-lucide-rotate-ccw',
+    to: '/account/transactions',
+  },
   announcement: {
     icon: 'i-lucide-megaphone',
     to: null,

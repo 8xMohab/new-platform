@@ -69,6 +69,14 @@ function notificationDescription(notification: UserNotification): string {
     return t('notifications.types.claim.created.descriptionNoPoints')
   }
 
+  if (notification.type === 'claim.revoked' && points <= 0) {
+    return t('notifications.types.claim.revoked.descriptionNoPoints')
+  }
+
+  if (notification.type === 'claim.unrevoked' && points <= 0) {
+    return t('notifications.types.claim.unrevoked.descriptionNoPoints')
+  }
+
   return t(
     `notifications.types.${notification.type}.description`,
     interpolationData(notification),

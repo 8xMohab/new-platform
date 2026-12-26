@@ -4,6 +4,14 @@ definePageMeta({
 })
 
 const { t } = useI18n()
+const { can } = usePermissions()
+
+const canManage = computed(() => can('tokens_revoke'))
+const listKey = ref(0)
+
+function onBulkCompleted() {
+  listKey.value += 1
+}
 
 useSeoMeta({ title: () => t('invalidations.management.title') })
 </script>
@@ -20,8 +28,18 @@ useSeoMeta({ title: () => t('invalidations.management.title') })
       {{ t('invalidations.management.description') }}
     </p>
 
+    <div v-if="canManage" class="mt-8">
+      <AdminBulkOperation
+        :title="t('invalidations.bulk.title')"
+        :description="t('invalidations.bulk.description')"
+        :actions="['invalidate', 'delete_invalidation']"
+        test-id="invalidations-bulk"
+        @completed="onBulkCompleted"
+      />
+    </div>
+
     <div class="mt-8">
-      <AdminInvalidationsList />
+      <AdminInvalidationsList :key="listKey" />
     </div>
   </UContainer>
 </template>

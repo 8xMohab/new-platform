@@ -8,6 +8,9 @@ definePageMeta({
 const route = useRoute()
 const { t, d, locale, localeProperties } = useI18n()
 const localePath = useLocalePath()
+const { can } = usePermissions()
+const toast = useToast()
+const getErrorMessage = useApiError()
 
 const invalidationId = computed(() => String(route.params.id ?? ''))
 
@@ -46,6 +49,43 @@ const backIcon = computed(() =>
     : 'i-lucide-arrow-left',
 )
 
+const canDelete = computed(() => can('tokens_revoke'))
+const deleteOpen = ref(false)
+const deleting = ref(false)
+const deleteError = ref<string | null>(null)
+
+function askDelete() {
+  deleteError.value = null
+  deleteOpen.value = true
+}
+
+async function confirmDelete() {
+  if (!invalidation.value || deleting.value) {
+    return
+  }
+
+  deleting.value = true
+  deleteError.value = null
+
+  try {
+    await $fetch(
+      `/api/admin/invalidations/${encodeURIComponent(invalidation.value.id)}`,
+      { method: 'DELETE' },
+    )
+    deleteOpen.value = false
+    toast.add({
+      title: t('invalidations.messages.deleted'),
+      color: 'success',
+      icon: 'i-lucide-circle-check',
+    })
+    await navigateTo(localePath('/admin/invalidations'))
+  } catch (error) {
+    deleteError.value = getErrorMessage(error)
+  } finally {
+    deleting.value = false
+  }
+}
+
 useSeoMeta({
   title: () =>
     invalidation.value?.product?.name ?? t('invalidations.detail.metaTitle'),
@@ -83,9 +123,21 @@ useSeoMeta({
           </template>
         </p>
       </div>
-      <UBadge color="warning" variant="subtle" size="lg">
-        {{ t(`invalidations.reasons.${invalidation.reason}`) }}
-      </UBadge>
+      <div class="flex flex-wrap items-center gap-2">
+        <UBadge color="warning" variant="subtle" size="lg">
+          {{ t(`invalidations.reasons.${invalidation.reason}`) }}
+        </UBadge>
+        <UButton
+          v-if="canDelete"
+          color="error"
+          variant="soft"
+          icon="i-lucide-trash-2"
+          data-testid="invalidation-delete"
+          @click="askDelete"
+        >
+          {{ t('invalidations.actions.delete') }}
+        </UButton>
+      </div>
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
@@ -203,5 +255,43 @@ useSeoMeta({
         </dl>
       </UCard>
     </div>
+
+    <UModal
+      v-model:open="deleteOpen"
+      :title="t('invalidations.confirm.deleteTitle')"
+      :description="t('invalidations.confirm.deleteDescription')"
+      :dismissible="!deleting"
+    >
+      <template #body>
+        <div class="space-y-4">
+          <UAlert
+            v-if="deleteError"
+            color="error"
+            variant="soft"
+            icon="i-lucide-circle-alert"
+            :description="deleteError"
+          />
+          <div class="flex justify-end gap-2">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              :disabled="deleting"
+              @click="deleteOpen = false"
+            >
+              {{ t('common.cancel') }}
+            </UButton>
+            <UButton
+              color="error"
+              icon="i-lucide-trash-2"
+              :loading="deleting"
+              data-testid="invalidation-delete-confirm"
+              @click="confirmDelete"
+            >
+              {{ t('invalidations.confirm.submitDelete') }}
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </UModal>
   </UContainer>
 </template>

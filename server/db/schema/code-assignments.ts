@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 import {
   check,
+  index,
   integer,
   pgEnum,
   pgTable,
@@ -8,6 +9,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core'
 import { segments } from './batches'
 import { users } from './users'
@@ -16,6 +18,25 @@ export const codeAssignmentStatusEnum = pgEnum('code_assignment_status', [
   'active',
   'revoked',
 ])
+
+export const codeReplacementBatches = pgTable(
+  'code_replacement_batches',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    segmentId: uuid('segment_id')
+      .notNull()
+      .references(() => segments.id),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('code_replacement_batches_segment_id_idx').on(table.segmentId),
+  ],
+)
 
 export const codeAssignments = pgTable(
   'code_assignments',
@@ -26,6 +47,14 @@ export const codeAssignments = pgTable(
       .references(() => segments.id),
     codeSlot: integer('code_slot').notNull(),
     unitNumber: integer('unit_number').notNull(),
+    replacedAssignmentId: uuid('replaced_assignment_id').references(
+      (): AnyPgColumn => codeAssignments.id,
+      { onDelete: 'set null' },
+    ),
+    replacementBatchId: uuid('replacement_batch_id').references(
+      () => codeReplacementBatches.id,
+      { onDelete: 'set null' },
+    ),
     status: codeAssignmentStatusEnum('status').notNull().default('active'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()

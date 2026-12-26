@@ -171,7 +171,8 @@
         "revoke": "Revoke tokens"
       },
       "verifications": {
-        "read": "Read verifications"
+        "read": "Read verifications",
+        "revoke": "Revoke claims"
       },
       "partners": {
         "read": "Read partners",
@@ -807,14 +808,19 @@
       "loyaltyPoints": "Points per claim",
       "preview": "This creates {count} segments: {quantities}.",
       "submit": "Add product",
-      "success": "{name} was added with {count} segments."
+      "success": "{name} was added with {count} segments.",
+      "redundancy": "Redundancy codes",
+      "redundancyPercentage": "Redundancy percentage",
+      "codesPreview": "Total security codes: {codes} (including {reserve} reserve)."
     },
     "item": {
       "quantity": "{quantity} units",
       "segments": "{count} segments",
       "loyaltyOn": "{points} loyalty points per claim",
       "loyaltyOff": "Loyalty program not enabled",
-      "open": "View segments"
+      "open": "View segments",
+      "redundancyOn": "{percentage}% reserve codes",
+      "redundancyOff": "Redundancy disabled"
     },
     "form": {
       "invalid": "Enter a batch label and a batch number greater than zero.",
@@ -825,7 +831,8 @@
       "notFound": "This batch does not exist.",
       "archived": "This batch is archived and cannot be changed.",
       "productUnavailable": "This product cannot be added. Choose an active product.",
-      "loyaltyPointsRequired": "Loyalty points per claim must be greater than zero when the loyalty program is enabled."
+      "loyaltyPointsRequired": "Loyalty points per claim must be greater than zero when the loyalty program is enabled.",
+      "redundancyPercentageRequired": "Enter a redundancy percentage between 1 and 100 when redundancy is enabled."
     }
   },
   "items": {
@@ -865,7 +872,9 @@
       "notFound": "This item does not exist.",
       "hasRecords": "This item has claims, verifications, or invalidations on its segments, so it cannot be deleted.",
       "batchArchived": "This batch is archived, so its items cannot be deleted."
-    }
+    },
+    "redundancyOn": "{percentage}% reserve codes",
+    "redundancyOff": "Redundancy disabled"
   },
   "segments": {
     "status": {
@@ -879,7 +888,8 @@
       "created": "Created {date}",
       "keyVersion": "Key v{version}",
       "algorithmVersion": "Algorithm v{version}",
-      "references": "Verification history"
+      "references": "Verification history",
+      "codeQuantity": "{quantity} code slots"
     },
     "references": {
       "claims": "{count} claims",
@@ -910,7 +920,11 @@
       "inactive": "This segment has been deactivated and cannot be changed.",
       "unitInvalid": "Enter a valid unit number within this segment.",
       "noReserveCodes": "No unused reserve security codes remain for this segment.",
-      "revokedSecurityCode": "This security code has been revoked or replaced."
+      "revokedSecurityCode": "This security code has been revoked or replaced.",
+      "replacementNotActive": "This replacement is no longer active and cannot be deleted.",
+      "replaceCodeNotFound": "The code you are trying to replace does not exist.",
+      "replacementNotFound": "The replacement you are trying to remove does not exist or is no longer active.",
+      "replacementBatchNotFound": "The replacement batch does not exist."
     },
     "codes": {
       "title": "Codes & replacements",
@@ -955,50 +969,25 @@
         "revokedSecurityCode": "This security code has been revoked or replaced."
       },
       "messages": {
-        "replaced": "Replacement code generated."
+        "replaced": "Replacement code generated.",
+        "deleted": "Replacement deleted; the previous code is active again.",
+        "batchDeleted": "Replacement batch deleted: {deleted} replacements removed."
       },
       "securityCode": "Current security code",
       "securityCodePlaceholder": "Enter 6-character code",
-      "batch": {
-        "title": "Batch replacement",
-        "description": "Upload a file with one security code per line to replace many units at once. Comments starting with // or # and blank lines are ignored; hyphens inside a code are optional.",
-        "template": "Download template",
-        "uploadLabel": "Replacement codes file",
-        "uploadHint": "Text or CSV file, one security code per line, up to {max} codes.",
-        "fileRequired": "Choose a replacement codes file to upload.",
-        "submit": "Replace codes from file",
-        "downloadResults": "Download batch results",
-        "resultsTitle": "Batch replacement results",
-        "summary": "{replaced} replaced · {failed} failed of {total}",
-        "replaced": "Replaced",
-        "failed": "Failed",
-        "unit": "Unit {unit}",
-        "replacementCode": "New code",
-        "inputCode": "Input code",
-        "lineNumber": "Line {line}",
-        "errors": {
-          "invalidSecurityCode": "The security code is not valid for this product.",
-          "noReserveCodes": "No unused reserve security codes remain.",
-          "revokedSecurityCode": "This security code has been revoked or replaced."
-        },
-        "messages": {
-          "completed": "Batch replacement finished: {replaced} replaced, {failed} failed.",
-          "emptyFile": "The file does not contain any security codes."
-        },
-        "csv": {
-          "line": "line",
-          "inputCode": "input_code",
-          "status": "status",
-          "unitNumber": "unit_number",
-          "replacementCode": "replacement_code",
-          "reserveSlot": "reserve_slot",
-          "error": "error",
-          "replaced": "replaced",
-          "failed": "failed"
-        },
-        "templateLine1": "One security code per line. Comments starting with // and blank lines are ignored.",
-        "templateLine2": "Replace the placeholder lines below with the security codes to replace; hyphens and spaces inside codes are optional."
-      }
+      "batchHistory": {
+        "title": "Replacement batches",
+        "description": "Replacement operations for this segment. Delete a batch to remove its replacements and restore previous codes.",
+        "empty": "No batch replacements have been uploaded for this segment.",
+        "meta": "{date} · {user} · {count} assignments ({active} active)",
+        "operation": "Batch operation",
+        "delete": "Delete batch"
+      },
+      "bulk": {
+        "title": "Bulk code operations",
+        "description": "Upload a CSV whose first row names the columns, second row explains/replaces each column configuration, and following rows list one security code per unit. Each action template documents its columns and required fields."
+      },
+      "assignmentDelete": "Delete"
     },
     "overview": {
       "title": "Segment details",
@@ -1065,10 +1054,16 @@
       "alreadyClaimed": "This product unit has already been claimed.",
       "phoneUnavailable": "This phone number belongs to a staff account and cannot be used to earn loyalty points.",
       "loyaltyDisabled": "The loyalty program is not enabled for this product.",
-      "notFound": "This claim does not exist."
+      "notFound": "This claim does not exist.",
+      "alreadyRevoked": "This claim has already been revoked.",
+      "insufficientPoints": "The customer does not have enough points to reverse this claim.",
+      "codeNotFound": "No active claim matches this security code.",
+      "notRevoked": "This claim is not revoked."
     },
     "actions": {
-      "back": "All claims"
+      "back": "All claims",
+      "revoke": "Revoke claim",
+      "unrevoke": "Unrevoke claim"
     },
     "management": {
       "eyebrow": "Claims",
@@ -1091,7 +1086,9 @@
       "phone": "Phone",
       "unit": "Unit",
       "segment": "Segment",
-      "claimedAt": "Claimed {date}"
+      "claimedAt": "Claimed {date}",
+      "status": "Claim status",
+      "allStatuses": "All statuses"
     },
     "detail": {
       "metaTitle": "Claim details",
@@ -1110,7 +1107,34 @@
       "accountStatus": "Account status",
       "registration": "Registration",
       "availablePoints": "Available points",
-      "customerId": "Customer ID"
+      "customerId": "Customer ID",
+      "revokedAt": "Revoked on",
+      "revokedBy": "Revoked by",
+      "revocationReason": "Revocation reason"
+    },
+    "status": {
+      "active": "Active",
+      "revoked": "Revoked"
+    },
+    "messages": {
+      "revoked": "Claim revoked and contra points transaction recorded.",
+      "unrevoked": "Claim unrevoked and opposite credit points transaction recorded."
+    },
+    "revoke": {
+      "title": "Revoke this claim?",
+      "description": "The original claim is kept with revoked status. A contra debit transaction reverses the awarded points, the customer is notified, and the unit can be claimed again.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Optional internal note…",
+      "submit": "Revoke claim"
+    },
+    "bulk": {
+      "title": "Bulk revoke claims",
+      "description": "Upload a CSV whose first row names the columns, second row explains/replaces each column configuration, and following rows list one claimed security code per unit to revoke or unrevoke. Each action template documents its columns and required fields."
+    },
+    "unrevoke": {
+      "title": "Unrevoke this claim?",
+      "description": "The claim returns to active status. An opposite credit transaction restores the awarded points to the customer and a notification is sent.",
+      "submit": "Unrevoke claim"
     }
   },
   "verify": {
@@ -1460,6 +1484,16 @@
           "title": "Claim confirmed",
           "description": "Your product claim was confirmed and {points} loyalty points were added to your account.",
           "descriptionNoPoints": "Your product claim was confirmed."
+        },
+        "revoked": {
+          "title": "Claim revoked",
+          "description": "A product claim was revoked and {points} loyalty points were reversed.",
+          "descriptionNoPoints": "A product claim was revoked."
+        },
+        "unrevoked": {
+          "title": "Claim unrevoked",
+          "description": "A product claim was unrevoked and {points} loyalty points were returned to your account.",
+          "descriptionNoPoints": "A product claim was unrevoked."
         }
       },
       "unknown": {
@@ -1550,7 +1584,9 @@
       "alreadyExists": "This unit has already been invalidated.",
       "unitInvalid": "Enter a valid unit number within this segment.",
       "invalidSecurityCode": "The security code is not valid for this product.",
-      "revokedSecurityCode": "This security code has been revoked or replaced."
+      "revokedSecurityCode": "This security code has been revoked or replaced.",
+      "reasonInvalid": "Choose a valid invalidation reason.",
+      "codeNotFound": "No unit exists for this security code."
     },
     "management": {
       "eyebrow": "Product invalidations",
@@ -1595,7 +1631,20 @@
       "userId": "User ID"
     },
     "actions": {
-      "back": "All invalidations"
+      "back": "All invalidations",
+      "delete": "Delete invalidation"
+    },
+    "messages": {
+      "deleted": "Invalidation deleted; the unit can verify and be claimed again."
+    },
+    "confirm": {
+      "deleteTitle": "Delete this invalidation?",
+      "deleteDescription": "The invalidation record will be permanently removed and the unit will become valid again.",
+      "submitDelete": "Delete invalidation"
+    },
+    "bulk": {
+      "title": "Bulk invalidation operations",
+      "description": "Upload a CSV whose first row names the columns, second row explains/replaces each column configuration, and following rows list one security code per unit to invalidate or delete. Each action template documents its columns and required fields."
     }
   },
   "verifications": {
@@ -1857,7 +1906,9 @@
       "product_verification_earning": "Product claim earning",
       "shop_purchase": "Shop purchase",
       "shop_refund": "Shop refund",
-      "manual_adjustment": "Manual adjustment"
+      "manual_adjustment": "Manual adjustment",
+      "claim_revocation": "Claim revocation",
+      "claim_unrevocation": "Claim unrevocation"
     },
     "ledgerDirections": {
       "credit": "Credit",
@@ -2220,6 +2271,73 @@
     },
     "navigation": {
       "backToItems": "All shop items"
+    }
+  },
+  "bulk": {
+    "downloadTemplate": "Download CSV template",
+    "uploadLabel": "CSV file",
+    "uploadHint": "CSV file: column names in row 1, per-column configuration/explanation row in row 2, one unit per row from row 2 down (up to {max} data rows).",
+    "fileRequired": "Choose a CSV file to upload.",
+    "submit": "Run bulk operation",
+    "resultsTitle": "Bulk operation results",
+    "summary": "{succeeded} succeeded · {failed} failed of {total}",
+    "downloadResults": "Download results CSV",
+    "lineNumber": "Line {line}",
+    "pointsResult": "{points} points",
+    "countsResult": "{succeeded} affected · {skipped} skipped",
+    "messages": {
+      "completed": "Bulk operation finished: {succeeded} succeeded, {failed} failed."
+    },
+    "status": {
+      "success": "Succeeded",
+      "partial": "Partial",
+      "failed": "Failed"
+    },
+    "csv": {
+      "line": "line",
+      "input": "input",
+      "status": "status",
+      "resourceId": "resource_id",
+      "points": "points",
+      "succeededCount": "affected",
+      "skippedCount": "skipped",
+      "error": "error",
+      "processType": "process_type",
+      "outputCode": "output_code"
+    },
+    "errors": {
+      "fileEmpty": "The uploaded CSV file is empty.",
+      "invalidHeader": "The CSV header is missing required columns.",
+      "tooManyLines": "The CSV contains too many rows. Upload at most 500 rows.",
+      "invalidProcessType": "Unknown process type in this CSV row.",
+      "missingFields": "This CSV row is missing required fields for its process type."
+    },
+    "processes": {
+      "replace": "Replace code",
+      "remove_replacement": "Remove replacement",
+      "invalidate": "Invalidate unit",
+      "delete_invalidation": "Delete invalidation",
+      "revoke_claim": "Revoke claim",
+      "unrevoke_claim": "Unrevoke claim"
+    },
+    "template": {
+      "heading": "Download templates",
+      "columns": {
+        "processType": {
+          "segments": "Required: replace replaces codes; remove_replacement removes previously replaced code.",
+          "invalidations": "Required: invalidate invalidates units; delete_invalidation deletes an invalidation.",
+          "claims": "Required: revoke_claim revokes an active claim and reverses its points; unrevoke_claim reactivates a revoked claim and returns its points."
+        },
+        "reason": {
+          "invalidate": "Required: reason for invalidation — stolen, excessive_scans, suspected_counterfeit, or manual.",
+          "revoke_claim": "Optional: reason for revocation."
+        },
+        "notes": {
+          "invalidate": "Optional: additional notes."
+        },
+        "units": "Required: x-x-x-x units to be operated on (one security code per row).",
+        "segmentId": "Required: UUID of the segment the units belong to."
+      }
     }
   }
 }

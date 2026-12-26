@@ -8,6 +8,9 @@ definePageMeta({
 const route = useRoute()
 const { t, d, n, locale, localeProperties } = useI18n()
 const localePath = useLocalePath()
+const { can } = usePermissions()
+const toast = useToast()
+const getErrorMessage = useApiError()
 
 const claimId = computed(() => String(route.params.id ?? ''))
 
@@ -15,7 +18,7 @@ const pageRequest = useLazyFetch<AdminClaim>(
   () => `/api/admin/claims/${encodeURIComponent(claimId.value)}`,
   { query: { locale } },
 )
-const { data: claim, error: loadError, pending } = pageRequest
+const { data: claim, error: loadError, pending, refresh } = pageRequest
 
 if (import.meta.server) {
   await pageRequest
@@ -45,6 +48,89 @@ const backIcon = computed(() =>
     ? 'i-lucide-arrow-right'
     : 'i-lucide-arrow-left',
 )
+
+const canRevoke = computed(
+  () => can('verifications_revoke') && claim.value?.status === 'active',
+)
+const canUnrevoke = computed(
+  () => can('verifications_revoke') && claim.value?.status === 'revoked',
+)
+const revokeOpen = ref(false)
+const revokeReason = ref('')
+const revoking = ref(false)
+const revokeError = ref<string | null>(null)
+
+function askRevoke() {
+  revokeError.value = null
+  revokeReason.value = ''
+  revokeOpen.value = true
+}
+
+async function confirmRevoke() {
+  if (!claim.value || revoking.value) {
+    return
+  }
+
+  revoking.value = true
+  revokeError.value = null
+
+  try {
+    await $fetch(
+      `/api/admin/claims/${encodeURIComponent(claim.value.id)}/revoke`,
+      {
+        method: 'POST',
+        body: { reason: revokeReason.value.trim() || undefined },
+      },
+    )
+    revokeOpen.value = false
+    await refresh()
+    toast.add({
+      title: t('claims.messages.revoked'),
+      color: 'success',
+      icon: 'i-lucide-circle-check',
+    })
+  } catch (error) {
+    revokeError.value = getErrorMessage(error, 'errors.validation')
+  } finally {
+    revoking.value = false
+  }
+}
+
+const unrevokeOpen = ref(false)
+const unrevoking = ref(false)
+const unrevokeError = ref<string | null>(null)
+
+function askUnrevoke() {
+  unrevokeError.value = null
+  unrevokeOpen.value = true
+}
+
+async function confirmUnrevoke() {
+  if (!claim.value || unrevoking.value) {
+    return
+  }
+
+  unrevoking.value = true
+  unrevokeError.value = null
+
+  try {
+    await $fetch(
+      `/api/admin/claims/${encodeURIComponent(claim.value.id)}/unrevoke`,
+      { method: 'POST' },
+    )
+    unrevokeOpen.value = false
+    await refresh()
+    toast.add({
+      title: t('claims.messages.unrevoked'),
+      color: 'success',
+      icon: 'i-lucide-circle-check',
+    })
+  } catch (error) {
+    unrevokeError.value = getErrorMessage(error, 'errors.validation')
+  } finally {
+    unrevoking.value = false
+  }
+}
 
 useSeoMeta({
   title: () => claim.value?.product?.name ?? t('claims.detail.metaTitle'),
@@ -79,11 +165,42 @@ useSeoMeta({
           </template>
         </p>
       </div>
-      <UBadge color="success" variant="subtle" size="lg">
-        {{
-          t('claims.management.pointsBadge', { points: n(claim.pointsAwarded) })
-        }}
-      </UBadge>
+      <div class="flex flex-wrap items-center gap-2">
+        <UBadge
+          :color="claim.status === 'active' ? 'success' : 'neutral'"
+          variant="subtle"
+          size="lg"
+        >
+          {{ t(`claims.status.${claim.status}`) }}
+        </UBadge>
+        <UBadge color="primary" variant="subtle" size="lg">
+          {{
+            t('claims.management.pointsBadge', {
+              points: n(claim.pointsAwarded),
+            })
+          }}
+        </UBadge>
+        <UButton
+          v-if="canRevoke"
+          color="error"
+          variant="soft"
+          icon="i-lucide-rotate-ccw"
+          data-testid="claim-revoke"
+          @click="askRevoke"
+        >
+          {{ t('claims.actions.revoke') }}
+        </UButton>
+        <UButton
+          v-if="canUnrevoke"
+          color="success"
+          variant="soft"
+          icon="i-lucide-rotate-cw"
+          data-testid="claim-unrevoke"
+          @click="askUnrevoke"
+        >
+          {{ t('claims.actions.unrevoke') }}
+        </UButton>
+      </div>
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
@@ -154,6 +271,32 @@ useSeoMeta({
               </NuxtLink>
             </dd>
           </div>
+          <div v-if="claim.revokedAt">
+            <dt class="text-xs text-muted">
+              {{ t('claims.detail.revokedAt') }}
+            </dt>
+            <dd class="mt-1 font-medium">
+              {{ d(new Date(claim.revokedAt), 'long') }}
+            </dd>
+          </div>
+          <div v-if="claim.revokedBy">
+            <dt class="text-xs text-muted">
+              {{ t('claims.detail.revokedBy') }}
+            </dt>
+            <dd class="mt-1 font-medium">
+              {{
+                claim.revokedBy.fullName ||
+                claim.revokedBy.email ||
+                claim.revokedBy.id
+              }}
+            </dd>
+          </div>
+          <div v-if="claim.revocationReason">
+            <dt class="text-xs text-muted">
+              {{ t('claims.detail.revocationReason') }}
+            </dt>
+            <dd class="mt-1 font-medium">{{ claim.revocationReason }}</dd>
+          </div>
         </dl>
       </UCard>
 
@@ -217,5 +360,90 @@ useSeoMeta({
         </dl>
       </UCard>
     </div>
+
+    <UModal
+      v-model:open="revokeOpen"
+      :title="t('claims.revoke.title')"
+      :description="t('claims.revoke.description')"
+      :dismissible="!revoking"
+    >
+      <template #body>
+        <div class="space-y-4">
+          <UFormField :label="t('claims.revoke.reasonLabel')" name="reason">
+            <UTextarea
+              v-model="revokeReason"
+              :rows="3"
+              class="w-full"
+              :placeholder="t('claims.revoke.reasonPlaceholder')"
+              data-testid="claim-revoke-reason"
+            />
+          </UFormField>
+          <UAlert
+            v-if="revokeError"
+            color="error"
+            variant="soft"
+            icon="i-lucide-circle-alert"
+            :description="revokeError"
+          />
+          <div class="flex justify-end gap-2">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              :disabled="revoking"
+              @click="revokeOpen = false"
+            >
+              {{ t('common.cancel') }}
+            </UButton>
+            <UButton
+              color="error"
+              icon="i-lucide-rotate-ccw"
+              :loading="revoking"
+              data-testid="claim-revoke-confirm"
+              @click="confirmRevoke"
+            >
+              {{ t('claims.revoke.submit') }}
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </UModal>
+
+    <UModal
+      v-model:open="unrevokeOpen"
+      :title="t('claims.unrevoke.title')"
+      :description="t('claims.unrevoke.description')"
+      :dismissible="!unrevoking"
+    >
+      <template #body>
+        <div class="space-y-4">
+          <UAlert
+            v-if="unrevokeError"
+            color="error"
+            variant="soft"
+            icon="i-lucide-circle-alert"
+            :description="unrevokeError"
+          />
+          <div class="flex justify-end gap-2">
+            <UButton
+              color="neutral"
+              variant="ghost"
+              :disabled="unrevoking"
+              @click="unrevokeOpen = false"
+            >
+              {{ t('common.cancel') }}
+            </UButton>
+            <UButton
+              color="success"
+              icon="i-lucide-rotate-cw"
+              :loading="unrevoking"
+              data-testid="claim-unrevoke-confirm"
+              @click="confirmUnrevoke"
+            >
+              {{ t('claims.unrevoke.submit') }}
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </UModal>
   </UContainer>
 </template>

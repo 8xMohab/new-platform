@@ -1,6 +1,5 @@
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { fallbackLocale, type SupportedLocale } from '#shared/config/locales'
-import { getCodeQuantity } from '#shared/utils/verification'
 import { verificationSegmentParamsSchema } from '#shared/validation/verification'
 import { getDb, type Database } from '../db'
 import {
@@ -86,6 +85,7 @@ export async function resolveSecurityCodeUnit(
   segment: {
     id: string
     quantity: number
+    codeQuantity: number
     keyVersion: number
     algorithmVersion: number
     status: boolean
@@ -104,12 +104,13 @@ export async function resolveSecurityCodeUnit(
     {
       segmentId: segment.id,
       quantity: segment.quantity,
+      codeQuantity: segment.codeQuantity,
       keyVersion: segment.keyVersion,
       algorithmVersion: segment.algorithmVersion,
     },
     securityCode,
   )
-  const codeQuantity = getCodeQuantity(segment.quantity)
+  const codeQuantity = segment.codeQuantity
 
   if (codeSlot < 1 || codeSlot > codeQuantity) {
     return { ok: false, failureReason: 'invalid_security_code' }
@@ -195,6 +196,7 @@ export async function verifySecurityCode(
     .select({
       id: segments.id,
       quantity: segments.quantity,
+      codeQuantity: segments.codeQuantity,
       keyVersion: segments.keyVersion,
       algorithmVersion: segments.algorithmVersion,
       status: segments.status,
@@ -260,7 +262,11 @@ export async function verifySecurityCode(
     .select({ id: claims.id })
     .from(claims)
     .where(
-      and(eq(claims.segmentId, segment.id), eq(claims.unitNumber, unitNumber)),
+      and(
+        eq(claims.segmentId, segment.id),
+        eq(claims.unitNumber, unitNumber),
+        eq(claims.status, 'active'),
+      ),
     )
     .limit(1)
 

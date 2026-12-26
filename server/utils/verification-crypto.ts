@@ -1,12 +1,12 @@
 import { hkdfSync } from 'node:crypto'
 import { FF1 } from '@noble/ciphers/ff1.js'
 import { verificationConfig } from '#shared/config/verification'
-import { getCodeQuantity } from '#shared/utils/verification'
 import { getServerEnv } from './env'
 
 export interface SegmentCryptoContext {
   segmentId: string
   quantity: number
+  codeQuantity: number
   keyVersion: number
   algorithmVersion: number
 }
@@ -155,7 +155,14 @@ export interface SecurityCodeGenerator {
 export function createSecurityCodeGenerator(
   context: SegmentCryptoContext,
 ): SecurityCodeGenerator {
-  const codeQuantity = getCodeQuantity(context.quantity)
+  const { codeQuantity } = context
+
+  if (!Number.isSafeInteger(codeQuantity) || codeQuantity < context.quantity) {
+    throw new RangeError(
+      'Segment code quantity must be an integer at least equal to its unit quantity.',
+    )
+  }
+
   const algorithm = getAlgorithmConfiguration(context.algorithmVersion)
   const cipher = FF1(algorithm.radix, deriveSegmentKey(context))
 

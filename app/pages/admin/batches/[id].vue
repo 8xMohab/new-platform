@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { verificationConfig } from '#shared/config/verification'
 import { splitQuantityIntoSegments } from '#shared/utils/segments'
+import { getCodeQuantity } from '#shared/utils/verification'
 
 definePageMeta({
   requiredPermission: 'batches_read',
@@ -60,6 +61,8 @@ const productId = ref<string | undefined>()
 const quantity = ref('')
 const loyaltyProgram = ref(false)
 const loyaltyPoints = ref('0')
+const redundancyEnabled = ref(true)
+const redundancyPercentage = ref('10')
 
 const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
@@ -84,16 +87,52 @@ const segmentPreviewText = computed(() =>
   }),
 )
 
+const codePreview = computed(() => {
+  const segments = segmentPreview.value
+  const percentage = Number(redundancyPercentage.value)
+
+  if (!segments.length) {
+    return null
+  }
+
+  if (
+    redundancyEnabled.value &&
+    (!Number.isSafeInteger(percentage) ||
+      percentage < 1 ||
+      percentage > verificationConfig.maxRedundancyPercentage)
+  ) {
+    return null
+  }
+
+  let totalCodes = 0
+  let reserve = 0
+
+  for (const segmentQuantity of segments) {
+    const codes = getCodeQuantity(
+      segmentQuantity,
+      redundancyEnabled.value,
+      redundancyEnabled.value ? percentage : 0,
+    )
+    totalCodes += codes
+    reserve += codes - segmentQuantity
+  }
+
+  return { totalCodes, reserve }
+})
+
 function resetForm() {
   productId.value = undefined
   quantity.value = ''
   loyaltyProgram.value = false
   loyaltyPoints.value = '0'
+  redundancyEnabled.value = true
+  redundancyPercentage.value = '10'
 }
 
 async function addItem() {
   const parsedQuantity = Number(quantity.value)
   const parsedPoints = Number(loyaltyPoints.value)
+  const parsedRedundancy = Number(redundancyPercentage.value)
 
   if (
     !productId.value ||
@@ -111,6 +150,18 @@ async function addItem() {
     (!Number.isSafeInteger(parsedPoints) || parsedPoints < 1)
   ) {
     errorMessage.value = t('batches.errors.loyaltyPointsRequired')
+    successMessage.value = null
+
+    return
+  }
+
+  if (
+    redundancyEnabled.value &&
+    (!Number.isSafeInteger(parsedRedundancy) ||
+      parsedRedundancy < 1 ||
+      parsedRedundancy > verificationConfig.maxRedundancyPercentage)
+  ) {
+    errorMessage.value = t('batches.errors.redundancyPercentageRequired')
     successMessage.value = null
 
     return
@@ -134,6 +185,8 @@ async function addItem() {
         quantity: parsedQuantity,
         loyaltyProgram: loyaltyProgram.value,
         loyaltyPointsPerToken: loyaltyProgram.value ? parsedPoints : 0,
+        redundancyEnabled: redundancyEnabled.value,
+        redundancyPercentage: redundancyEnabled.value ? parsedRedundancy : 0,
       },
     })
 
@@ -269,8 +322,43 @@ useSeoMeta({ title: () => batch.value?.label ?? t('batches.list.title') })
           </UFormField>
         </div>
 
+        <div class="flex flex-wrap items-center gap-5">
+          <USwitch
+            v-model="redundancyEnabled"
+            :label="t('batches.addItem.redundancy')"
+          />
+
+          <UFormField
+            v-if="redundancyEnabled"
+            :label="t('batches.addItem.redundancyPercentage')"
+            name="redundancyPercentage"
+          >
+            <UInput
+              v-model="redundancyPercentage"
+              type="number"
+              min="1"
+              :max="verificationConfig.maxRedundancyPercentage"
+              step="1"
+              class="w-32"
+              data-testid="redundancy-percentage"
+            />
+          </UFormField>
+        </div>
+
         <p v-if="segmentPreview.length" class="text-sm text-muted">
           {{ segmentPreviewText }}
+        </p>
+        <p
+          v-if="codePreview"
+          class="text-sm text-muted"
+          data-testid="redundancy-preview"
+        >
+          {{
+            t('batches.addItem.codesPreview', {
+              codes: n(codePreview.totalCodes),
+              reserve: n(codePreview.reserve),
+            })
+          }}
         </p>
 
         <UAlert
@@ -346,6 +434,14 @@ useSeoMeta({ title: () => batch.value?.label ?? t('batches.list.title') })
                       points: n(item.loyaltyPointsPerToken),
                     })
                   : t('batches.item.loyaltyOff')
+              }}
+              ·
+              {{
+                item.redundancyEnabled
+                  ? t('batches.item.redundancyOn', {
+                      percentage: n(item.redundancyPercentage),
+                    })
+                  : t('batches.item.redundancyOff')
               }}
             </p>
 

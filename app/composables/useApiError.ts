@@ -7,6 +7,8 @@ const errorKeys = {
   BATCHES_ARCHIVED: 'batches.errors.archived',
   BATCHES_PRODUCT_UNAVAILABLE: 'batches.errors.productUnavailable',
   BATCHES_LOYALTY_POINTS_REQUIRED: 'batches.errors.loyaltyPointsRequired',
+  BATCHES_REDUNDANCY_PERCENTAGE_REQUIRED:
+    'batches.errors.redundancyPercentageRequired',
   PRODUCTS_NOT_FOUND: 'products.errors.notFound',
   PRODUCTS_SLUG_TAKEN: 'products.errors.slugTaken',
   PRODUCTS_TRANSLATION_NOT_FOUND: 'products.errors.translationNotFound',
@@ -55,10 +57,21 @@ const errorKeys = {
   SEGMENTS_INVALID_SECURITY_CODE: 'segments.errors.invalidSecurityCode',
   SEGMENTS_REVOKED_SECURITY_CODE: 'segments.errors.revokedSecurityCode',
   SEGMENTS_NO_REPLACEMENT_CODES: 'segments.errors.noReplacementCodes',
+  SEGMENTS_REPLACEMENT_NOT_ACTIVE: 'segments.errors.replacementNotActive',
+  SEGMENTS_REPLACE_CODE_NOT_FOUND: 'segments.errors.replaceCodeNotFound',
+  SEGMENTS_REPLACEMENT_NOT_FOUND: 'segments.errors.replacementNotFound',
+  SEGMENTS_REPLACEMENT_BATCH_NOT_FOUND:
+    'segments.errors.replacementBatchNotFound',
   SEGMENTS_TOO_MANY_REPLACEMENT_CODES:
     'segments.errors.tooManyReplacementCodes',
   CLAIMS_NOT_FOUND: 'claims.errors.notFound',
+  CLAIMS_ALREADY_REVOKED: 'claims.errors.alreadyRevoked',
+  CLAIMS_NOT_REVOKED: 'claims.errors.notRevoked',
+  CLAIMS_INSUFFICIENT_POINTS: 'claims.errors.insufficientPoints',
+  CLAIMS_CODE_NOT_FOUND: 'claims.errors.codeNotFound',
   INVALIDATIONS_NOT_FOUND: 'invalidations.errors.notFound',
+  INVALIDATIONS_REASON_INVALID: 'invalidations.errors.reasonInvalid',
+  INVALIDATIONS_CODE_NOT_FOUND: 'invalidations.errors.codeNotFound',
   INVALIDATIONS_ALREADY_EXISTS: 'invalidations.errors.alreadyExists',
   INVALIDATIONS_INVALID_SECURITY_CODE:
     'invalidations.errors.invalidSecurityCode',
@@ -93,6 +106,11 @@ const errorKeys = {
   AUTH_OTP_RESEND_COOLDOWN: 'auth.errors.otpResendCooldown',
   AUTH_OTP_DELIVERY_FAILED: 'auth.errors.otpDeliveryFailed',
   AUTH_ACCOUNT_INACTIVE: 'auth.errors.accountInactive',
+  BULK_FILE_EMPTY: 'bulk.errors.fileEmpty',
+  BULK_INVALID_HEADER: 'bulk.errors.invalidHeader',
+  BULK_TOO_MANY_LINES: 'bulk.errors.tooManyLines',
+  BULK_INVALID_PROCESS_TYPE: 'bulk.errors.invalidProcessType',
+  BULK_MISSING_FIELDS: 'bulk.errors.missingFields',
   RATE_LIMITED: 'errors.rateLimited',
 } as const
 

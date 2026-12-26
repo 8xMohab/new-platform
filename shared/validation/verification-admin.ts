@@ -79,6 +79,7 @@ export const verificationListQuerySchema = z.object({
 export const claimListQuerySchema = z.object({
   locale: localeSchema.default(fallbackLocale),
   segmentId: optionalUuidQuery,
+  status: z.enum(['active', 'revoked']).optional(),
   productId: optionalUuidQuery,
   batchId: optionalUuidQuery,
   search: optionalQueryString(200),
@@ -129,8 +130,34 @@ export const createInvalidationSchema = z
     },
   )
 
-export const MAX_REPLACEMENT_BATCH_CODES = 500
-export const MAX_REPLACEMENT_FILE_LENGTH = 100_000
+export const MAX_BULK_OPERATION_LINES = 500
+export const MAX_BULK_OPERATION_FILE_LENGTH = 100_000
+
+export const bulkOperationContentSchema = z.object({
+  content: z
+    .string()
+    .min(1)
+    .max(MAX_BULK_OPERATION_FILE_LENGTH, 'Bulk operation file is too large.'),
+})
+
+export const replacementBatchIdParamsSchema = z.object({
+  id: z.uuid(),
+  batchId: z.uuid(),
+})
+
+export const replacementAssignmentParamsSchema = z.object({
+  id: z.uuid(),
+  assignmentId: z.uuid(),
+})
+
+export const revokeClaimSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((value) => (value ? value : null)),
+})
 
 const replacementCodeInputSchema = z.object({
   securityCode: z.string().trim().min(1).max(256).optional(),
@@ -150,16 +177,8 @@ export const replaceCodeSchema = replacementCodeInputSchema.refine(
   },
 )
 
-export const replaceCodesBatchSchema = z.object({
-  content: z
-    .string()
-    .min(1)
-    .max(MAX_REPLACEMENT_FILE_LENGTH, 'Replacement file is too large.'),
-})
-
 export type VerificationListQuery = z.infer<typeof verificationListQuerySchema>
 export type ClaimListQuery = z.infer<typeof claimListQuerySchema>
 export type InvalidationListQuery = z.infer<typeof invalidationListQuerySchema>
 export type CreateInvalidationInput = z.infer<typeof createInvalidationSchema>
 export type ReplaceCodeInput = z.infer<typeof replaceCodeSchema>
-export type ReplaceCodesBatchInput = z.infer<typeof replaceCodesBatchSchema>

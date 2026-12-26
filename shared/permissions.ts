@@ -31,6 +31,7 @@ export const permissionDefinitions = {
     label: 'Verifications',
     permissions: {
       read: 'Read verifications',
+      revoke: 'Revoke claims',
     },
   },
   partners: {

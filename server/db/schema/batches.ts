@@ -43,6 +43,10 @@ export const items = pgTable(
     loyaltyPointsPerToken: integer('loyalty_points_per_token')
       .notNull()
       .default(0),
+    redundancyEnabled: boolean('redundancy_enabled').notNull().default(true),
+    redundancyPercentage: integer('redundancy_percentage')
+      .notNull()
+      .default(10),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -61,6 +65,14 @@ export const items = pgTable(
       'items_loyalty_program_points_check',
       sql`not ${table.loyaltyProgram} or ${table.loyaltyPointsPerToken} > 0`,
     ),
+    check(
+      'items_redundancy_percentage_check',
+      sql`${table.redundancyPercentage} >= 0 and ${table.redundancyPercentage} <= 100`,
+    ),
+    check(
+      'items_redundancy_enabled_percentage_check',
+      sql`not ${table.redundancyEnabled} or ${table.redundancyPercentage} > 0`,
+    ),
   ],
 )
 
@@ -72,6 +84,7 @@ export const segments = pgTable(
       .notNull()
       .references(() => items.id),
     quantity: integer('quantity').notNull(),
+    codeQuantity: integer('code_quantity').notNull(),
     keyVersion: integer('key_version').notNull(),
     algorithmVersion: integer('algorithm_version').notNull(),
     status: boolean('status').notNull().default(true),
@@ -82,5 +95,11 @@ export const segments = pgTable(
       .notNull()
       .references(() => users.id),
   },
-  (table) => [check('segments_quantity_check', sql`${table.quantity} > 0`)],
+  (table) => [
+    check('segments_quantity_check', sql`${table.quantity} > 0`),
+    check(
+      'segments_code_quantity_check',
+      sql`${table.codeQuantity} >= ${table.quantity}`,
+    ),
+  ],
 )

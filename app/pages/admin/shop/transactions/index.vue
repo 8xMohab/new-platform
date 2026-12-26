@@ -55,6 +55,8 @@ const typeItems = computed(() => [
       'shop_purchase',
       'shop_refund',
       'manual_adjustment',
+      'claim_revocation',
+      'claim_unrevocation',
     ] as LoyaltyTransactionType[]
   ).map((value) => ({
     value,

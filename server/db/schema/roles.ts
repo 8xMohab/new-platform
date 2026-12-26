@@ -36,6 +36,7 @@ const permissionColumns = {
   tokensRevoke: boolean('tokens_revoke').notNull().default(false),
 
   verificationsRead: boolean('verifications_read').notNull().default(false),
+  verificationsRevoke: boolean('verifications_revoke').notNull().default(false),
 
   partnersRead: boolean('partners_read').notNull().default(false),
   partnersCreate: boolean('partners_create').notNull().default(false),

@@ -8,7 +8,9 @@
 export const verificationConfig = {
   /** Maximum physical units per segment (not counting reserve codes). */
   maxSegmentSize: 50_000,
-  redundancyPercentage: 10,
+  /** Defaults and bounds for per-item redundancy configuration. */
+  defaultRedundancyPercentage: 10,
+  maxRedundancyPercentage: 100,
   securityCodeLength: 6,
   securityCodeAlphabet: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   securityCodeRadix: 36,

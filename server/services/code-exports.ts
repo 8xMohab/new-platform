@@ -70,6 +70,7 @@ async function buildSegmentExport(
   const generator = createSecurityCodeGenerator({
     segmentId: segment.id,
     quantity: segment.quantity,
+    codeQuantity: segment.codeQuantity,
     keyVersion: segment.keyVersion,
     algorithmVersion: segment.algorithmVersion,
   })

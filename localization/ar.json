@@ -171,7 +171,8 @@
         "revoke": "إلغاء الرموز"
       },
       "verifications": {
-        "read": "عرض عمليات التحقق"
+        "read": "عرض عمليات التحقق",
+        "revoke": "إلغاء المطالبات"
       },
       "partners": {
         "read": "عرض الشركاء",
@@ -807,14 +808,19 @@
       "loyaltyPoints": "النقاط لكل مطالبة",
       "preview": "سيؤدي هذا إلى إنشاء {count} مقاطع: {quantities}.",
       "submit": "إضافة المنتج",
-      "success": "تمت إضافة {name} مع {count} مقاطع."
+      "success": "تمت إضافة {name} مع {count} مقاطع.",
+      "redundancy": "أكواد الاحتياط",
+      "redundancyPercentage": "نسبة الاحتياط",
+      "codesPreview": "إجمالي أكواد الأمان: {codes} (منها {reserve} احتياط)."
     },
     "item": {
       "quantity": "{quantity} وحدة",
       "segments": "{count} مقاطع",
       "loyaltyOn": "{points} نقطة ولاء لكل مطالبة",
       "loyaltyOff": "برنامج الولاء غير مفعّل",
-      "open": "عرض المقاطع"
+      "open": "عرض المقاطع",
+      "redundancyOn": "أكواد احتياط {percentage}%",
+      "redundancyOff": "الاحتياط غير مفعّل"
     },
     "form": {
       "invalid": "أدخل وصف الدفعة ورقم دفعة أكبر من صفر.",
@@ -825,7 +831,8 @@
       "notFound": "هذه الدفعة غير موجودة.",
       "archived": "هذه الدفعة مؤرشفة ولا يمكن تعديلها.",
       "productUnavailable": "لا يمكن إضافة هذا المنتج. اختر منتجًا نشطًا.",
-      "loyaltyPointsRequired": "يجب أن تكون نقاط الولاء لكل مطالبة أكبر من صفر عند تفعيل برنامج الولاء."
+      "loyaltyPointsRequired": "يجب أن تكون نقاط الولاء لكل مطالبة أكبر من صفر عند تفعيل برنامج الولاء.",
+      "redundancyPercentageRequired": "أدخل نسبة احتياط بين 1 و100 عند تفعيل الاحتياط."
     }
   },
   "items": {
@@ -865,7 +872,9 @@
       "notFound": "هذا العنصر غير موجود.",
       "hasRecords": "لهذا العنصر مطالبات أو عمليات تحقق أو إلغاء على مقاطعه، لذا لا يمكن حذفه.",
       "batchArchived": "هذه الدفعة مؤرشفة، لذا لا يمكن حذف عناصرها."
-    }
+    },
+    "redundancyOn": "أكواد احتياط {percentage}%",
+    "redundancyOff": "الاحتياط غير مفعّل"
   },
   "segments": {
     "status": {
@@ -879,7 +888,8 @@
       "created": "أُنشئ في {date}",
       "keyVersion": "المفتاح v{version}",
       "algorithmVersion": "الخوارزمية v{version}",
-      "references": "سجل التحقق"
+      "references": "سجل التحقق",
+      "codeQuantity": "{quantity} خانة رمز"
     },
     "references": {
       "claims": "{count} مطالبات",
@@ -910,7 +920,11 @@
       "inactive": "تم تعطيل هذا الجزء ولا يمكن تعديله.",
       "unitInvalid": "أدخل رقم وحدة صالحاً داخل هذا الجزء.",
       "noReserveCodes": "لم تبق رموز أمان احتياطية غير مستخدمة لهذا الجزء.",
-      "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
+      "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله.",
+      "replacementNotActive": "هذا الاستبدال لم يعد نشطًا ولا يمكن حذفه.",
+      "replaceCodeNotFound": "الرمز الذي تحاول استبداله غير موجود.",
+      "replacementNotFound": "الاستبدال الذي تحاول إزالته غير موجود أو لم يعد نشطًا.",
+      "replacementBatchNotFound": "دفعة الاستبدال غير موجودة."
     },
     "codes": {
       "title": "الرموز والاستبدال",
@@ -955,50 +969,25 @@
         "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
       },
       "messages": {
-        "replaced": "تم إنشاء رمز بديل."
+        "replaced": "تم إنشاء رمز بديل.",
+        "deleted": "تم حذف الاستبدال وأصبح الرمز السابق نشطًا مجددًا.",
+        "batchDeleted": "تم حذف دفعة الاستبدال: أُزيل {deleted} استبدال."
       },
       "securityCode": "رمز الأمان الحالي",
       "securityCodePlaceholder": "أدخل رمزاً من 6 أحرف",
-      "batch": {
-        "title": "استبدال دفعة",
-        "description": "ارفع ملفاً يحتوي رمز أمان واحداً في كل سطر لاستبدال عدة وحدات دفعة واحدة. تُتجاهل الأسطر الفارغة والتعليقات التي تبدأ بـ // أو #؛ والشرطات داخل الرمز اختيارية.",
-        "template": "تنزيل القالب",
-        "uploadLabel": "ملف رموز الاستبدال",
-        "uploadHint": "ملف نصي أو CSV، رمز أمان واحد في كل سطر، بحد أقصى {max} رمز.",
-        "fileRequired": "اختر ملف رموز استبدال للرفع.",
-        "submit": "استبدال الرموز من الملف",
-        "downloadResults": "تنزيل نتائج الدفعة",
-        "resultsTitle": "نتائج استبدال الدفعة",
-        "summary": "تم استبدال {replaced} · فشل {failed} من {total}",
-        "replaced": "مستبدل",
-        "failed": "فشل",
-        "unit": "الوحدة {unit}",
-        "replacementCode": "الرمز الجديد",
-        "inputCode": "رمز الإدخال",
-        "lineNumber": "السطر {line}",
-        "errors": {
-          "invalidSecurityCode": "رمز الأمان غير صالح لهذا المنتج.",
-          "noReserveCodes": "لم تبق رموز أمان احتياطية غير مستخدمة.",
-          "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
-        },
-        "messages": {
-          "completed": "اكتمل استبدال الدفعة: {replaced} مستبدل، {failed} فشل.",
-          "emptyFile": "لا يحتوي الملف على أي رموز أمان."
-        },
-        "csv": {
-          "line": "line",
-          "inputCode": "input_code",
-          "status": "status",
-          "unitNumber": "unit_number",
-          "replacementCode": "replacement_code",
-          "reserveSlot": "reserve_slot",
-          "error": "error",
-          "replaced": "replaced",
-          "failed": "failed"
-        },
-        "templateLine1": "رمز أمان واحد في كل سطر. تُتجاهل التعليقات التي تبدأ بـ // والأسطر الفارغة.",
-        "templateLine2": "استبدل الأسطر النموذجية أدناه برموز الأمان المطلوب استبدالها؛ الشرطات والمسافات داخل الرموز اختيارية."
-      }
+      "batchHistory": {
+        "title": "دفعات الاستبدال",
+        "description": "عمليات الاستبدال لهذا المقطع. احذف دفعة لإزالة استبدالاتها واستعادة الأكواد السابقة.",
+        "empty": "لم يتم رفع أي دفعات استبدال لهذا المقطع.",
+        "meta": "{date} · {user} · {count} تعيينات ({active} نشطة)",
+        "operation": "عملية الدفعة",
+        "delete": "حذف الدفعة"
+      },
+      "bulk": {
+        "title": "عمليات الأكواد الجماعية",
+        "description": "ارفع ملف CSV يحتوي الصف الأول على أسماء الأعمدة والصف الثاني على شرح/إعداد كل عمود والصفوف التالية على رمز أمان واحد لكل وحدة. يوضح قالب كل عملية أعمدته وحقوله المطلوبة."
+      },
+      "assignmentDelete": "حذف"
     },
     "overview": {
       "title": "تفاصيل الجزء",
@@ -1065,10 +1054,16 @@
       "alreadyClaimed": "تمت المطالبة بوحدة المنتج هذه بالفعل.",
       "phoneUnavailable": "رقم الهاتف هذا مسجّل لحساب موظف ولا يمكن استخدامه لكسب نقاط الولاء.",
       "loyaltyDisabled": "برنامج الولاء غير مفعّل لهذا المنتج.",
-      "notFound": "هذه المطالبة غير موجودة."
+      "notFound": "هذه المطالبة غير موجودة.",
+      "alreadyRevoked": "تم إلغاء هذه المطالبة بالفعل.",
+      "insufficientPoints": "لا يملك العميل نقاطًا كافية لعكس هذه المطالبة.",
+      "codeNotFound": "لا توجد مطالبة نشطة تطابق رمز الأمان هذا.",
+      "notRevoked": "هذه المطالبة ليست ملغاة."
     },
     "actions": {
-      "back": "جميع المطالبات"
+      "back": "جميع المطالبات",
+      "revoke": "إلغاء المطالبة",
+      "unrevoke": "إعادة تفعيل المطالبة"
     },
     "management": {
       "eyebrow": "المطالبات",
@@ -1091,7 +1086,9 @@
       "phone": "الهاتف",
       "unit": "الوحدة",
       "segment": "الجزء",
-      "claimedAt": "استُلمت في {date}"
+      "claimedAt": "استُلمت في {date}",
+      "status": "حالة المطالبة",
+      "allStatuses": "جميع الحالات"
     },
     "detail": {
       "metaTitle": "تفاصيل المطالبة",
@@ -1110,7 +1107,34 @@
       "accountStatus": "حالة الحساب",
       "registration": "التسجيل",
       "availablePoints": "النقاط المتاحة",
-      "customerId": "معرّف العميل"
+      "customerId": "معرّف العميل",
+      "revokedAt": "تاريخ الإلغاء",
+      "revokedBy": "ألغيت بواسطة",
+      "revocationReason": "سبب الإلغاء"
+    },
+    "status": {
+      "active": "نشطة",
+      "revoked": "ملغاة"
+    },
+    "messages": {
+      "revoked": "تم إلغاء المطالبة وتسجيل معاملة نقاط عكسية.",
+      "unrevoked": "تمت إعادة تفعيل المطالبة وتسجيل معاملة إضافة عكسية للنقاط."
+    },
+    "revoke": {
+      "title": "إلغاء هذه المطالبة؟",
+      "description": "تبقى المطالبة الأصلية بحالة ملغاة. تُسجَّل معاملة خصم عكسية للنقاط الممنوحة، ويُشعَر العميل، ويمكن المطالبة بالوحدة مرة أخرى.",
+      "reasonLabel": "السبب",
+      "reasonPlaceholder": "ملاحظة داخلية اختيارية…",
+      "submit": "إلغاء المطالبة"
+    },
+    "bulk": {
+      "title": "إلغاء المطالبات جماعيًا",
+      "description": "ارفع ملف CSV يحتوي الصف الأول على أسماء الأعمدة والصف الثاني على شرح/إعداد كل عمود والصفوف التالية على رمز أمان لكل وحدة مطالَب بها لإلغائها أو إعادة تفعيلها. يوضح قالب كل عملية أعمدته وحقوله المطلوبة."
+    },
+    "unrevoke": {
+      "title": "إعادة تفعيل هذه المطالبة؟",
+      "description": "تعود المطالبة إلى الحالة النشطة. تُسجَّل معاملة إضافة عكسية تعيد النقاط الممنوحة للعميل ويُشعَر العميل.",
+      "submit": "إعادة تفعيل المطالبة"
     }
   },
   "verify": {
@@ -1460,6 +1484,16 @@
           "title": "تم تأكيد المطالبة",
           "description": "تم تأكيد مطالبة المنتج وأُضيفت {points} نقطة ولاء إلى حسابك.",
           "descriptionNoPoints": "تم تأكيد مطالبة المنتج."
+        },
+        "revoked": {
+          "title": "تم إلغاء المطالبة",
+          "description": "تم إلغاء مطالبة منتج وعُكست {points} نقطة ولاء.",
+          "descriptionNoPoints": "تم إلغاء مطالبة منتج."
+        },
+        "unrevoked": {
+          "title": "تمت إعادة تفعيل المطالبة",
+          "description": "تمت إعادة تفعيل مطالبة منتج وأُعيدت {points} نقطة ولاء إلى حسابك.",
+          "descriptionNoPoints": "تمت إعادة تفعيل مطالبة منتج."
         }
       },
       "unknown": {
@@ -1550,7 +1584,9 @@
       "alreadyExists": "تم إبطال هذه الوحدة بالفعل.",
       "unitInvalid": "أدخل رقم وحدة صالحاً داخل هذا الجزء.",
       "invalidSecurityCode": "رمز الأمان غير صالح لهذا المنتج.",
-      "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله."
+      "revokedSecurityCode": "تم إلغاء رمز الأمان هذا أو استبداله.",
+      "reasonInvalid": "اختر سبب إبطال صالحًا.",
+      "codeNotFound": "لا توجد وحدة بهذا رمز الأمان."
     },
     "management": {
       "eyebrow": "إبطالات المنتجات",
@@ -1595,7 +1631,20 @@
       "userId": "معرّف المستخدم"
     },
     "actions": {
-      "back": "جميع الإبطالات"
+      "back": "جميع الإبطالات",
+      "delete": "حذف الإبطال"
+    },
+    "messages": {
+      "deleted": "تم حذف الإبطال؛ يمكن التحقق من الوحدة والمطالبة بها مجددًا."
+    },
+    "confirm": {
+      "deleteTitle": "حذف هذا الإبطال؟",
+      "deleteDescription": "سيُحذف سجل الإبطال نهائيًا وستصبح الوحدة صالحة مجددًا.",
+      "submitDelete": "حذف الإبطال"
+    },
+    "bulk": {
+      "title": "عمليات الإبطال الجماعية",
+      "description": "ارفع ملف CSV يحتوي الصف الأول على أسماء الأعمدة والصف الثاني على شرح/إعداد كل عمود والصفوف التالية على رمز أمان واحد لكل وحدة لإبطالها أو حذف إبطالها. يوضح قالب كل عملية أعمدته وحقوله المطلوبة."
     }
   },
   "verifications": {
@@ -1857,7 +1906,9 @@
       "product_verification_earning": "أرباح تأكيد المنتج",
       "shop_purchase": "شراء من المتجر",
       "shop_refund": "استرداد من المتجر",
-      "manual_adjustment": "تعديل يدوي"
+      "manual_adjustment": "تعديل يدوي",
+      "claim_revocation": "إلغاء مطالبة",
+      "claim_unrevocation": "إعادة تفعيل مطالبة"
     },
     "ledgerDirections": {
       "credit": "إضافة",
@@ -2220,6 +2271,73 @@
     },
     "navigation": {
       "backToItems": "كل عناصر المتجر"
+    }
+  },
+  "bulk": {
+    "downloadTemplate": "تنزيل قالب CSV",
+    "uploadLabel": "ملف CSV",
+    "uploadHint": "ملف CSV: أسماء الأعمدة في الصف 1، وصف الإعداد/الشرح لكل عمود في الصف 2، ووحدة واحدة في كل صف بدءًا من الصف 2 (حتى {max} صف بيانات).",
+    "fileRequired": "اختر ملف CSV للرفع.",
+    "submit": "تنفيذ العملية الجماعية",
+    "resultsTitle": "نتائج العملية الجماعية",
+    "summary": "{succeeded} ناجحة · {failed} فاشلة من {total}",
+    "downloadResults": "تنزيل نتائج CSV",
+    "lineNumber": "السطر {line}",
+    "pointsResult": "{points} نقطة",
+    "countsResult": "{succeeded} متأثر · {skipped} متخطى",
+    "messages": {
+      "completed": "اكتملت العملية الجماعية: {succeeded} ناجحة، {failed} فاشلة."
+    },
+    "status": {
+      "success": "ناجح",
+      "partial": "جزئي",
+      "failed": "فشل"
+    },
+    "csv": {
+      "line": "السطر",
+      "input": "الإدخال",
+      "status": "الحالة",
+      "resourceId": "معرّف المورد",
+      "points": "النقاط",
+      "succeededCount": "المتأثر",
+      "skippedCount": "المتخطى",
+      "error": "الخطأ",
+      "processType": "نوع العملية",
+      "outputCode": "الكود الناتج"
+    },
+    "errors": {
+      "fileEmpty": "ملف CSV المرفوع فارغ.",
+      "invalidHeader": "صف عنوان CSV يفتقد أعمدة مطلوبة.",
+      "tooManyLines": "يحتوي CSV على صفوف كثيرة جدًا. ارفع 500 صف كحد أقصى.",
+      "invalidProcessType": "نوع العملية غير معروف في صف CSV هذا.",
+      "missingFields": "ينقص صف CSV هذا حقولًا مطلوبة لنوع العملية."
+    },
+    "processes": {
+      "replace": "استبدال كود",
+      "remove_replacement": "إزالة استبدال",
+      "invalidate": "إبطال وحدة",
+      "delete_invalidation": "حذف إبطال",
+      "revoke_claim": "إلغاء مطالبة",
+      "unrevoke_claim": "إعادة تفعيل مطالبة"
+    },
+    "template": {
+      "heading": "تنزيل القوالب",
+      "columns": {
+        "processType": {
+          "segments": "مطلوب: replace يستبدل الأكواد؛ remove_replacement يزيل الكود المستبدل سابقًا.",
+          "invalidations": "مطلوب: invalidate يبطل الوحدات؛ delete_invalidation يحذف الإبطال.",
+          "claims": "مطلوب: revoke_claim يلغي مطالبة نشطة ويعكس نقاطها؛ unrevoke_claim يعيد تفعيل مطالبة ملغاة ويعيد نقاطها."
+        },
+        "reason": {
+          "invalidate": "مطلوب: سبب الإبطال — stolen، excessive_scans، suspected_counterfeit، أو manual.",
+          "revoke_claim": "اختياري: سبب الإلغاء."
+        },
+        "notes": {
+          "invalidate": "اختياري: ملاحظات إضافية."
+        },
+        "units": "مطلوب: وحدات x-x-x-x المطلوب تنفيذ العملية عليها (رمز أمان واحد في كل صف).",
+        "segmentId": "مطلوب: معرّف UUID للمقطع الذي تنتمي إليه الوحدات."
+      }
     }
   }
 }

@@ -2,6 +2,7 @@ import { and, countDistinct, desc, eq, inArray, sql } from 'drizzle-orm'
 import { fallbackLocale, type SupportedLocale } from '#shared/config/locales'
 import { verificationConfig } from '#shared/config/verification'
 import { splitQuantityIntoSegments } from '#shared/utils/segments'
+import { getCodeQuantity } from '#shared/utils/verification'
 import { getDb } from '../db'
 import {
   batches,
@@ -215,12 +216,22 @@ export interface AddBatchItemInput {
   quantity: number
   loyaltyProgram: boolean
   loyaltyPointsPerToken: number
+  redundancyEnabled: boolean
+  redundancyPercentage: number
 }
 
 export async function addBatchItem(input: AddBatchItemInput) {
   if (input.loyaltyProgram && input.loyaltyPointsPerToken < 1) {
     throwApiError(400, 'BATCHES_LOYALTY_POINTS_REQUIRED')
   }
+
+  if (input.redundancyEnabled && input.redundancyPercentage < 1) {
+    throwApiError(400, 'BATCHES_REDUNDANCY_PERCENTAGE_REQUIRED')
+  }
+
+  const redundancyPercentage = input.redundancyEnabled
+    ? input.redundancyPercentage
+    : 0
 
   const db = getDb()
 
@@ -263,6 +274,8 @@ export async function addBatchItem(input: AddBatchItemInput) {
         loyaltyPointsPerToken: input.loyaltyProgram
           ? input.loyaltyPointsPerToken
           : 0,
+        redundancyEnabled: input.redundancyEnabled,
+        redundancyPercentage,
       })
       .returning()
 
@@ -277,6 +290,11 @@ export async function addBatchItem(input: AddBatchItemInput) {
       ).map((quantity) => ({
         itemId: item.id,
         quantity,
+        codeQuantity: getCodeQuantity(
+          quantity,
+          input.redundancyEnabled,
+          redundancyPercentage,
+        ),
         keyVersion: verificationConfig.currentKeyVersion,
         algorithmVersion: verificationConfig.currentAlgorithmVersion,
         createdBy: input.actorId,

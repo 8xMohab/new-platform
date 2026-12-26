@@ -245,6 +245,12 @@ interface ClaimJoinRow {
   customerStatus: 'active' | 'suspended' | 'disabled'
   customerRegistrationStatus: 'provisional' | 'registered'
   customerAvailablePoints: number
+  status: 'active' | 'revoked'
+  revokedAt: Date | null
+  revocationReason: string | null
+  revokerId: string | null
+  revokerEmail: string | null
+  revokerFullName: string | null
   productId: string | null
   productBrand: string | null
   productName: string | null
@@ -267,6 +273,16 @@ function toAdminClaim(row: ClaimJoinRow): AdminClaim {
     unitNumber: row.unitNumber,
     pointsAwarded: row.pointsAwarded,
     claimedAt: row.claimedAt.toISOString(),
+    status: row.status,
+    revokedAt: row.revokedAt?.toISOString() ?? null,
+    revokedBy: row.revokerId
+      ? {
+          id: row.revokerId,
+          email: row.revokerEmail,
+          fullName: row.revokerFullName,
+        }
+      : null,
+    revocationReason: row.revocationReason,
     customer: {
       id: row.customerId,
       phone: row.customerPhone,
@@ -297,12 +313,20 @@ function toAdminClaim(row: ClaimJoinRow): AdminClaim {
   }
 }
 
+const claimRevoker = alias(users, 'claim_revoker')
+
 const claimSelect = {
   id: claims.id,
   segmentId: claims.segmentId,
   unitNumber: claims.unitNumber,
   pointsAwarded: claims.pointsAwarded,
   claimedAt: claims.claimedAt,
+  status: claims.status,
+  revokedAt: claims.revokedAt,
+  revocationReason: claims.revocationReason,
+  revokerId: claimRevoker.id,
+  revokerEmail: claimRevoker.email,
+  revokerFullName: claimRevoker.fullName,
   customerId: users.id,
   customerPhone: users.phone,
   customerFullName: users.fullName,
@@ -329,6 +353,7 @@ function claimsBaseQuery(locale: SupportedLocale) {
     .select(claimSelect)
     .from(claims)
     .innerJoin(users, eq(claims.customerId, users.id))
+    .leftJoin(claimRevoker, eq(claims.revokedBy, claimRevoker.id))
     .leftJoin(segments, eq(claims.segmentId, segments.id))
     .leftJoin(items, eq(segments.itemId, items.id))
     .leftJoin(batches, eq(items.batchId, batches.id))
@@ -362,6 +387,9 @@ export async function listAdminClaims(
   }
   if (query.batchId) {
     conditions.push(eq(batches.id, query.batchId))
+  }
+  if (query.status) {
+    conditions.push(eq(claims.status, query.status))
   }
   if (query.search) {
     const pattern = searchPattern(query.search)

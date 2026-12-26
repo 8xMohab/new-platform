@@ -15,6 +15,7 @@ const search = ref('')
 const appliedSearch = ref('')
 const productFilter = ref('all')
 const batchFilter = ref('all')
+const statusFilter = ref('all')
 const from = ref('')
 const to = ref('')
 
@@ -52,6 +53,12 @@ const { data: batches } = useLazyAsyncData('claim-filter-batches', async () => {
   )
 })
 
+const statusItems = computed(() => [
+  { label: t('claims.management.allStatuses'), value: 'all' },
+  { label: t('claims.status.active'), value: 'active' },
+  { label: t('claims.status.revoked'), value: 'revoked' },
+])
+
 const productItems = computed(() => [
   { label: t('claims.management.allProducts'), value: 'all' },
   ...(products.value ?? []).map((product) => ({
@@ -78,6 +85,7 @@ const query = computed(() => ({
   ...(!props.segmentId && batchFilter.value !== 'all'
     ? { batchId: batchFilter.value }
     : {}),
+  ...(statusFilter.value !== 'all' ? { status: statusFilter.value } : {}),
   ...(from.value ? { from: from.value } : {}),
   ...(to.value ? { to: to.value } : {}),
 }))
@@ -128,6 +136,14 @@ const {
             />
           </UFormField>
         </template>
+        <UFormField :label="t('claims.management.status')">
+          <USelect
+            v-model="statusFilter"
+            :items="statusItems"
+            class="w-full"
+            data-testid="claim-filter-status"
+          />
+        </UFormField>
         <UFormField :label="t('claims.management.from')">
           <UInput v-model="from" type="date" class="w-full" />
         </UFormField>
@@ -204,13 +220,22 @@ const {
               </template>
             </p>
           </div>
-          <UBadge color="success" variant="subtle" size="sm">
-            {{
-              t('claims.management.pointsBadge', {
-                points: n(claim.pointsAwarded),
-              })
-            }}
-          </UBadge>
+          <div class="flex flex-wrap items-center gap-2">
+            <UBadge
+              :color="claim.status === 'active' ? 'success' : 'neutral'"
+              variant="subtle"
+              size="sm"
+            >
+              {{ t(`claims.status.${claim.status}`) }}
+            </UBadge>
+            <UBadge color="primary" variant="subtle" size="sm">
+              {{
+                t('claims.management.pointsBadge', {
+                  points: n(claim.pointsAwarded),
+                })
+              }}
+            </UBadge>
+          </div>
         </div>
 
         <dl class="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -257,6 +282,10 @@ const {
               date: d(new Date(claim.claimedAt), 'short'),
             })
           }}
+          <template v-if="claim.revokedAt">
+            · {{ t('claims.status.revoked') }}
+            {{ d(new Date(claim.revokedAt), 'short') }}
+          </template>
         </p>
       </li>
     </ul>
