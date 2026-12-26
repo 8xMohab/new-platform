@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { and, desc, eq, isNotNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNotNull, lte, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { fallbackLocale, type SupportedLocale } from '#shared/config/locales'
 import type { AuthUser } from '#shared/types/auth'
@@ -37,6 +37,20 @@ function isAvailable(stock: number | null): boolean {
   return stock === null || stock > 0
 }
 
+/** Marks available inventory rows whose expiry has passed as expired. */
+export async function expireOverdueInventory(): Promise<void> {
+  await getDb()
+    .update(userInventory)
+    .set({ status: 'expired' })
+    .where(
+      and(
+        eq(userInventory.status, 'available'),
+        isNotNull(userInventory.expiresAt),
+        lte(userInventory.expiresAt, new Date()),
+      ),
+    )
+}
+
 export async function listPublicShopItems(
   locale: SupportedLocale,
 ): Promise<PublicShopItem[]> {
@@ -55,6 +69,8 @@ export async function listPublicShopItems(
       type: shopItems.type,
       price: shopItems.price,
       stock: shopItems.stock,
+      expiryEnabled: shopItems.expiryEnabled,
+      expiryDays: shopItems.expiryDays,
       locale:
         sql<SupportedLocale>`coalesce(${active.locale}, ${fallback.locale})`.as(
           'locale',
@@ -89,6 +105,8 @@ export async function listPublicShopItems(
     type: row.type,
     price: row.price,
     stock: row.stock,
+    expiryEnabled: row.expiryEnabled,
+    expiryDays: row.expiryDays,
     available: isAvailable(row.stock),
     locale: row.locale,
   }))
@@ -118,6 +136,8 @@ export async function getPublicShopItem(
       type: shopItems.type,
       price: shopItems.price,
       stock: shopItems.stock,
+      expiryEnabled: shopItems.expiryEnabled,
+      expiryDays: shopItems.expiryDays,
       locale:
         sql<SupportedLocale>`coalesce(${active.locale}, ${fallback.locale})`.as(
           'locale',
@@ -162,6 +182,8 @@ export async function getPublicShopItem(
     type: row.type,
     price: row.price,
     stock: row.stock,
+    expiryEnabled: row.expiryEnabled,
+    expiryDays: row.expiryDays,
     available: isAvailable(row.stock),
     locale: row.locale,
   }
@@ -171,6 +193,8 @@ export async function listCustomerShopOrders(
   userId: string,
   locale: SupportedLocale,
 ): Promise<CustomerShopOrder[]> {
+  await expireOverdueInventory()
+
   const active = alias(shopItemTranslations, 'customer_order_active')
   const fallback = alias(shopItemTranslations, 'customer_order_fallback')
 
@@ -224,7 +248,8 @@ export async function listCustomerShopOrders(
       ? {
           id: row.inventoryId,
           status: row.inventoryStatus!,
-          redemptionCode: row.redemptionCode,
+          redemptionCode:
+            row.inventoryStatus === 'redeemed' ? row.redemptionCode : null,
           expiresAt: row.expiresAt?.toISOString() ?? null,
           redeemedAt: row.redeemedAt?.toISOString() ?? null,
         }
@@ -236,6 +261,8 @@ export async function listCustomerInventory(
   userId: string,
   locale: SupportedLocale,
 ): Promise<CustomerInventoryItem[]> {
+  await expireOverdueInventory()
+
   const active = alias(shopItemTranslations, 'customer_inventory_active')
   const fallback = alias(shopItemTranslations, 'customer_inventory_fallback')
 
@@ -287,7 +314,7 @@ export async function listCustomerInventory(
     itemImageUrl: resolveImage(row.mediaKey, row.legacyImageUrl),
     redemptionInstructions: row.redemptionInstructions ?? null,
     status: row.status,
-    redemptionCode: row.redemptionCode,
+    redemptionCode: row.status === 'redeemed' ? row.redemptionCode : null,
     acquiredAt: row.acquiredAt.toISOString(),
     expiresAt: row.expiresAt?.toISOString() ?? null,
     redeemedAt: row.redeemedAt?.toISOString() ?? null,
@@ -355,7 +382,6 @@ export interface RedeemShopItemResult {
   inventory: {
     id: string
     status: 'available'
-    redemptionCode: string
     acquiredAt: string
     expiresAt: string | null
     redeemedAt: string | null
@@ -383,6 +409,8 @@ export async function redeemShopItem(
         status: shopItems.status,
         price: shopItems.price,
         stock: shopItems.stock,
+        expiryEnabled: shopItems.expiryEnabled,
+        expiryDays: shopItems.expiryDays,
       })
       .from(shopItems)
       .where(eq(shopItems.id, itemId))
@@ -461,6 +489,10 @@ export async function redeemShopItem(
     }
 
     const redemptionCode = randomBytes(5).toString('hex').toUpperCase()
+    const expiresAt =
+      item.expiryEnabled && item.expiryDays > 0
+        ? new Date(Date.now() + item.expiryDays * 24 * 60 * 60 * 1000)
+        : null
     const [inventory] = await tx
       .insert(userInventory)
       .values({
@@ -469,6 +501,7 @@ export async function redeemShopItem(
         shopOrderId: order.id,
         status: 'available',
         redemptionCode,
+        expiresAt,
       })
       .returning({
         id: userInventory.id,
@@ -515,7 +548,6 @@ export async function redeemShopItem(
       inventory: {
         id: inventory.id,
         status: 'available',
-        redemptionCode: inventory.redemptionCode ?? redemptionCode,
         acquiredAt: inventory.acquiredAt.toISOString(),
         expiresAt: inventory.expiresAt?.toISOString() ?? null,
         redeemedAt: inventory.redeemedAt?.toISOString() ?? null,
@@ -528,7 +560,7 @@ export async function redeemShopItem(
 export interface RedeemInventoryResult {
   id: string
   status: 'redeemed'
-  redemptionCode: string | null
+  redemptionCode: string
   redeemedAt: string
 }
 
@@ -539,6 +571,8 @@ export async function redeemInventoryItem(
   if (actor.staff) {
     throwApiError(403, 'AUTH_FORBIDDEN')
   }
+
+  await expireOverdueInventory()
 
   return getDb().transaction(async (tx) => {
     const [row] = await tx
@@ -562,6 +596,10 @@ export async function redeemInventoryItem(
       throwApiError(404, 'INVENTORY_NOT_FOUND')
     }
 
+    if (row.status === 'expired') {
+      throwApiError(409, 'INVENTORY_EXPIRED')
+    }
+
     if (row.status !== 'available') {
       throwApiError(409, 'INVENTORY_NOT_AVAILABLE')
     }
@@ -570,10 +608,13 @@ export async function redeemInventoryItem(
       throwApiError(409, 'INVENTORY_EXPIRED')
     }
 
+    const redemptionCode =
+      row.redemptionCode ?? randomBytes(5).toString('hex').toUpperCase()
     const [updated] = await tx
       .update(userInventory)
       .set({
         status: 'redeemed',
+        redemptionCode,
         redeemedAt: new Date(),
       })
       .where(eq(userInventory.id, row.id))
@@ -591,7 +632,7 @@ export async function redeemInventoryItem(
     return {
       id: updated.id,
       status: 'redeemed',
-      redemptionCode: updated.redemptionCode,
+      redemptionCode: updated.redemptionCode ?? redemptionCode,
       redeemedAt: updated.redeemedAt.toISOString(),
     }
   })

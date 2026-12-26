@@ -5,7 +5,7 @@ definePageMeta({
   middleware: 'auth',
 })
 
-const { t, d, n, locale, localeProperties } = useI18n()
+const { t, d, n, locale } = useI18n()
 const localePath = useLocalePath()
 const getErrorMessage = useApiError()
 
@@ -17,12 +17,6 @@ const {
 } = useLazyFetch<CustomerShopOrder[]>('/api/shop/orders', {
   query: { locale },
 })
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 function orderStatusColor(
   status: ShopOrderStatus,
@@ -43,15 +37,12 @@ useSeoMeta({ title: () => t('shop.orders.metaTitle') })
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/shop')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('shop.actions.backToShop') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.shop'), to: '/shop' },
+        { label: t('shop.orders.title') },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div>
@@ -188,11 +179,23 @@ useSeoMeta({ title: () => t('shop.orders.metaTitle') })
               >
                 {{ t(`shop.inventoryStatuses.${order.inventory.status}`) }}
               </UBadge>
-              <span v-if="order.inventory.redemptionCode" class="text-muted">
+              <span
+                v-if="
+                  order.inventory.status === 'redeemed' &&
+                  order.inventory.redemptionCode
+                "
+                class="text-muted"
+              >
                 {{ t('shop.orders.redemptionCode') }}:
                 <span class="font-mono font-medium text-highlighted" dir="ltr">
                   {{ order.inventory.redemptionCode }}
                 </span>
+              </span>
+              <span
+                v-else-if="order.inventory.status === 'available'"
+                class="text-muted"
+              >
+                {{ t('shop.orders.codeHidden') }}
               </span>
               <UButton
                 :to="localePath('/account/inventory')"

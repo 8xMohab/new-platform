@@ -97,6 +97,14 @@ useSeoMeta({ title: () => t('adminShop.items.metaTitle') })
 
 <template>
   <UContainer class="py-12">
+    <AppBreadcrumbs
+      class="mb-6"
+      :items="[
+        { label: t('adminShop.title'), to: '/admin/shop' },
+        { label: t('navigation.items.shopItems') },
+      ]"
+    />
+
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <p class="text-sm font-medium text-primary">

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
 import type { MediaSelection } from '#shared/types/media'
+import { MAX_SHOP_ITEM_EXPIRY_DAYS } from '#shared/validation/shop'
 import type {
   AdminShopItem,
   SaveShopItemPayload,
@@ -75,6 +76,8 @@ const status = ref<ShopItemStatus>('active')
 const price = ref('0')
 const trackStock = ref(false)
 const stock = ref('0')
+const expiryEnabled = ref(false)
+const expiryDays = ref('30')
 const localError = ref<string | null>(null)
 
 watch(
@@ -105,6 +108,8 @@ watch(
     price.value = item ? String(item.price) : '0'
     trackStock.value = item ? item.stock !== null : false
     stock.value = item?.stock !== null && item ? String(item.stock) : '0'
+    expiryEnabled.value = item?.expiryEnabled ?? false
+    expiryDays.value = item?.expiryEnabled ? String(item.expiryDays) : '30'
   },
   { immediate: true },
 )
@@ -133,6 +138,24 @@ function buildPayload(): SaveShopItemPayload | null {
       parsedStock < 0
     ) {
       localError.value = t('adminShop.form.invalidStock')
+
+      return null
+    }
+  }
+
+  let parsedExpiryDays = 0
+
+  if (expiryEnabled.value) {
+    const expiryInput = String(expiryDays.value ?? '').trim()
+    parsedExpiryDays = Number(expiryInput)
+
+    if (
+      expiryInput === '' ||
+      !Number.isInteger(parsedExpiryDays) ||
+      parsedExpiryDays < 1 ||
+      parsedExpiryDays > MAX_SHOP_ITEM_EXPIRY_DAYS
+    ) {
+      localError.value = t('adminShop.form.invalidExpiryDays')
 
       return null
     }
@@ -195,6 +218,8 @@ function buildPayload(): SaveShopItemPayload | null {
     status: status.value,
     price: parsedPrice,
     stock: parsedStock,
+    expiryEnabled: expiryEnabled.value,
+    expiryDays: parsedExpiryDays,
     imageMediaId: selection?.id ?? null,
     imageUrl: legacyImageUrl || null,
     translations,
@@ -302,6 +327,30 @@ function handleSubmit() {
           <p v-else class="text-xs leading-5 text-muted">
             {{ t('adminShop.form.stockUntrackedHint') }}
           </p>
+        </div>
+
+        <div class="space-y-3">
+          <UCheckbox
+            v-model="expiryEnabled"
+            :label="t('adminShop.form.expiryEnabled')"
+            data-testid="shop-item-expiry-enabled"
+          />
+          <UFormField
+            v-if="expiryEnabled"
+            :label="t('adminShop.form.expiryDays')"
+            name="expiryDays"
+            :hint="t('adminShop.form.expiryDaysHint')"
+          >
+            <UInput
+              v-model="expiryDays"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              class="w-full"
+              data-testid="shop-item-expiry-days"
+            />
+          </UFormField>
         </div>
       </div>
     </UCard>

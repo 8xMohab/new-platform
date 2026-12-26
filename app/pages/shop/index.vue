@@ -37,6 +37,11 @@ useSeoMeta({
 
 <template>
   <UContainer class="py-12">
+    <AppBreadcrumbs
+      class="mb-6"
+      :items="[{ label: t('navigation.items.shop') }]"
+    />
+
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <p class="text-sm font-medium text-primary">{{ t('shop.eyebrow') }}</p>
@@ -141,6 +146,19 @@ useSeoMeta({
               size="sm"
             >
               {{ stockLabel(item) }}
+            </UBadge>
+            <UBadge
+              v-if="item.expiryEnabled"
+              color="neutral"
+              variant="subtle"
+              size="sm"
+            >
+              <UIcon name="i-lucide-calendar-clock" class="size-3.5" />
+              {{
+                t('shop.detail.expiryBadge', {
+                  days: n(item.expiryDays),
+                })
+              }}
             </UBadge>
             <UBadge
               v-if="item.locale !== locale"

@@ -11,18 +11,12 @@ interface SaveCategoryPayload {
   reviewIds: string[]
 }
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 const getErrorMessage = useApiError()
 
 const saving = ref(false)
 const errorMessage = ref<string | null>(null)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 async function save(payload: SaveCategoryPayload) {
   if (saving.value) {
@@ -51,15 +45,12 @@ useSeoMeta({ title: () => t('categories.create.title') })
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/admin/categories')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('categories.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.categories'), to: '/admin/categories' },
+        { label: t('categories.create.title') },
+      ]"
+    />
 
     <div class="mt-6 max-w-4xl">
       <p class="text-sm font-medium text-primary">

@@ -6,7 +6,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, d, n, locale, localeProperties } = useI18n()
+const { t, d, n, locale } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const toast = useToast()
@@ -41,12 +41,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const canRevoke = computed(
@@ -140,15 +134,12 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !claim" variant="detail" />
   <UContainer v-else-if="claim" class="py-12">
-    <UButton
-      :to="localePath('/admin/claims')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('claims.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.claims'), to: '/admin/claims' },
+        { label: claim.product?.name ?? t('claims.detail.metaTitle') },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

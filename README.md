@@ -116,6 +116,10 @@ pnpm db:create-root
 
 The root account is a staff user with root privileges. It is not seeded by a migration.
 
+## In-app documentation
+
+Staff can open `/admin/docs` after signing in to read the admin and developer handbook. Documentation has its own Documentation sidebar category and includes localized guides for verification and codes, claims and invalidations, loyalty shop and inventory, bulk operations, catalogue and content, users/roles/security, and a developer guide. Content is kept in `localization/en.json` and `localization/ar.json` under `docs`, with route metadata in `shared/config/docs.ts`.
+
 ## Product content
 
 Product and review content is stored as Markdown in PostgreSQL on translation rows; there is no filesystem content collection.

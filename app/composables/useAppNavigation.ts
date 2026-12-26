@@ -1,3 +1,5 @@
+import { docPages } from '#shared/config/docs'
+
 interface NavigationItem {
   label: string
   icon?: string
@@ -24,6 +26,7 @@ export function useAppNavigation() {
     item('navigation.items.products', '/products', 'i-lucide-package'),
     item('navigation.items.reviews', '/reviews', 'i-lucide-newspaper'),
     item('navigation.items.about', '/about', 'i-lucide-info'),
+    item('navigation.items.contact', '/contact', 'i-lucide-mail'),
   ])
 
   const customerItems = computed<NavigationItem[]>(() => [
@@ -36,6 +39,7 @@ export function useAppNavigation() {
         item('navigation.items.products', '/products', 'i-lucide-package'),
         item('navigation.items.reviews', '/reviews', 'i-lucide-newspaper'),
         item('navigation.items.about', '/about', 'i-lucide-info'),
+        item('navigation.items.contact', '/contact', 'i-lucide-mail'),
       ],
     },
     item('navigation.items.shop', '/shop', 'i-lucide-shopping-bag'),
@@ -61,6 +65,7 @@ export function useAppNavigation() {
           item('navigation.items.products', '/products', 'i-lucide-package'),
           item('navigation.items.reviews', '/reviews', 'i-lucide-newspaper'),
           item('navigation.items.about', '/about', 'i-lucide-info'),
+          item('navigation.items.contact', '/contact', 'i-lucide-mail'),
           item('navigation.items.shop', '/shop', 'i-lucide-shopping-bag'),
           item('navigation.items.account', '/account', 'i-lucide-user-round'),
         ],
@@ -110,16 +115,6 @@ export function useAppNavigation() {
       )
     }
 
-    if (can('announcements_read')) {
-      content.push(
-        item(
-          'navigation.items.announcements',
-          '/admin/announcements',
-          'i-lucide-megaphone',
-        ),
-      )
-    }
-
     if (can('media_read')) {
       content.push(
         item('navigation.items.media', '/admin/media', 'i-lucide-images'),
@@ -132,6 +127,37 @@ export function useAppNavigation() {
         icon: 'i-lucide-newspaper',
         defaultOpen: true,
         children: content,
+      })
+    }
+
+    const site: NavigationItem[] = []
+
+    if (can('site_control_read')) {
+      site.push(
+        item(
+          'navigation.items.siteControl',
+          '/admin/site-control',
+          'i-lucide-construction',
+        ),
+      )
+    }
+
+    if (can('announcements_read')) {
+      site.push(
+        item(
+          'navigation.items.announcements',
+          '/admin/announcements',
+          'i-lucide-megaphone',
+        ),
+      )
+    }
+
+    if (site.length) {
+      groups.push({
+        label: t('navigation.groups.site'),
+        icon: 'i-lucide-construction',
+        defaultOpen: true,
+        children: site,
       })
     }
 
@@ -268,6 +294,18 @@ export function useAppNavigation() {
         children: administration,
       })
     }
+
+    groups.push({
+      label: t('navigation.groups.documentation'),
+      icon: 'i-lucide-book-open-text',
+      defaultOpen: true,
+      children: [
+        item('docs.nav.home', '/admin/docs', 'i-lucide-book-open-text'),
+        ...docPages.map((page) =>
+          item(`docs.nav.${page.slug}`, `/admin/docs/${page.slug}`, page.icon),
+        ),
+      ],
+    })
 
     return groups
   })

@@ -40,7 +40,9 @@
       "shopOrders": "Shop orders",
       "shopInventory": "Customer inventory",
       "shopTransactions": "Loyalty transactions",
-      "shopStock": "Shop stock"
+      "shopStock": "Shop stock",
+      "contact": "Contact",
+      "siteControl": "Site control"
     },
     "groups": {
       "home": "Home",
@@ -50,13 +52,16 @@
       "loyalty": "Loyalty",
       "settings": "Settings",
       "publicPages": "Public pages",
-      "verification": "Verification process"
+      "verification": "Verification process",
+      "documentation": "Documentation",
+      "site": "Site control"
     },
     "settings": {
       "theme": "Theme",
       "language": "Language"
     },
-    "notificationsWithCount": "Notifications, {count} unseen"
+    "notificationsWithCount": "Notifications, {count} unseen",
+    "breadcrumb": "Breadcrumb"
   },
   "languageSwitcher": {
     "label": "Language selection",
@@ -69,16 +74,14 @@
   "common": {
     "retry": "Try again",
     "cancel": "Cancel",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "close": "Close"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "validation": "Check the entered values and try again.",
     "forbidden": "You do not have permission to do that.",
     "rateLimited": "Too many requests. Please wait a moment and try again."
-  },
-  "footer": {
-    "foundation": "Multilingual platform foundation"
   },
   "auth": {
     "meta": {
@@ -148,7 +151,9 @@
       "shop_orders": "Shop orders",
       "user_inventory": "Customer inventory",
       "user_transactions": "Customer transactions",
-      "loyalty_transactions": "Loyalty transactions"
+      "loyalty_transactions": "Loyalty transactions",
+      "announcements": "Announcements",
+      "site_control": "Site control"
     },
     "actions": {
       "products": {
@@ -229,6 +234,14 @@
       },
       "loyalty_transactions": {
         "adjust": "Adjust loyalty transactions"
+      },
+      "announcements": {
+        "read": "Read announcements",
+        "create": "Send announcements"
+      },
+      "site_control": {
+        "read": "Read site control",
+        "update": "Update site control"
       }
     }
   },
@@ -447,6 +460,14 @@
         "viewMore": "View more reviews",
         "emptyTitle": "No reviews yet",
         "emptyDescription": "Expert reviews about this product and its category will appear here once they are published."
+      },
+      "aside": {
+        "label": "Product details and links",
+        "detailsTitle": "At a glance",
+        "brandLabel": "Brand",
+        "tipTitle": "Verify authenticity",
+        "tipDescription": "Scan the QR code on the product and enter its six-character security code to confirm it is genuine.",
+        "exploreTitle": "Keep exploring"
       }
     },
     "management": {
@@ -486,6 +507,19 @@
       "slugTaken": "This slug is already used by another product in the same language.",
       "translationNotFound": "This product has no translation in the selected language.",
       "mediaInvalid": "One or more selected media images are not available."
+    },
+    "sidebar": {
+      "label": "Catalogue sidebar",
+      "categoriesTitle": "Browse by category",
+      "categoriesDescription": "Explore products grouped by category.",
+      "categoriesError": "Categories could not be loaded.",
+      "categoriesEmpty": "No categories yet.",
+      "reviewsTitle": "Expert reviews",
+      "reviewsDescription": "In-depth editorial reviews on products, categories, and related subjects.",
+      "reviewsAction": "Read reviews",
+      "shopTitle": "Loyalty shop",
+      "shopDescription": "Turn your loyalty points into rewards, vouchers, and more.",
+      "shopAction": "Visit shop"
     }
   },
   "reviews": {
@@ -504,7 +538,8 @@
       "searchLabel": "Search reviews",
       "searchPlaceholder": "Search reviews…",
       "categoryLabel": "Filter by category",
-      "allCategories": "All categories"
+      "allCategories": "All categories",
+      "clear": "Clear filters"
     },
     "list": {
       "label": "Reviews list",
@@ -513,7 +548,8 @@
       "emptyTitle": "No reviews yet",
       "emptyDescription": "Expert reviews will appear here once they are published.",
       "noResultsTitle": "No matching reviews",
-      "noResultsDescription": "Try a different search term or category."
+      "noResultsDescription": "Try a different search term or category.",
+      "count": "Reviews: {count}"
     },
     "card": {
       "published": "Published {date}",
@@ -529,6 +565,12 @@
         "title": "Related products",
         "description": "Products connected to this review.",
         "browse": "View product"
+      },
+      "aside": {
+        "label": "Review details and links",
+        "detailsTitle": "Review details",
+        "publishedLabel": "Published",
+        "exploreTitle": "Explore more"
       }
     },
     "status": {
@@ -637,6 +679,15 @@
       "translationRequired": "Publish requires an English translation with complete content.",
       "optionsUnavailable": "Review options could not be loaded",
       "mediaInvalid": "The selected cover image is not available."
+    },
+    "sidebar": {
+      "label": "Reviews sidebar",
+      "categoriesTitle": "Filter by category",
+      "categoriesDescription": "Choose a category to narrow down the reviews.",
+      "categoriesError": "Categories could not be loaded.",
+      "categoriesEmpty": "No categories yet.",
+      "exploreTitle": "Explore the platform",
+      "exploreDescription": "Browse the catalogue or discover rewards in the loyalty shop."
     }
   },
   "categories": {
@@ -1212,10 +1263,6 @@
       "title": "Reviews",
       "description": "Expert-written reviews will be available here."
     },
-    "about": {
-      "title": "About",
-      "description": "Information about the platform will be available here."
-    },
     "shop": {
       "title": "Loyalty shop",
       "description": "Reward redemption with loyalty points will be available here."
@@ -1227,6 +1274,11 @@
     "account": {
       "title": "Account section",
       "description": "This account section is not implemented yet."
+    },
+    "contact": {
+      "eyebrow": "Coming soon",
+      "title": "Contact us",
+      "description": "Our contact page is coming soon. In the meantime, explore the product catalogue and expert reviews, or sign in to your account."
     }
   },
   "admin": {
@@ -1267,6 +1319,9 @@
       },
       "settings": {
         "title": "Settings"
+      },
+      "site": {
+        "title": "Site control"
       }
     },
     "entries": {
@@ -1341,6 +1396,10 @@
       "shopStock": {
         "title": "Shop stock",
         "description": "Monitor stock levels and recent stock movements."
+      },
+      "siteControl": {
+        "title": "Site control",
+        "description": "Set the public site state and service notice ribbon."
       }
     },
     "categories": {
@@ -1368,50 +1427,15 @@
   },
   "home": {
     "meta": {
-      "title": "Platform overview",
-      "description": "Product verification, expert reviews, and customer loyalty in one multilingual platform."
-    },
-    "eyebrow": "Platform overview",
-    "title": "Trust every product. Reward every customer.",
-    "description": "A multilingual platform for secure product verification, production management, editorial content, and loyalty experiences.",
-    "milestones": {
-      "title": "Platform milestones",
-      "description": "The capabilities that are already live, and what comes next.",
-      "status": {
-        "complete": "Live",
-        "upcoming": "Coming next"
-      },
-      "items": {
-        "foundation": {
-          "title": "Foundation & localization",
-          "description": "Nuxt application, PostgreSQL schema, and English/Arabic routing with LTR and RTL support."
-        },
-        "identity": {
-          "title": "Authentication & permissions",
-          "description": "OTP sign-in for staff and customers, role-based permissions, and administrative user management."
-        },
-        "catalog": {
-          "title": "Catalogue & editorial content",
-          "description": "Product and category pages, searchable reviews, Markdown content, and multilingual translations."
-        },
-        "production": {
-          "title": "Production & verification",
-          "description": "Batches, items, and segments with secure QR codes and six-character security-code verification."
-        },
-        "loyalty": {
-          "title": "Claims & loyalty",
-          "description": "Phone-verified product claims, loyalty points, and customer accounts."
-        },
-        "shop": {
-          "title": "Loyalty shop & reporting",
-          "description": "Redeeming rewards and the remaining administrative reporting tools."
-        }
-      }
+      "title": "Product verification, reviews & loyalty rewards",
+      "description": "Verify authentic products, read expert reviews, and earn and redeem loyalty points in one multilingual platform."
     },
     "categories": {
       "title": "Browse by category",
       "description": "Jump straight into a product category.",
-      "browseAll": "All products"
+      "browseAll": "All products",
+      "errorTitle": "Categories could not be loaded",
+      "errorDescription": "Something went wrong while loading the categories."
     },
     "explore": {
       "title": "Explore the platform",
@@ -1435,6 +1459,41 @@
           "description": "Track your points, claims, and rewards."
         }
       }
+    },
+    "hero": {
+      "eyebrow": "Authenticity, reviews, and rewards",
+      "title": "Trust every product. Reward every customer.",
+      "description": "Verify authentic products, learn from expert reviews, and turn every genuine purchase into loyalty points and rewards.",
+      "primaryAction": "Browse products",
+      "secondaryAction": "Read reviews"
+    },
+    "highlights": {
+      "title": "Built around trust",
+      "description": "Three simple steps connect product authenticity with the rewards you earn.",
+      "items": {
+        "verify": {
+          "title": "Scan and verify",
+          "description": "Every protected product carries a QR code and a six-character security code to confirm its authenticity."
+        },
+        "claim": {
+          "title": "Claim and earn",
+          "description": "Verify and claim your product with your phone to collect loyalty points on authentic purchases."
+        },
+        "redeem": {
+          "title": "Redeem rewards",
+          "description": "Spend your points in the loyalty shop on coupons, vouchers, gift cards, and more."
+        }
+      }
+    },
+    "products": {
+      "title": "Featured products",
+      "description": "Explore a selection of protected products from our catalogue.",
+      "viewAll": "View all products"
+    },
+    "reviews": {
+      "title": "Latest expert reviews",
+      "description": "In-depth reviews to help you choose with confidence.",
+      "viewAll": "View all reviews"
     }
   },
   "editor": {
@@ -1526,7 +1585,7 @@
       "description": "Send in-app announcements to customers and staff."
     },
     "management": {
-      "eyebrow": "Content management",
+      "eyebrow": "Site control",
       "title": "Announcements",
       "description": "Send in-app messages to customers, staff, or everyone.",
       "errorTitle": "Announcements could not be loaded",
@@ -1922,7 +1981,9 @@
       "priceValue": "{points} points",
       "availabilityLabel": "Availability",
       "customerOnlyTitle": "Customer accounts only",
-      "customerOnlyDescription": "Staff accounts cannot redeem loyalty rewards."
+      "customerOnlyDescription": "Staff accounts cannot redeem loyalty rewards.",
+      "expiryBadge": "{days}-day expiry",
+      "expiryNote": "Expires {days} days after purchase."
     },
     "checkout": {
       "metaTitle": "Confirm redemption",
@@ -1938,8 +1999,8 @@
       "insufficientPoints": "You do not have enough loyalty points for this reward.",
       "outOfStock": "This reward is currently out of stock.",
       "unavailable": "This reward is no longer available.",
-      "success": "Reward redeemed successfully.",
-      "successWithCode": "Reward redeemed successfully. Your redemption code is {code}."
+      "success": "Reward purchased successfully.",
+      "successInventory": "This reward is now in your inventory. Redeem it there before it expires."
     },
     "orders": {
       "metaTitle": "My orders",
@@ -1955,24 +2016,31 @@
       "emptyTitle": "No orders yet",
       "emptyDescription": "Rewards you redeem with loyalty points will appear here.",
       "errorTitle": "Orders could not be loaded",
-      "orderLabel": "Order ID"
+      "orderLabel": "Order ID",
+      "codeHidden": "Hidden until redeemed"
     },
     "inventory": {
       "metaTitle": "My inventory",
       "eyebrow": "Account",
       "title": "My inventory",
-      "description": "View purchased rewards, redemption codes, and statuses.",
+      "description": "View purchased rewards, redeem them before expiry, and reveal secret codes.",
       "acquiredAt": "Acquired {date}",
       "expiresAt": "Expires {date}",
       "redeemedAt": "Redeemed {date}",
       "redemptionCode": "Redemption code",
       "instructionsTitle": "Redemption instructions",
       "noInstructions": "No redemption instructions.",
-      "redeemAction": "Mark as redeemed",
-      "redeemSuccess": "Reward marked as redeemed.",
+      "redeemAction": "Redeem",
+      "redeemSuccess": "Reward redeemed and secret revealed.",
       "emptyTitle": "Your inventory is empty",
       "emptyDescription": "Rewards you redeem from the shop will appear here.",
-      "errorTitle": "Inventory could not be loaded"
+      "errorTitle": "Inventory could not be loaded",
+      "secretLabel": "Secret code",
+      "secretHidden": "Hidden until redeemed.",
+      "redeemSuccessTitle": "Reward redeemed",
+      "redeemSuccessDescription": "Here is your secret code. Keep it safe.",
+      "copyCode": "Copy code",
+      "codeCopied": "Code copied."
     },
     "transactions": {
       "metaTitle": "Points history",
@@ -2085,7 +2153,11 @@
       "invalidPrice": "Enter a valid non-negative whole number price.",
       "invalidStock": "Enter a valid non-negative whole stock quantity.",
       "invalidTranslation": "Complete the name and description for {locale}.",
-      "translationRequired": "An English translation is required."
+      "translationRequired": "An English translation is required.",
+      "expiryEnabled": "Enable expiry after purchase",
+      "expiryDays": "Expiry duration (days)",
+      "expiryDaysHint": "Purchased rewards expire this many days after purchase.",
+      "invalidExpiryDays": "Enter a valid expiry duration of at least 1 day."
     },
     "detail": {
       "metaTitle": "Shop item details",
@@ -2105,7 +2177,10 @@
       "availableStock": "{count} available",
       "publicLink": "Open public page",
       "createdLabel": "Created",
-      "updatedLabel": "Last updated"
+      "updatedLabel": "Last updated",
+      "expiry": "Expiry after purchase",
+      "expiryDays": "{days} days",
+      "expiryDisabled": "No expiry"
     },
     "messages": {
       "created": "Shop item created.",
@@ -2337,6 +2412,1849 @@
         },
         "units": "Required: x-x-x-x units to be operated on (one security code per row).",
         "segmentId": "Required: UUID of the segment the units belong to."
+      }
+    }
+  },
+  "docs": {
+    "meta": {
+      "title": "Documentation",
+      "description": "Detailed guides for administrators and developers covering business logic, use cases, permissions, data rules, and implementation notes."
+    },
+    "nav": {
+      "label": "Documentation navigation",
+      "group": "Documentation",
+      "home": "Overview",
+      "verification": "Verification & codes",
+      "claims-invalidations": "Claims & invalidations",
+      "loyalty-shop": "Loyalty shop & inventory",
+      "bulk-operations": "Bulk operations",
+      "catalogue-content": "Catalogue & content",
+      "access-security": "Users, roles & security",
+      "developer-guide": "Developer guide",
+      "site-control": "Site control & notices"
+    },
+    "audience": {
+      "admin": "For administrators",
+      "developer": "For developers",
+      "all": "Administrators & developers"
+    },
+    "article": {
+      "onThisPage": "On this page",
+      "previous": "Previous guide",
+      "next": "Next guide"
+    },
+    "home": {
+      "eyebrow": "Admin & developer handbook",
+      "title": "Documentation",
+      "description": "Find out how each implemented feature works: business rules, daily administrator workflows, edge cases, permissions, data changes, APIs, and the source files future developers need to touch.",
+      "searchLabel": "Search guides",
+      "searchPlaceholder": "Search by feature, route, permission, or error code…",
+      "allGuides": "Feature guides",
+      "guideCount": "{count} guides",
+      "sectionCount": "{count} sections",
+      "noResultsTitle": "No documentation matches your search",
+      "noResultsDescription": "Try another keyword or clear the search to browse all guides.",
+      "sections": [
+        {
+          "id": "how-to-use",
+          "title": "How to use this documentation",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "This in-app handbook is for staff who operate the platform and for developers who will extend it. Each guide follows the same shape: the feature purpose and use cases, the business rules that must not be broken, the administrator workflow, common errors, and the technical implementation points."
+            },
+            {
+              "type": "list",
+              "title": "Recommended reading paths",
+              "items": [
+                "Administrators: read Verification and codes, then Claims and invalidations, Loyalty shop and inventory, Bulk operations, Catalogue and content, and Users, roles and security.",
+                "New developers: start with the Developer guide, then read the guide for the area you are changing and cross-check FEATURE_MAP.md for the authoritative rules.",
+                "When investigating a bug: use the error code tables in the relevant guide, then follow the file and API references in its developer section.",
+                "Site operations: read Site control, announcements and service notices before changing public availability."
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Current implemented baseline only",
+              "text": "The documentation describes the application as it is implemented today. Features marked as deferred, such as type-specific physical item delivery redemption, are intentionally not active. FEATURE_MAP.md remains the source of truth when changing behavior."
+            }
+          ]
+        },
+        {
+          "id": "reading-map",
+          "title": "Find the right guide",
+          "blocks": [
+            {
+              "type": "table",
+              "title": "Task-based lookup",
+              "headers": ["If you need to…", "Read this guide"],
+              "rows": [
+                [
+                  "Print codes, verify a product, replace a code, or delete a replacement",
+                  "Verification and codes"
+                ],
+                [
+                  "Handle a customer claim, revoke or unrevoke points, or invalidate a unit",
+                  "Claims and invalidations"
+                ],
+                [
+                  "Configure rewards, expiry, customer redemption, orders, or refunds",
+                  "Loyalty shop and inventory"
+                ],
+                [
+                  "Run CSV operations for codes, invalidations, or claims",
+                  "Bulk operations"
+                ],
+                [
+                  "Edit products, translations, content, reviews, categories, media, or announcements",
+                  "Catalogue and content"
+                ],
+                [
+                  "Manage users, roles, OTP login rules, permissions, or secrets",
+                  "Users, roles and security"
+                ],
+                [
+                  "Add a feature, migration, translation, API, or test",
+                  "Developer guide"
+                ],
+                [
+                  "Set coming soon or maintenance mode, show a service notice ribbon, or send announcements",
+                  "Site control, announcements and service notices"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "glossary",
+          "title": "Core glossary",
+          "blocks": [
+            {
+              "type": "table",
+              "title": "Terms used across the platform",
+              "headers": ["Term", "Meaning"],
+              "rows": [
+                [
+                  "Batch",
+                  "A production batch with a unique number and label. Items can only be added while the batch is active."
+                ],
+                [
+                  "Item",
+                  "A product added to a batch with quantity, loyalty settings, and per-item redundancy configuration."
+                ],
+                [
+                  "Segment",
+                  "A slice of an item quantity, split automatically so each segment holds at most 50,000 physical units. Segments store the code quantity snapshot."
+                ],
+                [
+                  "Security code",
+                  "A deterministic six-character base-36 code generated from a segment key and code slot. Only physical slots are printed; reserve slots exist for replacements."
+                ],
+                [
+                  "Replacement assignment",
+                  "An active reserve code assigned to a physical unit. The previous assignment is kept as history until it is restored or deleted."
+                ],
+                [
+                  "Verification",
+                  "A customer attempt to authenticate a product by scanning its QR link and submitting its security code. Successful and failed attempts are recorded."
+                ],
+                [
+                  "Claim",
+                  "A customer loyalty claim on a valid unit. Each unit can have at most one active claim at a time."
+                ],
+                [
+                  "Revoke and unrevoke",
+                  "A revoked claim keeps its row, reverses points with a debit entry, and can be unrevoked later with an opposite credit entry unless another active claim already exists for the unit."
+                ],
+                [
+                  "Invalidation",
+                  "A per-unit block that stops a unit from verifying or being claimed. Invalidations can be hard-deleted."
+                ],
+                [
+                  "Shop reward",
+                  "A loyalty shop item bought with points. It can have stock, translations, redemption instructions, and an optional expiry policy."
+                ],
+                [
+                  "Inventory item",
+                  "An issued reward instance owned by a customer with status available, redeemed, expired, or revoked."
+                ],
+                [
+                  "Redemption secret",
+                  "The code stored on an inventory item. It stays hidden from the customer until the item is redeemed."
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pages": {
+      "verification": {
+        "title": "Verification, production & code replacement",
+        "summary": "How batches, items, segments, printed security codes, verification, reserve replacements, hard deletion, exports, and related permissions work.",
+        "sections": [
+          {
+            "id": "use-cases",
+            "title": "Business logic and use cases",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "The production and verification workflow protects physical product units with two factors: a printed QR link pointing to a segment, and a six-character security code printed with it. A QR URL alone never proves authenticity; the server resolves the submitted code against the segment cryptographic key and active assignment state."
+              },
+              {
+                "type": "list",
+                "title": "Typical use cases",
+                "items": [
+                  "Create a production batch and add products with production quantities.",
+                  "Split large quantities into segments automatically and generate deterministic original and reserve code slots.",
+                  "Export printable QR links and original security codes for a segment or an entire item.",
+                  "Verify a product at the public verification page and inspect scan count and dates.",
+                  "Replace a leaked or damaged printed code with the next unused reserve code.",
+                  "Remove an active replacement or a whole replacement batch when it was created by mistake.",
+                  "Run bulk replacements for many units through the centralized CSV bulk tool.",
+                  "Deactivate a segment when every unit in it must stop verifying."
+                ]
+              },
+              {
+                "type": "callout",
+                "tone": "info",
+                "title": "Public verification warnings",
+                "text": "A successful verification shows a standard result up to 10 scans, a warning above 10 scans, and a stronger alert above 50 scans advising the customer to contact support before claiming. Claiming a unit does not disable later verifications, while an invalidated or inactive segment or invalidated unit rejects verification."
+              }
+            ]
+          },
+          {
+            "id": "data-model",
+            "title": "Data model and code quantities",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Core records",
+                "items": [
+                  "Batch: unique positive batch number, label, active status, and audit columns. Only active batches accept new items.",
+                  "Item: product and batch link, production quantity, loyalty program settings, and per-item redundancy settings. An item can be deleted only when its batch is active and no segment has verification, claim, or invalidation history.",
+                  "Segment: a slice of item quantity. Each segment stores quantity, snapshot code_quantity, key version, and algorithm version. Deactivating a segment sets status to inactive and keeps all history.",
+                  "Code assignment: an active or revoked row binding a code slot to a unit. Active rows are unique per segment and unit; slots are unique per segment."
+                ]
+              },
+              {
+                "type": "table",
+                "title": "Quantity calculations",
+                "headers": ["Concept", "Rule"],
+                "rows": [
+                  [
+                    "Segment splitting",
+                    "splitQuantityIntoSegments divides item quantity so no segment exceeds 50,000 physical units."
+                  ],
+                  [
+                    "Redundancy reserve",
+                    "When redundancy is enabled, reserve = ceil(segmentQuantity * redundancyPercentage / 100); when disabled reserve = 0."
+                  ],
+                  [
+                    "Segment code quantity",
+                    "code_quantity = segmentQuantity + reserve. It is snapshotted on the segment at creation and used by all exports, verification, and replacement logic."
+                  ],
+                  [
+                    "Printed slots",
+                    "Printer exports include physical slots 1 through segmentQuantity only. Reserve slots quantity+1 through code_quantity are never printed."
+                  ],
+                  [
+                    "Reserve allocation",
+                    "A replacement selects the next unused reserve slot. Unused means no code_assignments row exists for that slot in the segment."
+                  ]
+                ]
+              },
+              {
+                "type": "callout",
+                "tone": "info",
+                "title": "Backfilled snapshot",
+                "text": "Existing items and segments were backfilled by migration 0013 using the previous 10 percent redundancy formula so previously printed codes remain valid. New segments use the item configuration at creation time."
+              }
+            ]
+          },
+          {
+            "id": "verification-rules",
+            "title": "Security codes and verification rules",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Security codes are generated with a deterministic AES-FF1 format-preserving cipher over the six-character base-36 alphabet, using a per-segment HKDF-SHA256 key derived from the versioned master secret and binding key version, algorithm version, and segment ID. Only the vetted utility in server/utils/verification-crypto.ts may be used; never implement the cipher manually."
+              },
+              {
+                "type": "list",
+                "title": "Verification behavior",
+                "items": [
+                  "Codes are normalized by trimming whitespace, removing hyphens and spaces, and uppercasing. Valid format is exactly six characters from 0-9 and A-Z.",
+                  "An original slot resolves to its physical unit until an active reserve assignment replaces it. After replacement, the original code is considered revoked and stops authenticating.",
+                  "An active reserve slot resolves to the unit it was assigned to. A revoked assignment does not authenticate.",
+                  "Missing, out-of-range, or unassigned slots produce internal invalid_security_code. Revoked slots produce internal revoked_security_code, which the public view maps to a generic invalid message.",
+                  "Inactive segments produce invalidated_segment and invalidated units produce invalidated_unit. Admin replacement returns distinct errors such as SEGMENTS_NO_RESERVE_CODES and SEGMENTS_REPLACEMENT_NOT_FOUND.",
+                  "Every non-rate-limited verification attempt is stored in verifications, including failures. Successful results include scan count, scan dates, claim state, and product content rendered below the form."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "admin-workflow",
+            "title": "Administrator workflow",
+            "blocks": [
+              {
+                "type": "steps",
+                "title": "Operating the verification lifecycle",
+                "items": [
+                  "Open /admin/batches/create and enter a unique batch number and label.",
+                  "Open the batch detail at /admin/batches/[id] and add a product with quantity, optional loyalty program and points per token, and redundancy toggle and percentage.",
+                  "Open the item at /admin/items/[id] to review generated segments and counts.",
+                  "Download QR and security-code ZIP exports from the item or segment page. This requires the batches_generate_tokens permission.",
+                  "Print and attach the QR link and security code to each physical unit.",
+                  "Customers verify at /verify/[segmentId] by entering the printed six-character code.",
+                  "To replace a code, open /admin/segments/[id]/codes and enter the current printed code in the single replacement form. The server resolves the unit and assigns the next reserve code; the new code is returned and the old code stops authenticating.",
+                  "To remove a replacement, use the delete action on an active assignment or delete a replacement batch from the batch history. This restores the previous code or original slot.",
+                  "For many replacements, invalidations, or claim actions use the centralized bulk CSV tool described in Bulk operations.",
+                  "To stop every unit in a segment from verifying, use segment deactivation. Existing claims, verifications, invalidations, and assignment history remain stored."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "replacements",
+            "title": "Replacement assignment and deletion rules",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "A replacement assignment records the reserve code slot, the unit, an optional replacement_batch_id, and replaced_assignment_id pointing to the assignment active before it. Superseded assignments remain as revoked history. There is no undo action: deletion is the supported way to reverse a replacement."
+              },
+              {
+                "type": "list",
+                "title": "Deletion behavior",
+                "items": [
+                  "Deleting one active replacement hard-deletes its code_assignments row and reactivates the previous assignment or returns the unit to its original implicit slot. The response reports the restored security code.",
+                  "Deleting a replacement batch hard-deletes the batch row and all of its assignment rows, restores previous or original codes, and leaves newer replacements from other operations active.",
+                  "When the last assignment in a replacement batch is deleted, the empty code_replacement_batches row is removed automatically.",
+                  "Replacement uploads in one bulk CSV request for the same segment are grouped into a single code_replacement_batches row. If every replacement fails, the empty batch is cleaned up."
+                ]
+              },
+              {
+                "type": "table",
+                "title": "Common errors",
+                "headers": ["Error code", "When it appears"],
+                "rows": [
+                  [
+                    "SEGMENTS_REPLACE_CODE_NOT_FOUND",
+                    "Bulk replace cannot resolve or replace the submitted security code."
+                  ],
+                  [
+                    "SEGMENTS_REPLACEMENT_NOT_FOUND",
+                    "Removing a replacement that does not exist, is inactive, or cannot be resolved from its code."
+                  ],
+                  [
+                    "SEGMENTS_REPLACEMENT_NOT_ACTIVE",
+                    "An operation expects an active replacement assignment but the row is already revoked."
+                  ],
+                  [
+                    "SEGMENTS_REPLACEMENT_BATCH_NOT_FOUND",
+                    "Deleting or viewing a replacement batch that does not exist for the segment."
+                  ],
+                  [
+                    "SEGMENTS_NO_RESERVE_CODES",
+                    "No unused reserve slot remains for a replacement request."
+                  ],
+                  [
+                    "SEGMENTS_INACTIVE",
+                    "Replacement, deactivation, or another mutation attempted on a deactivated segment."
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "id": "developer",
+            "title": "Developer reference",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Key source files and APIs",
+                "items": [
+                  "Services: server/services/batches.ts, items.ts, segments.ts, verifications.ts, code-exports.ts.",
+                  "Crypto and shared config: server/utils/verification-crypto.ts, shared/config/verification.ts, shared/utils/segments.ts, shared/utils/verification.ts.",
+                  "Schema and types: server/db/schema/batches.ts, code-assignments.ts, shared/types/verification-admin.ts, shared/validation/batches.ts, shared/validation/verification-admin.ts.",
+                  "Admin APIs: /api/admin/batches, /api/admin/items/[id], /api/admin/items/[id]/codes, /api/admin/segments/[id], /api/admin/segments/[id]/codes, replace-code, deactivate, invalidations, replacements/[assignmentId] DELETE, replacement-batches/[batchId] DELETE.",
+                  "Public APIs: GET /api/verify/[segmentId], POST /api/verify/[segmentId]."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Implementation invariants",
+                "items": [
+                  "Mutations run in database transactions with row locks on the segment where assignment state can change.",
+                  "Use resolveSecurityCodeUnit and generateSecurityCode rather than duplicating slot resolution or code generation.",
+                  "Use code_quantity snapshots instead of recomputing total codes from current item settings.",
+                  "Require tokens_revoke for replacements, replacement deletions, invalidation create and delete, and segment deactivation. Require batches_generate_tokens for exports and batches_read for viewing.",
+                  "Keep admin pages lazy-loaded with skeletons and breadcrumbs: Dashboard, Batches, Batch, Product, Segment, page."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "claims-invalidations": {
+        "title": "Claims, invalidations & loyalty ledger",
+        "summary": "Customer claim eligibility, OTP confirmation, revocation and unrevocation with opposite ledger entries, unit invalidations and deletion, and the loyalty transaction model.",
+        "sections": [
+          {
+            "id": "use-cases",
+            "title": "Business logic and use cases",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "A claim links a physical product unit to a customer account and awards loyalty points. Invalidations protect customers and the programme by blocking compromised or suspicious units. Staff can reverse mistakes through claim revocation, unrevocation, and invalidation deletion while preserving an auditable ledger."
+              },
+              {
+                "type": "list",
+                "title": "Typical use cases",
+                "items": [
+                  "Customer verifies a product and claims the eligible unit with an OTP-confirmed Saudi phone number.",
+                  "Staff revoke a claim created for a fraudulent or mistaken claim and reverse the awarded points.",
+                  "Staff unrevoke a revoked claim when the investigation clears it and points are restored with an opposite transaction.",
+                  "Staff invalidate a stolen or suspected counterfeit unit so it can no longer verify or be claimed.",
+                  "Staff delete an invalidation created by mistake so the unit becomes active again.",
+                  "Staff review customer point balances and adjust points with an audited manual ledger entry."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "claims",
+            "title": "Claim eligibility and creation",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Eligibility rules",
+                "items": [
+                  "The product item must have the loyalty program enabled.",
+                  "The submitted security code must resolve to a valid unit in an active, non-deactivated segment.",
+                  "The unit must not have an invalidation.",
+                  "There must be no active claim for the same segment and unit. Revoked claims do not block a new claim.",
+                  "The phone must be a valid Saudi mobile number and must not belong to a staff account; this is checked before OTP and again inside the claim transaction.",
+                  "If the customer account already exists it must be active. A new customer account is created provisionally during a successful claim when needed."
+                ]
+              },
+              {
+                "type": "steps",
+                "title": "Claim transaction",
+                "items": [
+                  "Customer requests a claim OTP through /api/claims/request-otp with segment, security code, and phone.",
+                  "Server validates eligibility before issuing the OTP and sends the code through the configured channel.",
+                  "Customer verifies the OTP through /api/claims/verify-otp; the claim is created inside one transaction that locks the segment and rechecks all rules.",
+                  "Claim stores pointsAwarded equal to the item loyaltyPointsPerToken at that moment, status active, and claimedAt.",
+                  "If points are positive, a product_verification_earning credit ledger row is written and the customer availablePoints balance is updated.",
+                  "A claim.created notification is written. Any failure rolls back the customer, claim, ledger, balance, and notification together."
+                ]
+              },
+              {
+                "type": "callout",
+                "tone": "info",
+                "title": "One active claim per unit",
+                "text": "A partial unique index on segment_id and unit_number where status is active prevents two active claims for the same physical unit. Because revoked rows do not participate, a revoked unit can be claimed again and keeps its history."
+              }
+            ]
+          },
+          {
+            "id": "revocation",
+            "title": "Revocation and unrevocation",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Revocation keeps the original claim row and records who revoked it, when, and an optional reason. Unrevocation restores that same row instead of creating a second claim row. Both actions require the verifications_revoke permission."
+              },
+              {
+                "type": "table",
+                "title": "Action comparison",
+                "headers": [
+                  "Action",
+                  "Business effect",
+                  "Ledger entry",
+                  "Notification"
+                ],
+                "rows": [
+                  [
+                    "Revoke claim",
+                    "Active claim becomes revoked with revokedAt, revokedBy, optional revocationReason. Rejected if the customer has spent points with CLAIMS_INSUFFICIENT_POINTS.",
+                    "claim_revocation debit referencing the claim; customer balance decreases.",
+                    "claim.revoked"
+                  ],
+                  [
+                    "Unrevoke claim",
+                    "Revoked claim becomes active again; revocation fields are cleared. Rejected with CLAIMS_NOT_REVOKED if already active and CLAIMS_ALREADY_CLAIMED if another active claim exists for the unit.",
+                    "claim_unrevocation credit in the opposite direction; customer balance increases.",
+                    "claim.unrevoked"
+                  ]
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Administrator behavior",
+                "items": [
+                  "Claim detail /admin/claims/[id] shows active or revoked status, revocation metadata, customer balance, and either Revoke claim or Unrevoke claim based on state.",
+                  "Claims list /admin/claims filters by status, product, batch, customer search, and date.",
+                  "Bulk revoke_claim and unrevoke_claim actions are available in the centralized bulk tool for many claimed units.",
+                  "Unrevocation never creates a new claim row; the original row is restored."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "invalidations",
+            "title": "Unit invalidations",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Rules",
+                "items": [
+                  "Reasons are stolen, excessive_scans, suspected_counterfeit, and manual. Notes are optional up to 1,000 characters.",
+                  "Creating or deleting an invalidation requires tokens_revoke.",
+                  "Input can be a printed security code resolved server-side, including an active replacement code, or a legacy unit number.",
+                  "Duplicate invalidation for the same segment and unit returns INVALIDATIONS_ALREADY_EXISTS.",
+                  "An invalidated unit stops verifying and claiming. Verification of an invalidated unit returns invalidated_unit internally and a localized invalid result publicly.",
+                  "Invalidations are hard-deleted from the detail action, admin list, or bulk delete_invalidation process. Deleting removes the row permanently and lets the unit verify and claim again."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ledger",
+            "title": "Loyalty ledger and notifications",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "available_points on the customer account must always equal the net sum of loyalty transactions: earned points minus redeemed or reversed points plus manual adjustments. Ledger rows are never edited or deleted; corrections are new opposite entries."
+              },
+              {
+                "type": "table",
+                "title": "Loyalty transaction types",
+                "headers": ["Type", "Direction", "Business event"],
+                "rows": [
+                  [
+                    "product_verification_earning",
+                    "credit",
+                    "Successful customer claim awards points."
+                  ],
+                  [
+                    "shop_purchase",
+                    "debit",
+                    "Customer buys a shop reward with points."
+                  ],
+                  [
+                    "shop_refund",
+                    "credit",
+                    "Refunded shop order returns points."
+                  ],
+                  [
+                    "manual_adjustment",
+                    "credit or debit",
+                    "Staff adjustment with required description; debit cannot exceed balance."
+                  ],
+                  [
+                    "claim_revocation",
+                    "debit",
+                    "Revoking a claim reverses its awarded points."
+                  ],
+                  [
+                    "claim_unrevocation",
+                    "credit",
+                    "Unrevoking restores the reversed points with an opposite entry."
+                  ]
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Manual adjustments and views",
+                "items": [
+                  "POST /api/admin/shop/transactions/adjust requires loyalty_transactions_adjust and applies only to customer accounts.",
+                  "Each entry can reference a shop order or a claim, enforced by a database check so both cannot be set together.",
+                  "Customers see their ledger at /account/transactions; authorized staff see all entries with filters at /admin/shop/transactions.",
+                  "Notifications are stored as type plus structured data and localized in the UI. Claim events write claim.created, claim.revoked, and claim.unrevoked notifications."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "developer",
+            "title": "Developer reference",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Key source files and APIs",
+                "items": [
+                  "Claim services: server/services/claims.ts; admin list and detail: server/services/admin-verifications.ts; schemas: server/db/schema/claims.ts, loyalty.ts.",
+                  "Claim APIs: POST /api/admin/claims/[id]/revoke, POST /api/admin/claims/[id]/unrevoke, GET /api/admin/claims, GET /api/admin/claims/[id], and /api/claims endpoints.",
+                  "Invalidation services: createUnitInvalidation and deleteInvalidation in server/services/segments.ts; APIs POST /api/admin/segments/[id]/invalidations and DELETE /api/admin/invalidations/[id].",
+                  "Ledger schema and services: server/db/schema/loyalty.ts, server/services/admin-shop.ts, shared/types/shop.ts, shared/validation/shop.ts.",
+                  "Bulk operations use server/services/bulk-operations.ts with the same claim and invalidation services."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Implementation invariants",
+                "items": [
+                  "Always run claim creation, revocation, unrevocation, invalidation changes, and point and ledger changes in a transaction with row locks.",
+                  "Read the customer balance with FOR UPDATE before deducting or restoring points.",
+                  "Recheck claim uniqueness and conflict rules inside the transaction, not only in UI.",
+                  "Use the centralized permissions registry and keep stable error codes; localize messages through useApiError.",
+                  "Migration 0013 added claim lifecycle and ledger claim types; migration 0014 added claim_unrevocation."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "loyalty-shop": {
+        "title": "Loyalty shop, expiry & redemption",
+        "summary": "How rewards are configured, how expiry is inherited, what happens when a customer buys a reward, how the secret stays hidden until redemption, and how orders and refunds work.",
+        "sections": [
+          {
+            "id": "use-cases",
+            "title": "Business logic and use cases",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Customers spend loyalty points on shop rewards. Buying a reward places an inventory item in the customer account. The secret code stays hidden until the customer completes redemption, and an optional expiry policy controls how long the reward can be redeemed."
+              },
+              {
+                "type": "list",
+                "title": "Typical use cases",
+                "items": [
+                  "Administrator creates a coupon or voucher reward with price, stock, translations, redemption instructions, and an optional expiry duration in days.",
+                  "Customer buys a reward from the shop with loyalty points.",
+                  "Customer opens /account/inventory and redeems the reward before it expires.",
+                  "Customer receives a coupon-like reveal of the secret code and a copy button.",
+                  "Administrator reviews customer inventory, orders, and stock movements, and can refund an eligible order."
+                ]
+              },
+              {
+                "type": "callout",
+                "tone": "info",
+                "title": "Current redemption completion flow",
+                "text": "All current item types use the generic completion flow: completing redemption marks the inventory item redeemed and reveals its stored secret code. Type-specific physical item delivery redemption is deferred and will need its own delivery instructions and process."
+              }
+            ]
+          },
+          {
+            "id": "configuration",
+            "title": "Shop item configuration",
+            "blocks": [
+              {
+                "type": "table",
+                "title": "Shop item fields and rules",
+                "headers": ["Field", "Rule"],
+                "rows": [
+                  [
+                    "type",
+                    "coupon, voucher, gift_card, physical_item, or other."
+                  ],
+                  [
+                    "status",
+                    "active, inactive, or discontinued. Only active items are public and purchasable."
+                  ],
+                  ["price", "Non-negative integer points cost."],
+                  [
+                    "stock",
+                    "Non-negative integer or null for unlimited stock. Tracked stock decreases on purchase and increases by 1 on refund."
+                  ],
+                  [
+                    "expiryEnabled and expiryDays",
+                    "Toggleable expiry. When enabled, expiryDays must be an integer from 1 to 36,500 days. When disabled, stored days is 0. Database checks enforce non-negative days and enabled implies greater than zero."
+                  ],
+                  [
+                    "translations",
+                    "English translation required as fallback at least; active locale falls back to English. Each translation has name, description, and optional redemption instructions."
+                  ],
+                  [
+                    "image",
+                    "Media library reference or legacy validated http/https image URL."
+                  ]
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Admin and public behavior",
+                "items": [
+                  "Admin form fields are available at /admin/shop/items/create and /admin/shop/items/[id]/edit; item detail displays the expiry policy.",
+                  "Public shop list, item detail, and checkout display the expiry duration when enabled.",
+                  "Archive marks inactive and preserves records. Delete is blocked with SHOP_ITEMS_HAS_RECORDS when orders or inventory exist.",
+                  "A successful update normalizes expiryDays to 0 when expiry is disabled."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "purchase",
+            "title": "Buying a reward and inheriting expiry",
+            "blocks": [
+              {
+                "type": "steps",
+                "title": "Purchase transaction",
+                "items": [
+                  "Customer selects a reward and confirms checkout; request goes to POST /api/shop/items/[id]/redeem.",
+                  "Server rejects staff accounts and inactive customers, locks item and customer rows, checks active status, tracked stock, and sufficient points.",
+                  "Tracked stock is decremented and points are deducted in the same transaction.",
+                  "A completed shop order is created.",
+                  "A user_inventory row is created with status available, a generated redemption code secret, and expiresAt equal to now plus expiryDays when expiry is enabled, otherwise null.",
+                  "A shop_purchase debit ledger entry is written, the customer is notified with shop.order_created, and the session user points are refreshed."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Important details",
+                "items": [
+                  "The purchase response exposes inventory status and expiresAt but never returns the secret code.",
+                  "The checkout success screen confirms the purchase and links to inventory; it does not reveal the code.",
+                  "Existing inventory keeps the expiresAt computed at purchase time. Editing the shop item expiry later does not alter items already bought.",
+                  "Customer orders list hides redemptionCode until the inventory status becomes redeemed."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "redemption",
+            "title": "Inventory states and secret reveal",
+            "blocks": [
+              {
+                "type": "table",
+                "title": "Inventory status lifecycle",
+                "headers": ["Status", "Meaning"],
+                "rows": [
+                  [
+                    "available",
+                    "Reward is owned and can be redeemed while expiresAt is in the future or not set. Secret is hidden from customer APIs and cards."
+                  ],
+                  [
+                    "redeemed",
+                    "Customer completed redemption. redeemedAt is recorded and the secret code becomes visible in the redeem response, inventory card, and order history."
+                  ],
+                  [
+                    "expired",
+                    "Available item passed expiresAt. Overdue rows are lazily marked expired on reads and redemption attempts. It cannot be redeemed and its secret stays hidden."
+                  ],
+                  [
+                    "revoked",
+                    "Set by admin update or when a refund revokes the order inventory. Secret remains hidden from customer views."
+                  ]
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Redemption behavior",
+                "items": [
+                  "Only the owner can redeem. Staff and other customers are rejected.",
+                  "POST /api/account/inventory/[id]/redeem checks expiry and status, marks the item redeemed with an ISO redeemedAt timestamp, and returns the secret redemption code.",
+                  "In the customer UI, the Redeem button opens a success modal styled like a coupon or discount code with the revealed secret, a copy button, and any redemption instructions.",
+                  "After closing the modal, the redeemed inventory card shows the status and code. The customer order card shows the code only after redemption.",
+                  "Trying to redeem again returns INVENTORY_NOT_AVAILABLE; trying to redeem an expired item returns INVENTORY_EXPIRED.",
+                  "Admin inventory and order views continue to expose the code because staff administer issued items."
+                ]
+              },
+              {
+                "type": "callout",
+                "tone": "info",
+                "title": "Expiry calculation",
+                "text": "expiresAt is calculated at purchase using 24-hour days: now plus expiryDays multiplied by 24 hours. If expiry is disabled, expiresAt is null and the item has no expiry."
+              }
+            ]
+          },
+          {
+            "id": "orders",
+            "title": "Orders, refunds, inventory admin and stock",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Orders and refunds",
+                "items": [
+                  "Shop order statuses are pending, completed, cancelled, and refunded. Purchases create completed orders.",
+                  "POST /api/admin/shop/orders/[id]/refund requires shop_orders_refund. Only pending or completed orders are refundable; already refunded returns SHOP_ORDERS_ALREADY_REFUNDED.",
+                  "Refund atomically marks the order refunded, returns points with a shop_refund credit ledger entry, restocks tracked items by 1, revokes the order inventory, and sends shop.order_refunded."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Admin inventory and stock",
+                "items": [
+                  "GET /api/admin/shop/inventory lists items; detail shows code, expiry, redemption time, customer, and instructions.",
+                  "PUT /api/admin/shop/inventory/[id] with user_inventory_update can change status, redemption code, and expiry date. Setting redeemed fills redeemedAt if missing; setting available clears redeemedAt.",
+                  "The stock page at /admin/shop/stock derives recent movements from completed and refunded orders; there is no separate stock ledger table.",
+                  "Refunds and admin updates should be treated as auditable business operations; use database transactions and preserve order and ledger history."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "developer",
+            "title": "Developer reference",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Key source files and APIs",
+                "items": [
+                  "Schema: server/db/schema/shop.ts (shop_items, shop_item_translations, shop_orders, user_inventory). Migration 0015 added expiry_enabled and expiry_days.",
+                  "Services: server/services/shop.ts (public browsing, orders, inventory, purchase, redemption, expireOverdueInventory), server/services/admin-shop.ts, server/services/admin-shop-items.ts.",
+                  "Types and validation: shared/types/shop.ts, shared/validation/shop.ts. UI: app/components/AdminShopItemForm.vue, app/pages/shop, app/pages/account/inventory.vue, app/pages/admin/shop.",
+                  "Key APIs: /api/shop/items, /api/shop/items/[id], POST /api/shop/items/[id]/redeem, /api/shop/orders, POST /api/account/inventory/[id]/redeem, /api/admin/shop endpoints."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Implementation invariants",
+                "items": [
+                  "expireOverdueInventory updates available rows whose expiresAt is in the past and is called on customer and admin shop reads and redemption.",
+                  "Mask redemptionCode to null in customer responses unless status is redeemed; keep it visible in admin responses.",
+                  "Never include the secret in purchase responses or checkout success UI.",
+                  "Use SHOP_ITEMS_HAS_RECORDS, SHOP_OUT_OF_STOCK, SHOP_INSUFFICIENT_POINTS, INVENTORY_NOT_FOUND, INVENTORY_NOT_AVAILABLE, and INVENTORY_EXPIRED stable error codes.",
+                  "When type-specific redemption is added for physical or other item types, extend the completion flow by type without breaking the current generic revealed-secret flow for existing types."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "bulk-operations": {
+        "title": "Centralized bulk CSV operations",
+        "summary": "The single CSV pipeline and shared UI for replacing codes, removing replacements, invalidating or deleting invalidations, and revoking or unrevoking claims.",
+        "sections": [
+          {
+            "id": "use-cases",
+            "title": "Why one centralized process",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "All bulk administrator operations use one endpoint POST /api/admin/bulk and one shared component AdminBulkOperation. Individual resource pages show their own list of downloadable action templates, but there are no separate per-action bulk endpoints, no combined all-actions template, and no separate batch-replacement bulk endpoint."
+              },
+              {
+                "type": "list",
+                "title": "Typical use cases",
+                "items": [
+                  "Replace many printed security codes for one segment in a single upload.",
+                  "Remove many active replacements and restore their previous or original codes.",
+                  "Invalidate many units with one reason and optional note.",
+                  "Delete many invalidations created by mistake.",
+                  "Revoke many active claims or unrevoke many revoked claims."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "format",
+            "title": "CSV format and row rules",
+            "blocks": [
+              {
+                "type": "table",
+                "title": "Columns and how they are read",
+                "headers": ["Column", "Read from", "Purpose"],
+                "rows": [
+                  [
+                    "processType",
+                    "Row 2 only",
+                    "Required action name from the process type table."
+                  ],
+                  [
+                    "reason",
+                    "Row 2 only",
+                    "Required for invalidate; optional for revoke_claim; ignored by actions that do not use it."
+                  ],
+                  ["notes", "Row 2 only", "Optional notes for invalidate."],
+                  [
+                    "segmentId",
+                    "Row 2 only",
+                    "Required UUID of the segment that owns the units. resourceId and segment-id are accepted aliases."
+                  ],
+                  [
+                    "units",
+                    "Row 2 downward",
+                    "One security code per row of item records. unit, item, code, and codes are accepted aliases."
+                  ]
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Parsing rules",
+                "items": [
+                  "Row 1 is the column-name header. Columns may appear in any order.",
+                  "Row 2 is the single configuration record for single-value columns. Later rows only contribute units.",
+                  "Templates place a localized per-column explanation and example in row 2. Delete or replace that row with your configuration; it is ignored if left as a quoted comment row starting with # or //.",
+                  "Blank lines and lines beginning with # or // are ignored. Quoted CSV fields are supported.",
+                  "Maximum upload size is 100,000 characters and maximum 500 data rows. Codes are normalized by removing hyphens and spaces and uppercasing.",
+                  "A row with missing required units or missing segmentId or reason produces a failed result rather than stopping the whole upload."
+                ]
+              },
+              {
+                "type": "code",
+                "title": "Example replace CSV after row 2 is updated",
+                "text": "processType,units,segmentId\nreplace,ABC123,00000000-0000-0000-0000-000000000000\n,DEF456,"
+              }
+            ]
+          },
+          {
+            "id": "processes",
+            "title": "Process types and effects",
+            "blocks": [
+              {
+                "type": "table",
+                "title": "Available process types",
+                "headers": [
+                  "processType",
+                  "Columns used",
+                  "Business effect and key errors"
+                ],
+                "rows": [
+                  [
+                    "replace",
+                    "processType, units, segmentId",
+                    "Replaces each active code with the next unused reserve code and returns the replacement code. Groups all replacements for one segment in this upload under one replacement batch. Nonexistent code returns SEGMENTS_REPLACE_CODE_NOT_FOUND. No reserves returns SEGMENTS_NO_RESERVE_CODES."
+                  ],
+                  [
+                    "remove_replacement",
+                    "processType, units, segmentId",
+                    "Hard-deletes the active replacement assignment and restores the previous or original code. Also accepts the removeReplacements alias. Nonexistent or inactive replacement returns SEGMENTS_REPLACEMENT_NOT_FOUND."
+                  ],
+                  [
+                    "invalidate",
+                    "processType, reason, notes, units, segmentId",
+                    "Creates per-unit invalidations with reason stolen, excessive_scans, suspected_counterfeit, or manual. Optional notes. Duplicate returns INVALIDATIONS_ALREADY_EXISTS."
+                  ],
+                  [
+                    "delete_invalidation",
+                    "processType, units, segmentId",
+                    "Hard-deletes the matching unit invalidation for each code. Missing returns INVALIDATIONS_NOT_FOUND or INVALIDATIONS_CODE_NOT_FOUND."
+                  ],
+                  [
+                    "revoke_claim",
+                    "processType, reason, units, segmentId",
+                    "Revokes each active claim on the code and records a claim_revocation debit. Optional reason. Missing active claim returns CLAIMS_NOT_FOUND or CLAIMS_CODE_NOT_FOUND. Insufficient points returns CLAIMS_INSUFFICIENT_POINTS."
+                  ],
+                  [
+                    "unrevoke_claim",
+                    "processType, units, segmentId",
+                    "Reactivates the revoked claim for each code, restores points with a claim_unrevocation credit, and reports restored points. Active claim returns CLAIMS_NOT_REVOKED; conflict with another active claim returns CLAIMS_ALREADY_CLAIMED."
+                  ]
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Templates per resource",
+                "items": [
+                  "Segment codes page: replace with processType, units, segmentId and remove_replacement with the same columns.",
+                  "Invalidations page: invalidate with processType, reason, notes, units, segmentId and delete_invalidation with processType, units, segmentId.",
+                  "Claims page: revoke_claim with processType, reason, units, segmentId and unrevoke_claim with processType, units, segmentId.",
+                  "There is no undo_replacement_batch process type; use replacement deletion UI or remove_replacement bulk for codes."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "results",
+            "title": "Results, permissions and error behavior",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Result reporting",
+                "items": [
+                  "Each item row returns lineNumber, processType, input code, status success, partial, or failed, resourceId, output or restored code, points, succeededCount, skippedCount, and errorCode.",
+                  "Rows are processed independently. A failed row does not roll back successful rows in the same upload.",
+                  "Results can be downloaded as CSV from the shared bulk component after the run.",
+                  "Replacement batches created for a segment are reused across rows of the same upload; failed-only replacement uploads remove the empty batch row."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Permissions and validation",
+                "items": [
+                  "The endpoint requires at least one of tokens_revoke or verifications_revoke to reach the handler.",
+                  "Each action asserts its specific permission: tokens_revoke for replace, remove_replacement, invalidate, and delete_invalidation; verifications_revoke for revoke_claim and unrevoke_claim.",
+                  "Errors such as BULK_INVALID_HEADER, BULK_FILE_EMPTY, BULK_TOO_MANY_LINES, BULK_INVALID_PROCESS_TYPE, and BULK_MISSING_FIELDS are localized through useApiError.",
+                  "Never bypass server validation based only on hidden UI; the endpoint validates every upload with Zod."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "developer",
+            "title": "Developer reference and extension checklist",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Key source files",
+                "items": [
+                  "Parser and dispatcher: server/services/bulk-operations.ts; CSV utilities: server/utils/csv.ts.",
+                  "Definitions: shared/config/bulk.ts for required fields and permissions per process type; shared/types/bulk.ts for result shapes and the process type union.",
+                  "Endpoint: server/api/admin/bulk.post.ts; UI: app/components/AdminBulkOperation.vue; page actions passed by each admin page.",
+                  "Localization: bulk namespace in localization/en.json and localization/ar.json, including template column explanations."
+                ]
+              },
+              {
+                "type": "steps",
+                "title": "To add a new bulk action",
+                "items": [
+                  "Implement and test the transactional service operation first, with stable error codes.",
+                  "Add the process type to shared/types/bulk.ts and a definition with permissions and required fields in shared/config/bulk.ts.",
+                  "Handle the action and its error mapping in server/services/bulk-operations.ts.",
+                  "Add the template columns and localized per-column explanations in AdminBulkOperation.vue and both localization files.",
+                  "Add the action to the relevant page actions array, update documentation, and test API success, error, permission, and UI template behavior."
+                ]
+              },
+              {
+                "type": "callout",
+                "tone": "warning",
+                "title": "Do not create a second bulk endpoint",
+                "text": "Keep all bulk behavior behind /api/admin/bulk and AdminBulkOperation so permissions, templates, row parsing, and result CSV stay consistent."
+              }
+            ]
+          }
+        ]
+      },
+      "catalogue-content": {
+        "title": "Catalogue, editorial content & media",
+        "summary": "How product translations and Markdown content, categories, reviews, media storage, announcements, and notification fallback rules work.",
+        "sections": [
+          {
+            "id": "use-cases",
+            "title": "Business logic and use cases",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Administrators maintain the bilingual public catalogue, editorial reviews, categories, media assets, and announcements. Public pages read active records with active-locale content falling back to English, and content editing is permission-gated."
+              },
+              {
+                "type": "list",
+                "title": "Typical use cases",
+                "items": [
+                  "Update product metadata and localized descriptions or Markdown content.",
+                  "Edit product content inline from the public product page as authorized staff.",
+                  "Organize products and reviews into categories and keep category pages current.",
+                  "Write a review and move it through draft, published, and archived states.",
+                  "Upload reusable images to the media library and attach them to products, reviews, or shop items.",
+                  "Send a localized announcement to customers, staff, or all active users."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "products",
+            "title": "Products, translations and content",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Rules and behavior",
+                "items": [
+                  "Public products show only active products with an English translation. Active locale content falls back to English with a visible fallback badge.",
+                  "Product slugs resolve in the active locale or fallback English slug. Public product lists use keyset pagination with 10 items first page and infinite scroll up to 50 items.",
+                  "Each translation stores name, slug, description, and optional Markdown content up to 100,000 characters. Markdown is rendered server-side with markdown-it and raw HTML disabled.",
+                  "Product metadata and localized content editing require products_update. The admin product page handles metadata, translations, images, and content.",
+                  "Authorized staff can edit detailed Markdown content inline on the public product page; only translation content is saved by the inline editor endpoints.",
+                  "Product creation, detail, and archive pages are not implemented admin pages in the current baseline; existing products are edited through the product edit route."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "categories-reviews",
+            "title": "Categories and reviews",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Categories",
+                "items": [
+                  "Each category requires an English translation and unique localized slugs. Optional Arabic translation falls back to English.",
+                  "Categories link to multiple products and reviews through junction tables.",
+                  "Archiving hides a category publicly while preserving its links. Deleting is blocked with CATEGORIES_IN_USE while linked.",
+                  "Public category pages show active products and published reviews with fallback badges where needed."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Reviews",
+                "items": [
+                  "Review statuses are draft, published, and archived. Only published reviews appear publicly.",
+                  "Publishing requires a complete English translation and reviews_update. Updating a published review must keep English content valid.",
+                  "Archiving requires reviews_archive, deleting requires reviews_delete, and creating requires reviews_create.",
+                  "Related products and categories must exist and have English fallback. Review content is Markdown rendered server-side with raw HTML disabled.",
+                  "Product detail shows the latest three published reviews: direct product reviews newest first, then reviews linked through the product category, deduplicated."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "media",
+            "title": "Media library and storage",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Media rules",
+                "items": [
+                  "Accepted image types are JPEG, PNG, WebP, GIF, and AVIF; maximum file size is 10 MB and maximum dimensions are 12,000 pixels.",
+                  "Upload extracts dimensions and stores metadata plus the R2 object key and audit users. Allowed types live in shared/config/media.ts.",
+                  "Media picker requires media_read; assigning media to a product, review, category, user avatar, or shop item requires the relevant update permission and an existing media row.",
+                  "Upload, edit, and delete are permission gated. Deletion is blocked with MEDIA_IN_USE while referenced by users, products, reviews, or shop items.",
+                  "Local development uses the bundled R2 simulator; production uses Cloudflare R2 environment configuration validated in server/utils/env.ts."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "announcements",
+            "title": "Announcements and notifications",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Announcements",
+                "items": [
+                  "Announcements contain localized title, description, and optional CTA label plus one shared CTA URL.",
+                  "Audience can be customers, staff, or all. The recipient count is snapshotted when sending.",
+                  "Sending runs in a transaction and creates one announcement notification per active recipient. Requires announcements_read and announcements_create."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Notification inbox",
+                "items": [
+                  "Notification types are registered in shared/config/notifications.ts; stored data is structured and localized in the UI rather than storing a localized sentence.",
+                  "Current types include claim.created, claim.revoked, claim.unrevoked, shop.order_created, shop.order_refunded, and announcement.",
+                  "The inbox supports marking one or all unseen notifications as seen, shows unseen counts, and is linked from the top bar bell."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "developer",
+            "title": "Developer reference",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Key source files and APIs",
+                "items": [
+                  "Products: server/services/products.ts, admin-products.ts; schema products.ts, media.ts; APIs /api/admin/products, /api/admin/products/[id], content GET/PUT.",
+                  "Categories: server/services/categories.ts, admin-categories.ts; schema categories.ts; APIs /api/admin/categories, /options, /api/admin/categories/[id].",
+                  "Reviews: server/services/reviews.ts, admin-reviews.ts; schema reviews.ts; APIs /api/admin/reviews, /api/admin/reviews/options, publish/archive.",
+                  "Media: server/services/media.ts; server/utils/r2.ts; APIs /api/admin/media and /api/profile/media.",
+                  "Announcements and notifications: server/services/admin-announcements.ts, notifications.ts; shared/config/notifications.ts."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Implementation invariants",
+                "items": [
+                  "Use shared translation helpers pickTranslation and localized joins; never expose raw database translation rows as localized strings without fallback handling.",
+                  "Validate image media references before saving and block deletion when referenced.",
+                  "Keep owner and association checks server-side and wrap multi-row association updates in transactions.",
+                  "Update both localization files whenever a public or admin string is added."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "access-security": {
+        "title": "Users, roles, permissions & security",
+        "summary": "Identity rules for staff and customers, OTP authentication, RBAC hierarchy, permission keys, secrets, rate limits, and transaction safety.",
+        "sections": [
+          {
+            "id": "use-cases",
+            "title": "Identity rules and use cases",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "The platform separates staff administration from customer accounts. Staff sign in with email, customers sign in with a Saudi phone number, and accounts are never self-registered through a public registration form."
+              },
+              {
+                "type": "list",
+                "title": "Typical use cases",
+                "items": [
+                  "Administrator creates a staff user and assigns a role with only the permissions needed for their job.",
+                  "Staff signs in with email OTP and uses role-gated pages and APIs.",
+                  "Customer signs in with Saudi phone OTP and can claim loyalty points, view inventory, and see transactions.",
+                  "Staff member updates their profile; changing an identifier requires OTP verification.",
+                  "Role manager edits permissions below their own role level and cannot escalate above it."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rbac",
+            "title": "RBAC model and permissions",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Permission registry",
+                "items": [
+                  "Permissions are centralized in shared/permissions.ts as resource_action keys such as products_read, batches_update, tokens_revoke, verifications_revoke, shop_items_create, shop_orders_refund, user_inventory_update, user_transactions_read, and loyalty_transactions_adjust.",
+                  "Role rows mirror permission definitions and store a level. Higher levels manage lower levels.",
+                  "Backend handlers call requirePermission or assertPermission; hidden UI is never authorization. Root users bypass ordinary permission checks but still pass middleware and validation."
+                ]
+              },
+              {
+                "type": "table",
+                "title": "Permission areas used in this application",
+                "headers": ["Area", "Key permissions", "Main use"],
+                "rows": [
+                  [
+                    "Products and categories",
+                    "products_read, products_update, categories_read, categories_create, categories_update, categories_delete",
+                    "Catalogue, translations, public content editing, category management."
+                  ],
+                  [
+                    "Reviews and content",
+                    "reviews_read, reviews_create, reviews_update, reviews_archive, reviews_delete, announcements_read, announcements_create, media_read, media_create, media_update, media_delete",
+                    "Editorial reviews, announcements, media library and pickers."
+                  ],
+                  [
+                    "Production and verification",
+                    "batches_read, batches_create, batches_update, batches_archive, batches_delete, batches_generate_tokens, tokens_read, tokens_revoke, verifications_read, verifications_revoke",
+                    "Batches, items, segments, exports, replacement deletion, invalidations, claims and claim revoke or unrevoke."
+                  ],
+                  [
+                    "Shop and loyalty",
+                    "shop_items_read, shop_items_create, shop_items_update, shop_items_delete, shop_orders_read, shop_orders_refund, user_inventory_read, user_inventory_update, user_transactions_read, loyalty_transactions_adjust",
+                    "Reward configuration, orders, refunds, inventory, ledger and manual adjustments."
+                  ],
+                  [
+                    "Administration",
+                    "users_read, users_create, users_update, users_suspend, users_delete, users_assign_role, roles_read, roles_create, roles_update, roles_delete",
+                    "Staff user and role administration."
+                  ]
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Hierarchy and protection rules",
+                "items": [
+                  "Non-root actors cannot manage roles at or above their own level, create or assign roles at or above their level, grant permissions they do not have, modify root users, modify themselves, or modify users at the same or higher level.",
+                  "Role deletion is blocked while assigned with ROLES_IN_USE. User deletion is blocked by history with USERS_HAS_RECORDS. Duplicate emails, role labels, and phones return conflicts.",
+                  "Legacy partners permissions are reserved schema columns only and have no feature or API in the current baseline."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "auth",
+            "title": "OTP authentication, sessions and profiles",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "OTP and session rules",
+                "items": [
+                  "OTP codes are six digits, valid for 10 minutes, allow at most 5 attempts, use timing-safe comparison, and are bound to purpose, channel, and identifier. Profile challenges also bind the requesting user ID.",
+                  "Development logs codes as [auth] OTP for channel identifier: code and never returns codes in API responses. Non-development sends localized email through SMTP; staff email OTPs go to their email, while phone, claim, and profile-phone OTPs go to ROOT_USER_EMAIL.",
+                  "Delivery failure returns 503 AUTH_OTP_DELIVERY_FAILED without storing the challenge.",
+                  "Sessions use nuxt-auth-utils sealed cookies. Global auth refresh revalidates the session against the database on navigation.",
+                  "Rate limits and resend cooldowns live in shared/config/rate-limits.ts. Non-development enforces a 120-second OTP resend cooldown; public reads, session traffic, auth, claim, profile, and verification have dedicated limits."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Identity and profile rules",
+                "items": [
+                  "Staff users require an email; customers require a Saudi phone. Email is an identifier only for staff; customer email is prohibited as a credential and is exposed as null in API and admin responses.",
+                  "Phones are globally unique across staff and customers after Saudi normalization. Staff phone is optional and staff phone numbers cannot be used for customer claims.",
+                  "Every active user can update fullName. Staff can update jobTitle and choose a media avatar; customers cannot set avatar or job title.",
+                  "Changing an email or phone uses request-otp then verify-otp endpoints, rejects unchanged or taken identifiers, updates transactionally, and refreshes the session so the old login is invalidated.",
+                  "The root account is managed with pnpm db:create-root using ROOT_USER_EMAIL; it promotes or creates one root staff user."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "security",
+            "title": "Secrets, validation and transaction safety",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Security rules",
+                "items": [
+                  "Never expose database credentials, R2 keys, SMTP credentials, NUXT_APP_SECRET, verification master secrets, or API secrets to the browser. All environment access is validated in server/utils/env.ts during startup.",
+                  "Verification uses AES-FF1 through the vetted utility with versioned master secrets and per-segment HKDF keys; key version and algorithm version are stored on segments.",
+                  "Validate every body, query, and route parameter with Zod. Return stable error codes and map them to localized messages on the client through useApiError.",
+                  "Use transactions for claims, point movements, shop purchase and refund, replacement changes, segment deactivation, item deletion, category and review associations, and profile identifier changes.",
+                  "Protected admin APIs enforce permissions server-side; page middleware is only navigation convenience and never the final security boundary."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "developer",
+            "title": "Developer reference",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Key source files and APIs",
+                "items": [
+                  "Permissions and schema: shared/permissions.ts, server/db/schema/roles.ts, users.ts, shared/types/auth.ts, shared/types/users.ts, shared/validation/users.ts.",
+                  "Auth services: server/services/auth.ts, auth-otp.ts, admin-users.ts, profile.ts, server/middleware/auth.ts, staff.ts, permission.global.ts, auth-refresh.global.ts.",
+                  "User and role APIs: /api/admin/users, /api/admin/users/[id], /api/admin/roles, /api/admin/roles/options, /api/profile, /api/profile/identifier/request-otp, /api/profile/identifier/verify-otp.",
+                  "Environment and rate limits: server/utils/env.ts, server/plugins/env.ts, shared/config/rate-limits.ts, server/middleware/public-rate-limit.ts."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Adding or changing a permission",
+                "items": [
+                  "Add the permission definition to shared/permissions.ts and a matching role column in the roles schema, then generate and apply a Drizzle migration.",
+                  "Add the localized permission label in localization/en.json and localization/ar.json if shown in role management.",
+                  "Guard every server handler with requirePermission or assertPermission and add UI visibility checks only as progressive enhancement.",
+                  "Update FEATURE_MAP.md, role management documentation, and authorization checks for root, authorized staff, unauthorized staff, customers, and anonymous users."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "developer-guide": {
+        "title": "Developer guide: architecture, conventions & change workflow",
+        "summary": "How to navigate the codebase, follow data-fetch, localization, UI, and database conventions, test changes thoroughly, and extend features safely.",
+        "sections": [
+          {
+            "id": "architecture",
+            "title": "Architecture and repository map",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "This is a Nuxt 4 full-stack application. Pages and components live in app/, server APIs and services in server/, shared types, permissions, config, and validation in shared/, translations in localization/, and database migrations in server/db/migrations/. PostgreSQL is accessed only on the server with Drizzle ORM."
+              },
+              {
+                "type": "table",
+                "title": "Repository areas",
+                "headers": ["Location", "Responsibility"],
+                "rows": [
+                  [
+                    "app/pages",
+                    "Routed pages. Dynamic routes cover details, create, edit, segment subpages, account, admin, and docs sections."
+                  ],
+                  [
+                    "app/components",
+                    "Icon, form, list, bulk and docs UI building blocks. Layout-critical navigation stays eager; heavy forms are lazy loaded."
+                  ],
+                  [
+                    "app/composables",
+                    "Client helpers: permissions, navigation, API error mapping, code export, docs, infinite scroll, theme and sidebar state."
+                  ],
+                  [
+                    "server/api",
+                    "Nitro request handlers. Each handler validates input, enforces auth and permissions, calls a service, and returns a stable shape."
+                  ],
+                  [
+                    "server/services",
+                    "Business logic and transactions for auth, users, roles, batches, items, segments, verification, claims, shop, media, reviews, notifications, and bulk operations."
+                  ],
+                  [
+                    "server/db/schema and migrations",
+                    "Drizzle schema modules exported from index.ts and generated SQL migrations with metadata snapshots."
+                  ],
+                  [
+                    "shared/",
+                    "Shared constants, permissions registry, config files, validation schemas, DTO types, and pure utilities usable by client and server."
+                  ],
+                  [
+                    "localization/",
+                    "en.json and ar.json with identical token structure; all predefined UI text lives here."
+                  ],
+                  [
+                    "scripts/",
+                    "Commit check runner, root creation, demo seed, stage build and mail DNS helper scripts."
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "id": "request-flow",
+            "title": "Request, data loading and error flow",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "A typical page calls useLazyFetch with a reactive URL and query, awaits the request during SSR when server rendering is required, renders a skeleton while pending, and shows an actionable error or empty state. APIs never trust client permissions; they validate with Zod and enforce permissions against the database."
+              },
+              {
+                "type": "steps",
+                "title": "Typical feature request flow",
+                "items": [
+                  "Page calls useLazyFetch or useLazyAsyncData. On the server, await the request when the page needs data before rendering.",
+                  "Page shows AppPageSkeleton or a local skeleton with aria-busy and localized loading text while pending; loading controls are disabled and buttons show loading state during mutations.",
+                  "API handler verifies authentication and permission, parses params, query, and body with a Zod schema, and calls a service.",
+                  "Service performs database reads or a transaction, throwing structured API errors with stable codes when rules fail.",
+                  "Client catches errors and maps codes through useApiError; success updates the UI and shows localized toasts or result panels."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Conventions to preserve",
+                "items": [
+                  "Never import server database or crypto modules into app components.",
+                  "Use useLazyFetch and SSR prefetch; avoid blocking client navigations with top-level non-lazy waits.",
+                  "Keep dependent option forms hydration-safe: let SSR prefetch options, avoid pending-only branches that differ between server and client, and keep controls stable until data resolves.",
+                  "Use shared types and validation schemas instead of duplicating field names or literal enum strings."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "database",
+            "title": "Database, migrations and validation",
+            "blocks": [
+              {
+                "type": "steps",
+                "title": "Schema change workflow",
+                "items": [
+                  "Edit or add a schema module in server/db/schema and export it through server/db/schema/index.ts.",
+                  "Run pnpm db:generate, review the generated SQL in server/db/migrations, and add any necessary backfill safely.",
+                  "Run pnpm db:migrate locally and commit schema, migration SQL, and metadata snapshots together.",
+                  "Update shared types and Zod schemas, services, APIs, localization, FEATURE_MAP.md, and tests."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Data integrity rules",
+                "items": [
+                  "Use PostgreSQL enums, unique constraints, partial unique indexes, check constraints, and foreign keys for invariants that must not be bypassed.",
+                  "Use transactions for multi-row changes and lock rows when concurrent state could change between checks.",
+                  "Preserve historical rows where business rules require auditability; hard-delete only where explicitly specified, such as invalidations, replacement assignments, and replacement batches.",
+                  "Environment access belongs in server/utils/env.ts with matching safe examples in .env.example."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "frontend",
+            "title": "Localization, RTL, UI and accessibility standards",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Frontend requirements",
+                "items": [
+                  "Add every user-facing string to both localization/en.json and localization/ar.json with identical key structures. Never hardcode headings, labels, errors, statuses, or notifications in Vue.",
+                  "English is the default and fallback locale. Arabic uses /ar and RTL. Use locale-aware date, number, and currency formatting through Vue I18n helpers.",
+                  "Use logical CSS properties such as ms, me, ps, pe, start, end, and text-start rather than left and right specific classes.",
+                  "Use Nuxt UI components, Lucide icons, semantic colors, and shared motion classes. Keep page transitions and motion safe under prefers-reduced-motion.",
+                  "Use AppBreadcrumbs for hierarchy: roots resolve to Dashboard, Account, or Home; ancestor links are clickable; current page has aria-current page.",
+                  "Heavy forms, editors, pickers, and media components use Lazy imports inside Suspense with skeleton fallbacks."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Checking both locales",
+                "items": [
+                  "Test every new page in English and Arabic, desktop and mobile widths, including empty, error, loading, success, and RTL states.",
+                  "Verify no horizontal overflow, hydration mismatches, console errors, or uncaught runtime exceptions.",
+                  "Check that counts, dates, pluralization placeholders, and direction-aware arrows and icons render correctly."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "testing",
+            "title": "Quality checks and feature delivery workflow",
+            "blocks": [
+              {
+                "type": "steps",
+                "title": "Required workflow for a change",
+                "items": [
+                  "Read AGENTS.md and FEATURE_MAP.md first, then inspect the current implementation and MEMORY.md for recent context.",
+                  "Implement schema, service, API, shared validation and types, frontend, localization, and documentation together instead of leaving layers inconsistent.",
+                  "Run pnpm format:check, pnpm lint, pnpm typecheck, and pnpm build. Run pnpm db:generate after schema edits and confirm no unexpected migration diff.",
+                  "Test the feature with temporary fixtures for API success, validation errors, permission failures, edge cases, Arabic RTL, loading, empty and error states, and mobile layout. Clean up all temporary rows.",
+                  "Update FEATURE_MAP.md and MEMORY.md when routes, business rules, permissions, data constraints, UI conventions, or verification notes change.",
+                  "Commit only when requested, using git add for intended files and pnpm commit with a descriptive message; never bypass checks."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Manual and headless checks used for this project",
+                "items": [
+                  "SSR route crawl checks every public, admin, and customer page returns 200 in both locales with expected direction.",
+                  "Headless Chrome route crawl checks hydration, headings, navigation, console errors, and runtime exceptions across all routes.",
+                  "API smoke tests check read permissions, anonymous and customer rejections, and feature-specific mutation flows.",
+                  "Mobile 390px checks verify no horizontal overflow on representative long forms, Arabic pages, and cards."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reference",
+            "title": "Troubleshooting and where to look",
+            "blocks": [
+              {
+                "type": "table",
+                "title": "Common problem to code map",
+                "headers": ["Symptom or code", "Where to look"],
+                "rows": [
+                  [
+                    "BULK_INVALID_HEADER, BULK_MISSING_FIELDS, BULK_TOO_MANY_LINES",
+                    "Bulk operations guide and server/services/bulk-operations.ts."
+                  ],
+                  [
+                    "SEGMENTS_NO_RESERVE_CODES, SEGMENTS_REPLACEMENT_NOT_FOUND",
+                    "Verification and codes guide; server/services/segments.ts."
+                  ],
+                  [
+                    "CLAIMS_INSUFFICIENT_POINTS, CLAIMS_NOT_REVOKED, CLAIMS_ALREADY_CLAIMED",
+                    "Claims and invalidations guide; server/services/claims.ts."
+                  ],
+                  [
+                    "INVENTORY_EXPIRED, INVENTORY_NOT_AVAILABLE, SHOP_ITEMS_HAS_RECORDS",
+                    "Loyalty shop and inventory guide; server/services/shop.ts and admin-shop-items.ts."
+                  ],
+                  [
+                    "MEDIA_IN_USE, CATEGORIES_IN_USE, ROLES_IN_USE, USERS_HAS_RECORDS",
+                    "Catalogue and content or Users, roles and security guides."
+                  ],
+                  [
+                    "AUTH_FORBIDDEN, AUTH_OTP errors",
+                    "Users, roles and security guide; server/services/auth.ts and middleware."
+                  ]
+                ]
+              },
+              {
+                "type": "callout",
+                "tone": "warning",
+                "title": "Authoritative documentation",
+                "text": "Use this in-app documentation for understanding workflows and concepts. FEATURE_MAP.md is the authoritative business rule and UI standard source; README.md covers setup commands and environment; MEMORY.md records recent verification notes. The obsolete Architecture directory is removed and should not be used."
+              }
+            ]
+          }
+        ]
+      },
+      "site-control": {
+        "title": "Site control, announcements & service notices",
+        "summary": "How public site states (live, coming soon, maintenance), the service notice ribbon, public route and API gating, announcements, and the Site control admin category work.",
+        "sections": [
+          {
+            "id": "use-cases",
+            "title": "Business logic and use cases",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "Site control lets staff change what visitors see on the public website without deploying code. It stores a single site state, an independent service notice ribbon with localized messages, and keeps announcements in the same admin category."
+              },
+              {
+                "type": "list",
+                "title": "Typical use cases",
+                "items": [
+                  "Switch the public website to a coming soon page while keeping product verification online for QR codes.",
+                  "Put the entire public site, including product verification, under maintenance while staff continue administering the platform.",
+                  "Show a short localized service notice ribbon at the top of every page.",
+                  "Send localized in-app announcements to customers, staff, or everyone from the same Site control category."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "states-ribbon",
+            "title": "Site states, ribbon and gating rules",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "States and behavior",
+                "items": [
+                  "live (default): all public pages and APIs work normally. Visiting /coming-soon or /maintenance directly redirects home.",
+                  "coming_soon: public pages redirect to the localized /coming-soon page. The verification route /verify/[segmentId] stays available, along with its verification and claim APIs, so printed QR codes can still be checked.",
+                  "maintenance: every public route, including /verify/[segmentId], redirects to the localized /maintenance page with HTTP 503. All non-exempt public APIs also return 503.",
+                  "Staff administration (/admin routes), sign-in (/login), the site status API (/api/site/status), auth and session APIs, Nuxt internal icon APIs, admin APIs, notification APIs, and profile APIs remain available in every state.",
+                  "The coming soon page notes that product verification remains available; both status pages offer a staff sign-in link.",
+                  "If the public status request fails, page routing fails open rather than taking the site offline."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "Service notice ribbon",
+                "items": [
+                  "The ribbon is an independent toggle and works in every state, including coming soon and maintenance.",
+                  "When enabled and a message exists, the ribbon renders at the very top of the body across layouts and pages.",
+                  "Messages are stored per locale in site_setting_translations. The active locale message is shown, falling back to English.",
+                  "Enabling the ribbon or saving any message requires an English message; Arabic is optional. Each message is trimmed and limited to 500 characters.",
+                  "There is no auto-dismiss; the admin turns the ribbon off when the notice is no longer needed."
+                ]
+              },
+              {
+                "type": "table",
+                "title": "Route and API exemptions",
+                "headers": ["Surface", "Live", "Coming soon", "Maintenance"],
+                "rows": [
+                  [
+                    "Public content pages",
+                    "Allowed",
+                    "Redirect to /coming-soon",
+                    "Redirect to /maintenance (503)"
+                  ],
+                  [
+                    "Verification page /verify/[segmentId]",
+                    "Allowed",
+                    "Allowed",
+                    "Redirect to /maintenance (503)"
+                  ],
+                  [
+                    "Verification and claim APIs",
+                    "Allowed",
+                    "Allowed",
+                    "503 SITE_MAINTENANCE"
+                  ],
+                  [
+                    "Other public APIs (catalogue, shop, account)",
+                    "Allowed",
+                    "503 SITE_COMING_SOON",
+                    "503 SITE_MAINTENANCE"
+                  ],
+                  [
+                    "/login, /admin and admin/auth APIs",
+                    "Allowed",
+                    "Allowed",
+                    "Allowed"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "id": "admin-workflow",
+            "title": "Administrator workflow",
+            "blocks": [
+              {
+                "type": "steps",
+                "items": [
+                  "Open Dashboard → Site control → Site control (/admin/site-control).",
+                  "Choose the public state: Live, Coming soon, or Under maintenance. Read each state description before saving.",
+                  "Toggle Show service notice ribbon, enter the English message and optional Arabic message, then save.",
+                  "Confirm the state badge and ribbon badge update and the success toast appears.",
+                  "Use Announcements in the same Site control sidebar category to compose and send in-app announcements.",
+                  "Verify the public behavior in a signed-out window or another browser; staff administration stays accessible."
+                ]
+              },
+              {
+                "type": "callout",
+                "tone": "warning",
+                "title": "Before enabling maintenance",
+                "text": "Maintenance blocks all public pages including verification, and the maintenance page returns HTTP 503. Keep staff access to /login and /admin working, and turn the state back to Live once work is complete."
+              }
+            ]
+          },
+          {
+            "id": "permissions-errors",
+            "title": "Permissions, validation and errors",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Permissions",
+                "items": [
+                  "Viewing the site control page and GET /api/admin/site-control requires site_control_read.",
+                  "Saving state and ribbon settings with PUT /api/admin/site-control requires site_control_update.",
+                  "Announcements remain guarded by announcements_read to list and announcements_create to send.",
+                  "Root bypasses ordinary permission checks. Migration 0016 adds role columns site_control_read and site_control_update with false defaults and backfills them from announcements_read and announcements_create."
+                ]
+              },
+              {
+                "type": "table",
+                "title": "Errors and validation",
+                "headers": ["Situation", "Result"],
+                "rows": [
+                  ["Unauthenticated admin API request", "401 AUTH_REQUIRED"],
+                  [
+                    "Missing site or announcement permission",
+                    "403 AUTH_FORBIDDEN"
+                  ],
+                  ["Public API while coming soon", "503 SITE_COMING_SOON"],
+                  [
+                    "Public API while under maintenance",
+                    "503 SITE_MAINTENANCE"
+                  ],
+                  [
+                    "Invalid state value or invalid body",
+                    "400 validation error"
+                  ],
+                  [
+                    "Ribbon enabled or any message saved without English",
+                    "400 validation error (English ribbon message required)"
+                  ],
+                  [
+                    "Empty or overly long ribbon message",
+                    "400 validation error (max 500 characters)"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "id": "developer",
+            "title": "Developer reference",
+            "blocks": [
+              {
+                "type": "list",
+                "title": "Data model and services",
+                "items": [
+                  "Schema: server/db/schema/site-settings.ts defines site_state enum, singleton site_settings (id = 1, state, ribbon_enabled, updated_by, updated_at with singleton check), and site_setting_translations (unique setting + locale, ribbon_message).",
+                  "Role permissions: site_control_read and site_control_update in shared/permissions.ts and server/db/schema/roles.ts; migration server/db/migrations/0016_site_control.sql seeds the singleton row and backfills existing roles.",
+                  "Service: server/services/site-settings.ts exposes getSiteState, getPublicSiteStatus, getAdminSiteControl, and transactional updateSiteControl with per-locale replacement.",
+                  "Shared contracts: shared/types/site-control.ts and shared/validation/site-control.ts (siteStateSchema, updateSiteControlSchema, MAX_SITE_RIBBON_MESSAGE_LENGTH = 500)."
+                ]
+              },
+              {
+                "type": "list",
+                "title": "APIs, routing and UI files",
+                "items": [
+                  "Public API: GET /api/site/status?locale= returns the site state and ribbon fields (enabled and message) without auth.",
+                  "Admin APIs: GET and PUT /api/admin/site-control guarded by site_control_read and site_control_update.",
+                  "Page gating: app/middleware/site-control.global.ts fetches status through app/composables/useSiteStatus.ts and redirects public routes; app/layouts/status.vue and pages app/pages/coming-soon.vue and app/pages/maintenance.vue render status screens (maintenance sets HTTP 503).",
+                  "API gating: server/middleware/site-gate.ts returns 503 for gated /api routes with the exemption lists described above.",
+                  "UI: app/components/SiteRibbon.vue (rendered at the top of app/app.vue), app/components/AdminSiteControlForm.vue, app/pages/admin/site-control.vue, navigation group in app/composables/useAppNavigation.ts, and dashboard quick access in app/pages/admin/index.vue.",
+                  "Announcements remain in app/pages/admin/announcements and server/services/admin-announcements.ts; the Site control sidebar group contains both Site control and Announcements."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "about": {
+    "meta": {
+      "title": "About",
+      "description": "Learn how product verification, expert reviews, and loyalty rewards work together."
+    },
+    "hero": {
+      "eyebrow": "About the platform",
+      "title": "Authenticity you can check. Rewards you can use.",
+      "description": "Verify & Reward brings product authenticity, expert editorial reviews, and customer loyalty together in one multilingual experience for English and Arabic shoppers.",
+      "browseProducts": "Browse products",
+      "readReviews": "Read expert reviews"
+    },
+    "pillars": {
+      "title": "What the platform offers",
+      "description": "Everything you need to shop protected products with confidence.",
+      "items": {
+        "verify": {
+          "title": "Product verification",
+          "description": "Each protected product has a unique QR code and security code so you can confirm authenticity before use."
+        },
+        "reviews": {
+          "title": "Expert reviews",
+          "description": "Read detailed editorial reviews on products, categories, and related subjects before you choose."
+        },
+        "rewards": {
+          "title": "Loyalty rewards",
+          "description": "Earn points on authentic purchases and redeem them in the loyalty shop for rewards."
+        }
+      }
+    },
+    "how": {
+      "title": "How verification works",
+      "description": "Verification connects the product in your hands to the platform in three straightforward steps.",
+      "steps": {
+        "scan": {
+          "title": "Scan the QR code",
+          "description": "Open the QR code printed on the product to start verification."
+        },
+        "verify": {
+          "title": "Enter the security code",
+          "description": "Enter the six-character security code printed with the product to confirm it is authentic."
+        },
+        "claim": {
+          "title": "Claim and collect points",
+          "description": "Sign in with your phone to claim the product and add loyalty points to your account."
+        }
+      }
+    },
+    "contact": {
+      "title": "Questions or feedback?",
+      "description": "Our contact page is coming soon. You can explore the catalogue and expert reviews right now.",
+      "action": "Go to contact"
+    }
+  },
+  "footer": {
+    "tagline": "Product verification, expert reviews, and loyalty rewards in one place.",
+    "sitemapLabel": "Footer sitemap",
+    "columns": {
+      "explore": "Explore",
+      "company": "Company",
+      "account": "Customer account",
+      "staff": "Staff"
+    },
+    "links": {
+      "rewards": "My rewards",
+      "points": "Points history",
+      "dashboard": "Dashboard",
+      "docs": "Documentation"
+    },
+    "copyright": "© {year} {name}. All rights reserved."
+  },
+  "siteControl": {
+    "meta": {
+      "title": "Site control",
+      "description": "Manage public site availability, the service notice ribbon, and site-wide announcements."
+    },
+    "eyebrow": "Site settings",
+    "title": "Site control",
+    "description": "Control whether the public website is live, shows a coming soon page, or is under maintenance. You can also show a service notice ribbon at the top of every page.",
+    "ribbonLabel": "Service notice",
+    "sections": {
+      "state": {
+        "title": "Public site state",
+        "description": "Choose what visitors see on the public website. Staff administration and sign-in remain available."
+      },
+      "ribbon": {
+        "title": "Service notice ribbon",
+        "description": "Show a custom message bar at the very top of the page across the site."
+      }
+    },
+    "states": {
+      "live": {
+        "title": "Live",
+        "description": "The public website works normally and all public pages are available."
+      },
+      "coming_soon": {
+        "title": "Coming soon",
+        "description": "Public pages show the coming soon page. Product verification remains available so QR codes can still be checked."
+      },
+      "maintenance": {
+        "title": "Under maintenance",
+        "description": "All public routes, including product verification, show the maintenance page. Sign-in and staff administration stay available."
+      }
+    },
+    "status": {
+      "ribbonOn": "Ribbon on",
+      "ribbonOff": "Ribbon off"
+    },
+    "fields": {
+      "ribbonEnabled": "Show service notice ribbon",
+      "ribbonEnabledHint": "Display the ribbon at the top of the site while it is switched on.",
+      "ribbonMessageLabel": "Ribbon message ({locale})",
+      "ribbonMessagePlaceholder": "Write a short service notice…",
+      "ribbonHint": "Messages are shown in the visitor's language, falling back to English. English is required when the ribbon or any message is enabled. Up to {max} characters per language."
+    },
+    "form": {
+      "englishRequired": "Add an English ribbon message before enabling the ribbon or saving another language message.",
+      "messageTooLong": "The {locale} ribbon message must be {max} characters or fewer."
+    },
+    "actions": {
+      "save": "Save site control"
+    },
+    "readOnlyTitle": "Read-only access",
+    "readOnlyDescription": "You can view site control settings, but changing them requires the site_control_update permission.",
+    "updatedAt": "Last updated {date}",
+    "messages": {
+      "saved": "Site control settings saved."
+    },
+    "pages": {
+      "staffLogin": "Staff sign in",
+      "comingSoon": {
+        "metaTitle": "Coming soon",
+        "metaDescription": "The public website is coming soon.",
+        "eyebrow": "Coming soon",
+        "title": "We're getting ready to launch",
+        "description": "Our public website is being prepared. Please check back soon for the full catalogue, reviews, and rewards.",
+        "verificationTitle": "Product verification is still available",
+        "verificationDescription": "QR code and security code verification remains active while the site is being prepared."
+      },
+      "maintenance": {
+        "metaTitle": "Under maintenance",
+        "metaDescription": "The public website is temporarily under maintenance.",
+        "eyebrow": "Service maintenance",
+        "title": "We'll be back shortly",
+        "description": "The public website is temporarily unavailable while we complete scheduled maintenance. Please try again soon."
       }
     }
   }

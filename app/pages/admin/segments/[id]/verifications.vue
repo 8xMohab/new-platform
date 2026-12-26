@@ -1,18 +1,27 @@
 <script setup lang="ts">
+import type { AdminSegmentDetail } from '#shared/types/verification-admin'
+
 definePageMeta({
   requiredPermission: 'batches_read',
 })
 
 const route = useRoute()
-const { t, localeProperties } = useI18n()
-const localePath = useLocalePath()
+const { t, locale } = useI18n()
 
 const segmentId = computed(() => String(route.params.id ?? ''))
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
+const segmentRequest = useLazyFetch<AdminSegmentDetail>(
+  () => `/api/admin/segments/${encodeURIComponent(segmentId.value)}`,
+  { query: { locale } },
+)
+const { data: segment } = segmentRequest
+
+if (import.meta.server) {
+  await segmentRequest
+}
+
+const breadcrumbItems = useSegmentBreadcrumbs(segment, () =>
+  t('segments.pages.verificationsTitle'),
 )
 
 useSeoMeta({ title: () => t('segments.pages.verificationsTitle') })
@@ -20,15 +29,7 @@ useSeoMeta({ title: () => t('segments.pages.verificationsTitle') })
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath(`/admin/segments/${segmentId}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('segments.pages.backToSegment') }}
-    </UButton>
+    <AppBreadcrumbs :items="breadcrumbItems" />
 
     <div class="mt-6">
       <p class="text-sm font-medium text-primary">

@@ -38,8 +38,7 @@ interface TranslationDraft {
 type TranslationDrafts = Record<SupportedLocale, TranslationDraft>
 
 const route = useRoute()
-const { t, locale, localeProperties, d } = useI18n()
-const localePath = useLocalePath()
+const { t, locale, d } = useI18n()
 const toast = useToast()
 const getErrorMessage = useApiError()
 
@@ -82,12 +81,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 function createDrafts(): TranslationDrafts {
@@ -206,15 +199,12 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
 <template>
   <AppPageSkeleton v-if="pending && !product" variant="form" />
   <UContainer v-else-if="product" class="py-12">
-    <UButton
-      :to="localePath('/admin/products')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('products.management.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.products'), to: '/admin/products' },
+        { label: displayName },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

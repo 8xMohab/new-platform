@@ -28,6 +28,8 @@ export interface PublicShopItem {
   type: ShopItemType
   price: number
   stock: number | null
+  expiryEnabled: boolean
+  expiryDays: number
   available: boolean
   locale: SupportedLocale
 }
@@ -49,6 +51,8 @@ export interface AdminShopItem {
   status: ShopItemStatus
   price: number
   stock: number | null
+  expiryEnabled: boolean
+  expiryDays: number
   imageMediaId: string | null
   imageUrl: string | null
   imageAlt: string | null
@@ -62,6 +66,8 @@ export interface SaveShopItemPayload {
   status: ShopItemStatus
   price: number
   stock: number | null
+  expiryEnabled: boolean
+  expiryDays: number
   imageMediaId: string | null
   imageUrl: string | null
   translations: AdminShopItemTranslation[]

@@ -18,6 +18,11 @@ useSeoMeta({ title: () => t('claims.management.title') })
 
 <template>
   <UContainer class="py-12">
+    <AppBreadcrumbs
+      class="mb-6"
+      :items="[{ label: t('navigation.items.claims') }]"
+    />
+
     <p class="text-sm font-medium text-primary">
       {{ t('claims.management.eyebrow') }}
     </p>

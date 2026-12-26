@@ -13,7 +13,7 @@ interface AdminRoleDetail {
 }
 
 const route = useRoute()
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 const { user, isRoot } = usePermissions()
 const toast = useToast()
@@ -79,12 +79,6 @@ watch(
   { immediate: true },
 )
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 async function save() {
   if (saving.value) {
     return
@@ -138,15 +132,13 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !role" variant="form" />
   <UContainer v-else-if="role" class="py-12">
-    <UButton
-      :to="localePath(`/admin/roles/${roleId}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('roles.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.roles'), to: '/admin/roles' },
+        { label: role.label, to: '/admin/roles/' + role.id },
+        { label: t('roles.edit.title') },
+      ]"
+    />
 
     <div class="mt-6 max-w-4xl">
       <p class="text-sm font-medium text-primary">{{ t('roles.eyebrow') }}</p>

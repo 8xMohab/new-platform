@@ -71,6 +71,9 @@ const permissionColumns = {
   announcementsRead: boolean('announcements_read').notNull().default(false),
   announcementsCreate: boolean('announcements_create').notNull().default(false),
 
+  siteControlRead: boolean('site_control_read').notNull().default(false),
+  siteControlUpdate: boolean('site_control_update').notNull().default(false),
+
   mediaRead: boolean('media_read').notNull().default(false),
   mediaCreate: boolean('media_create').notNull().default(false),
   mediaUpdate: boolean('media_update').notNull().default(false),

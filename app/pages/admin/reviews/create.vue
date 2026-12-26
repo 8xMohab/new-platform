@@ -13,18 +13,12 @@ interface SaveReviewPayload {
   translations: AdminReviewTranslation[]
 }
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 const getErrorMessage = useApiError()
 
 const saving = ref(false)
 const errorMessage = ref<string | null>(null)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 async function save(payload: SaveReviewPayload) {
   if (saving.value) {
@@ -53,15 +47,12 @@ useSeoMeta({ title: () => t('reviews.create.title') })
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/admin/reviews')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('reviews.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.reviews'), to: '/admin/reviews' },
+        { label: t('reviews.create.title') },
+      ]"
+    />
 
     <div class="mt-6 max-w-4xl">
       <p class="text-sm font-medium text-primary">

@@ -106,6 +106,20 @@
       "when": 1798256988317,
       "tag": "0014_stale_captain_cross",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798258400272,
+      "tag": "0015_milky_daimon_hellstrom",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798326959351,
+      "tag": "0016_site_control",
+      "breakpoints": true
     }
   ]
 }

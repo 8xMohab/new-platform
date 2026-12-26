@@ -5,7 +5,7 @@ definePageMeta({
   requiredPermission: 'roles_create',
 })
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 const getErrorMessage = useApiError()
 
@@ -14,12 +14,6 @@ const level = ref('0')
 const permissions = ref<Permission[]>([])
 const saving = ref(false)
 const errorMessage = ref<string | null>(null)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 async function submit() {
   const parsedLevel = Number(level.value)
@@ -60,15 +54,12 @@ useSeoMeta({ title: () => t('roles.create.title') })
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/admin/roles')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('roles.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.roles'), to: '/admin/roles' },
+        { label: t('roles.create.title') },
+      ]"
+    />
 
     <div class="mt-6 max-w-4xl">
       <h1 class="text-2xl font-bold tracking-tight">

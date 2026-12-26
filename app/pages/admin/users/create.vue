@@ -9,7 +9,7 @@ interface AdminRoleOption {
   level: number
 }
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 const { user, isRoot, can } = usePermissions()
 const getErrorMessage = useApiError()
@@ -44,12 +44,6 @@ const jobTitle = ref('')
 const roleId = ref(NO_ROLE)
 const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 async function submit() {
   if (submitting.value) {
@@ -94,15 +88,12 @@ useSeoMeta({ title: () => t('users.create.title') })
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/admin/users')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('users.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.users'), to: '/admin/users' },
+        { label: t('users.create.title') },
+      ]"
+    />
 
     <UCard class="mx-auto mt-6 max-w-xl" :ui="{ body: 'sm:p-8' }">
       <p class="text-sm font-medium text-primary">{{ t('users.eyebrow') }}</p>

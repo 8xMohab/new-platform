@@ -6,7 +6,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, d, locale, localeProperties } = useI18n()
+const { t, d, locale } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const toast = useToast()
@@ -41,12 +41,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const statusItems = computed(() =>
@@ -119,15 +113,16 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !item" variant="form" />
   <UContainer v-else-if="item" class="py-12">
-    <UButton
-      :to="localePath('/admin/shop/inventory')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('adminShop.inventory.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('adminShop.title'), to: '/admin/shop' },
+        {
+          label: t('navigation.items.shopInventory'),
+          to: '/admin/shop/inventory',
+        },
+        { label: item.itemName || t('adminShop.inventoryDetail.title') },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

@@ -2,7 +2,7 @@
 import type { PublicShopItemDetail } from '#shared/types/shop'
 
 const route = useRoute()
-const { t, n, locale, localeProperties } = useI18n()
+const { t, n, locale } = useI18n()
 const localePath = useLocalePath()
 const { user } = usePermissions()
 
@@ -37,12 +37,6 @@ watch(
   { immediate: true },
 )
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 const isStaff = computed(() => Boolean(user.value?.staff))
 
 const stockText = computed(() => {
@@ -70,15 +64,12 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !item" variant="detail" />
   <UContainer v-else-if="item" class="py-12">
-    <UButton
-      :to="localePath('/shop')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('shop.actions.backToShop') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.shop'), to: '/shop' },
+        { label: item.name },
+      ]"
+    />
 
     <div
       class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]"
@@ -123,6 +114,17 @@ useSeoMeta({
           <p class="text-sm text-muted">{{ t('shop.detail.priceLabel') }}</p>
           <p class="mt-1 text-3xl font-bold text-primary">
             {{ t('shop.detail.priceValue', { points: n(item.price) }) }}
+          </p>
+          <p
+            v-if="item.expiryEnabled"
+            class="mt-2 flex items-center gap-2 text-sm text-muted"
+          >
+            <UIcon name="i-lucide-calendar-clock" class="size-4 shrink-0" />
+            {{
+              t('shop.detail.expiryNote', {
+                days: n(item.expiryDays),
+              })
+            }}
           </p>
 
           <UAlert

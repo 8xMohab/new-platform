@@ -57,14 +57,7 @@ watch(loggedIn, () => {
           <slot />
         </main>
 
-        <footer class="border-t border-default">
-          <UContainer
-            class="flex flex-wrap items-center justify-between gap-2 py-6 text-sm text-muted"
-          >
-            <span>{{ t('app.name') }}</span>
-            <span>{{ t('footer.foundation') }}</span>
-          </UContainer>
-        </footer>
+        <AppFooter />
       </div>
     </div>
 
@@ -94,13 +87,6 @@ watch(loggedIn, () => {
       <slot />
     </main>
 
-    <footer class="border-t border-default">
-      <UContainer
-        class="flex flex-wrap items-center justify-between gap-2 py-6 text-sm text-muted"
-      >
-        <span>{{ t('app.name') }}</span>
-        <span>{{ t('footer.foundation') }}</span>
-      </UContainer>
-    </footer>
+    <AppFooter />
   </div>
 </template>

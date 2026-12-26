@@ -46,14 +46,21 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const getErrorMessage = useApiError()
 
+const optionsRequest = useLazyFetch<AdminReviewOptions>(
+  '/api/admin/reviews/options',
+  {
+    query: { locale },
+  },
+)
 const {
   data: options,
-  pending: optionsPending,
   error: optionsError,
   refresh: refreshOptions,
-} = useLazyFetch<AdminReviewOptions>('/api/admin/reviews/options', {
-  query: { locale },
-})
+} = optionsRequest
+
+if (import.meta.server) {
+  await optionsRequest
+}
 
 function createDrafts(): TranslationDrafts {
   return Object.fromEntries(
@@ -273,51 +280,35 @@ function handleSubmit() {
           </Suspense>
         </UFormField>
 
-        <template v-if="optionsPending">
-          <div
-            class="space-y-2 sm:col-span-2"
-            role="status"
-            :aria-label="t('common.loading')"
-            aria-busy="true"
-          >
-            <USkeleton class="h-4 w-24 rounded-md" />
-            <USkeleton class="h-10 w-full rounded-md" />
-          </div>
-        </template>
-        <template v-else>
-          <UFormField
-            :label="t('reviews.fields.categories')"
-            name="categoryIds"
-          >
-            <USelectMenu
-              v-model="categoryIds"
-              :items="categoryItems"
-              value-key="value"
-              multiple
-              class="w-full"
-              :placeholder="t('reviews.fields.categoriesPlaceholder')"
-              :search-input="{
-                placeholder: t('reviews.fields.categoriesSearch'),
-              }"
-              data-testid="review-categories"
-            />
-          </UFormField>
+        <UFormField :label="t('reviews.fields.categories')" name="categoryIds">
+          <USelectMenu
+            v-model="categoryIds"
+            :items="categoryItems"
+            value-key="value"
+            multiple
+            class="w-full"
+            :placeholder="t('reviews.fields.categoriesPlaceholder')"
+            :search-input="{
+              placeholder: t('reviews.fields.categoriesSearch'),
+            }"
+            data-testid="review-categories"
+          />
+        </UFormField>
 
-          <UFormField :label="t('reviews.fields.products')" name="productIds">
-            <USelectMenu
-              v-model="productIds"
-              :items="productItems"
-              value-key="value"
-              multiple
-              class="w-full"
-              :placeholder="t('reviews.fields.productsPlaceholder')"
-              :search-input="{
-                placeholder: t('reviews.fields.productsSearch'),
-              }"
-              data-testid="review-products"
-            />
-          </UFormField>
-        </template>
+        <UFormField :label="t('reviews.fields.products')" name="productIds">
+          <USelectMenu
+            v-model="productIds"
+            :items="productItems"
+            value-key="value"
+            multiple
+            class="w-full"
+            :placeholder="t('reviews.fields.productsPlaceholder')"
+            :search-input="{
+              placeholder: t('reviews.fields.productsSearch'),
+            }"
+            data-testid="review-products"
+          />
+        </UFormField>
       </div>
     </UCard>
 

@@ -35,7 +35,7 @@ interface AdminRoleOption {
 }
 
 const route = useRoute()
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 const { user: currentUser, isRoot, can } = usePermissions()
 const toast = useToast()
@@ -164,12 +164,6 @@ watch(
   { immediate: true },
 )
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 async function save() {
   if (saving.value || !hasEditableFields.value) {
     return
@@ -257,15 +251,20 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !targetUser" variant="form" />
   <UContainer v-else-if="targetUser" class="py-12">
-    <UButton
-      :to="localePath(`/admin/users/${targetUser.id}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('users.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.users'), to: '/admin/users' },
+        {
+          label:
+            targetUser.fullName ||
+            targetUser.email ||
+            targetUser.phone ||
+            t('navigation.user'),
+          to: '/admin/users/' + targetUser.id,
+        },
+        { label: t('users.edit.title') },
+      ]"
+    />
 
     <div class="mt-6 max-w-3xl">
       <p class="text-sm font-medium text-primary">{{ t('users.eyebrow') }}</p>

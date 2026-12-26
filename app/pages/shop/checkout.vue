@@ -17,14 +17,14 @@ interface RedeemResponse {
   inventory: {
     id: string
     status: string
-    redemptionCode: string
+    expiresAt: string | null
   }
   remainingPoints: number
   user: AuthUser
 }
 
 const route = useRoute()
-const { t, n, locale, localeProperties } = useI18n()
+const { t, n, locale } = useI18n()
 const localePath = useLocalePath()
 const toast = useToast()
 const { user } = usePermissions()
@@ -46,12 +46,6 @@ const {
     query: { locale },
     immediate: Boolean(itemId.value),
   },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const isStaff = computed(() => Boolean(user.value?.staff))
@@ -106,15 +100,12 @@ useSeoMeta({
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/shop')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('shop.actions.backToShop') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.shop'), to: '/shop' },
+        { label: t('shop.checkout.title') },
+      ]"
+    />
 
     <div class="mt-6">
       <p class="text-sm font-medium text-primary">
@@ -138,25 +129,13 @@ useSeoMeta({
         variant="soft"
         icon="i-lucide-party-popper"
         :title="t('shop.checkout.success')"
-        :description="
-          t('shop.checkout.successWithCode', {
-            code: redeemed.inventory.redemptionCode,
-          })
-        "
+        :description="t('shop.checkout.successInventory')"
       />
 
       <dl class="grid gap-4 sm:grid-cols-2">
         <div>
           <dt class="text-xs text-muted">{{ t('shop.orders.orderLabel') }}</dt>
           <dd class="mt-1 font-mono text-xs">{{ redeemed.order.id }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted">
-            {{ t('shop.inventory.redemptionCode') }}
-          </dt>
-          <dd class="mt-1 font-mono font-semibold" dir="ltr">
-            {{ redeemed.inventory.redemptionCode }}
-          </dd>
         </div>
         <div>
           <dt class="text-xs text-muted">
@@ -293,6 +272,17 @@ useSeoMeta({
             </dd>
           </div>
         </dl>
+        <p
+          v-if="item.expiryEnabled"
+          class="flex items-center gap-2 text-xs leading-5 text-muted"
+        >
+          <UIcon name="i-lucide-calendar-clock" class="size-4 shrink-0" />
+          {{
+            t('shop.detail.expiryNote', {
+              days: n(item.expiryDays),
+            })
+          }}
+        </p>
 
         <UAlert
           v-if="isStaff"

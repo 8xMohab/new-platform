@@ -16,7 +16,7 @@ interface SaveCategoryPayload {
 }
 
 const route = useRoute()
-const { t, locale, localeProperties } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const toast = useToast()
 const getErrorMessage = useApiError()
@@ -63,12 +63,6 @@ const displayName = computed(() => {
   )
 })
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 const saving = ref(false)
 const errorMessage = ref<string | null>(null)
 
@@ -109,15 +103,13 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !category" variant="form" />
   <UContainer v-else-if="category" class="py-12">
-    <UButton
-      :to="localePath(`/admin/categories/${category.id}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('categories.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.categories'), to: '/admin/categories' },
+        { label: displayName, to: '/admin/categories/' + category.id },
+        { label: t('categories.actions.edit') },
+      ]"
+    />
 
     <div class="mt-6 max-w-4xl">
       <p class="text-sm font-medium text-primary">

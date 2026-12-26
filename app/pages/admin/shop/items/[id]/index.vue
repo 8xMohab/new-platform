@@ -7,7 +7,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, d, n, locale, localeProperties } = useI18n()
+const { t, d, n, locale } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const toast = useToast()
@@ -41,12 +41,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const displayName = computed(
@@ -143,15 +137,13 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !item" variant="detail" />
   <UContainer v-else-if="item" class="py-12">
-    <UButton
-      :to="localePath('/admin/shop/items')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('adminShop.navigation.backToItems') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('adminShop.title'), to: '/admin/shop' },
+        { label: t('navigation.items.shopItems'), to: '/admin/shop/items' },
+        { label: displayName },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">
@@ -254,6 +246,20 @@ useSeoMeta({
             <dt class="text-xs text-muted">{{ t('adminShop.detail.type') }}</dt>
             <dd class="mt-1 font-medium">
               {{ t(`shop.itemTypes.${item.type}`) }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted">
+              {{ t('adminShop.detail.expiry') }}
+            </dt>
+            <dd class="mt-1 font-medium">
+              {{
+                item.expiryEnabled
+                  ? t('adminShop.detail.expiryDays', {
+                      days: n(item.expiryDays),
+                    })
+                  : t('adminShop.detail.expiryDisabled')
+              }}
             </dd>
           </div>
           <div>

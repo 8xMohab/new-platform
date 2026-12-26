@@ -11,7 +11,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, d, locale, localeProperties } = useI18n()
+const { t, d, locale } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const toast = useToast()
@@ -68,12 +68,6 @@ const publicSlug = computed(() => {
     pickTranslation(category.value.translations, locale.value)?.slug ?? null
   )
 })
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 function translationFor(
   code: SupportedLocale,
@@ -162,15 +156,12 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !category" variant="detail" />
   <UContainer v-else-if="category" class="py-12">
-    <UButton
-      :to="localePath('/admin/categories')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('categories.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.categories'), to: '/admin/categories' },
+        { label: displayName },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

@@ -11,7 +11,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, d, n, locale, localeProperties } = useI18n()
+const { t, d, n, locale } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const toast = useToast()
@@ -46,12 +46,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const canManageCodes = computed(() => can('tokens_revoke'))
@@ -180,6 +174,10 @@ function displayUser(
   return user?.fullName || user?.email || t('segments.codes.unknownUser')
 }
 
+const breadcrumbItems = useSegmentBreadcrumbs(segment, () =>
+  t('segments.codes.title'),
+)
+
 useSeoMeta({
   title: () =>
     segment.value?.product
@@ -191,15 +189,7 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !segment" variant="detail" />
   <UContainer v-else-if="segment" class="py-12">
-    <UButton
-      :to="localePath(`/admin/items/${segment.itemId}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('segments.pages.backToItem') }}
-    </UButton>
+    <AppBreadcrumbs :items="breadcrumbItems" />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

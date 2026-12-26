@@ -58,15 +58,25 @@ const groups = computed<DashboardGroup[]>(() => {
     can('reviews_read')
       ? { key: 'reviews', to: '/admin/reviews', icon: 'i-lucide-newspaper' }
       : null,
+    can('media_read')
+      ? { key: 'media', to: '/admin/media', icon: 'i-lucide-images' }
+      : null,
+  ])
+
+  add('site', [
+    can('site_control_read')
+      ? {
+          key: 'siteControl',
+          to: '/admin/site-control',
+          icon: 'i-lucide-construction',
+        }
+      : null,
     can('announcements_read')
       ? {
           key: 'announcements',
           to: '/admin/announcements',
           icon: 'i-lucide-megaphone',
         }
-      : null,
-    can('media_read')
-      ? { key: 'media', to: '/admin/media', icon: 'i-lucide-images' }
       : null,
   ])
 

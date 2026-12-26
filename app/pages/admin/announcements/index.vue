@@ -34,6 +34,11 @@ useSeoMeta({ title: () => t('announcements.management.title') })
 
 <template>
   <UContainer class="py-12">
+    <AppBreadcrumbs
+      class="mb-6"
+      :items="[{ label: t('navigation.items.announcements') }]"
+    />
+
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <p class="text-sm font-medium text-primary">

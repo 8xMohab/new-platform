@@ -7,6 +7,7 @@ export const MAX_SHOP_ITEM_DESCRIPTION_LENGTH = 10_000
 export const MAX_SHOP_INSTRUCTIONS_LENGTH = 20_000
 export const MAX_SHOP_ORDER_DESCRIPTION_LENGTH = 500
 export const PUBLIC_SHOP_ITEMS_LIMIT = 200
+export const MAX_SHOP_ITEM_EXPIRY_DAYS = 36_500
 
 export const shopItemTypeSchema = z.enum([
   'coupon',
@@ -98,15 +99,32 @@ const shopItemTranslationsSchema = z
     }
   })
 
-export const createShopItemSchema = z.object({
-  type: shopItemTypeSchema,
-  price: z.number().int().min(0).max(1_000_000_000),
-  stock: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
-  status: shopItemStatusSchema.optional(),
-  imageMediaId: z.uuid().nullable().optional(),
-  imageUrl: legacyImageUrlSchema,
-  translations: shopItemTranslationsSchema,
-})
+export const createShopItemSchema = z
+  .object({
+    type: shopItemTypeSchema,
+    price: z.number().int().min(0).max(1_000_000_000),
+    stock: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
+    expiryEnabled: z.boolean().optional(),
+    expiryDays: z
+      .number()
+      .int()
+      .min(0)
+      .max(MAX_SHOP_ITEM_EXPIRY_DAYS)
+      .optional(),
+    status: shopItemStatusSchema.optional(),
+    imageMediaId: z.uuid().nullable().optional(),
+    imageUrl: legacyImageUrlSchema,
+    translations: shopItemTranslationsSchema,
+  })
+  .superRefine((value, context) => {
+    if ((value.expiryEnabled ?? false) && (value.expiryDays ?? 0) < 1) {
+      context.addIssue({
+        code: 'custom',
+        path: ['expiryDays'],
+        message: 'Expiry duration must be at least one day when enabled.',
+      })
+    }
+  })
 
 export const updateShopItemSchema = createShopItemSchema
 

@@ -42,14 +42,21 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const getErrorMessage = useApiError()
 
+const optionsRequest = useLazyFetch<AdminCategoryOptions>(
+  '/api/admin/categories/options',
+  {
+    query: { locale },
+  },
+)
 const {
   data: options,
-  pending: optionsPending,
   error: optionsError,
   refresh: refreshOptions,
-} = useLazyFetch<AdminCategoryOptions>('/api/admin/categories/options', {
-  query: { locale },
-})
+} = optionsRequest
+
+if (import.meta.server) {
+  await optionsRequest
+}
 
 function createDrafts(): TranslationDrafts {
   return Object.fromEntries(
@@ -288,23 +295,7 @@ function handleSubmit() {
         </div>
       </template>
 
-      <div
-        v-if="optionsPending"
-        class="grid gap-5 sm:grid-cols-2"
-        role="status"
-        :aria-label="t('common.loading')"
-        aria-busy="true"
-      >
-        <div class="space-y-2">
-          <USkeleton class="h-4 w-24 rounded-md" />
-          <USkeleton class="h-10 w-full rounded-md" />
-        </div>
-        <div class="space-y-2">
-          <USkeleton class="h-4 w-24 rounded-md" />
-          <USkeleton class="h-10 w-full rounded-md" />
-        </div>
-      </div>
-      <div v-else class="grid gap-5 sm:grid-cols-2">
+      <div class="grid gap-5 sm:grid-cols-2">
         <UFormField :label="t('categories.fields.products')" name="productIds">
           <USelectMenu
             v-model="productIds"

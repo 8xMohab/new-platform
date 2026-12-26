@@ -2,7 +2,7 @@
 import type { PublicCategoryDetail } from '#shared/types/categories'
 
 const route = useRoute()
-const { t, d, locale, localeProperties } = useI18n()
+const { t, d, locale } = useI18n()
 const localePath = useLocalePath()
 
 const slug = computed(() => String(route.params.slug ?? ''))
@@ -37,12 +37,6 @@ watch(
   { immediate: true },
 )
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 useSeoMeta({
   title: () => category.value?.name ?? t('categories.meta.title'),
   description: () =>
@@ -53,15 +47,12 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !category" variant="detail" />
   <UContainer v-else-if="category" class="py-12 sm:py-16">
-    <UButton
-      :to="localePath('/products')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('categories.detail.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.products'), to: '/products' },
+        { label: category.name },
+      ]"
+    />
 
     <div>
       <header class="mt-6 max-w-3xl">

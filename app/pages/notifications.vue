@@ -132,6 +132,11 @@ useSeoMeta({
 
 <template>
   <UContainer class="py-12 sm:py-16">
+    <AppBreadcrumbs
+      class="mb-6"
+      :items="[{ label: t('notifications.title') }]"
+    />
+
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="text-sm font-medium text-primary">

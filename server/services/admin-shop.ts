@@ -31,6 +31,7 @@ import {
 import { localized } from '../utils/localized'
 import { buildMediaUrl } from '../utils/r2'
 import { createNotification } from './notifications'
+import { expireOverdueInventory } from './shop'
 
 function resolveImage(
   mediaKey: string | null | undefined,
@@ -56,6 +57,7 @@ function customerSummary(row: {
 }
 
 export async function getAdminShopOverview(): Promise<AdminShopOverview> {
+  await expireOverdueInventory()
   const db = getDb()
 
   const [
@@ -134,6 +136,7 @@ async function queryAdminOrders(
   locale: SupportedLocale,
   orderId?: string,
 ): Promise<AdminShopOrder[]> {
+  await expireOverdueInventory()
   const active = alias(shopItemTranslations, 'admin_order_item_active')
   const fallback = alias(shopItemTranslations, 'admin_order_item_fallback')
 
@@ -337,6 +340,7 @@ async function queryAdminInventory(
   locale: SupportedLocale,
   inventoryId?: string,
 ): Promise<AdminInventoryItem[]> {
+  await expireOverdueInventory()
   const active = alias(shopItemTranslations, 'admin_inventory_active')
   const fallback = alias(shopItemTranslations, 'admin_inventory_fallback')
 

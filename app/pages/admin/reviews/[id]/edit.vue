@@ -15,7 +15,7 @@ interface SaveReviewPayload {
 }
 
 const route = useRoute()
-const { t, locale, localeProperties } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const toast = useToast()
 const getErrorMessage = useApiError()
@@ -62,12 +62,6 @@ const displayTitle = computed(() => {
   )
 })
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 const saving = ref(false)
 const errorMessage = ref<string | null>(null)
 
@@ -108,15 +102,13 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !review" variant="form" />
   <UContainer v-else-if="review" class="py-12">
-    <UButton
-      :to="localePath(`/admin/reviews/${review.id}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('reviews.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.reviews'), to: '/admin/reviews' },
+        { label: displayTitle, to: '/admin/reviews/' + review.id },
+        { label: t('reviews.edit.title') },
+      ]"
+    />
 
     <div class="mt-6 max-w-4xl">
       <p class="text-sm font-medium text-primary">

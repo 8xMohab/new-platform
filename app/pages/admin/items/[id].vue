@@ -4,7 +4,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, locale, localeProperties, d, n } = useI18n()
+const { t, locale, d, n } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const getErrorMessage = useApiError()
@@ -40,12 +40,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const canManageSegments = computed(() => can('tokens_revoke'))
@@ -203,15 +197,13 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !item" variant="detail" />
   <UContainer v-else-if="item" class="py-12">
-    <UButton
-      :to="localePath(`/admin/batches/${item.batch.id}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('items.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.batches'), to: '/admin/batches' },
+        { label: item.batch.label, to: '/admin/batches/' + item.batch.id },
+        { label: item.product?.name ?? t('items.meta.title') },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

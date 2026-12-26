@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   integer,
   pgEnum,
@@ -64,6 +65,8 @@ export const shopItems = pgTable(
     type: shopItemTypeEnum('type').notNull(),
     stock: integer('stock'),
     price: integer('price').notNull(),
+    expiryEnabled: boolean('expiry_enabled').notNull().default(false),
+    expiryDays: integer('expiry_days').notNull().default(0),
     status: shopItemStatusEnum('status').notNull().default('active'),
   },
   (table) => [
@@ -71,6 +74,11 @@ export const shopItems = pgTable(
     check(
       'shop_items_stock_check',
       sql`${table.stock} IS NULL OR ${table.stock} >= 0`,
+    ),
+    check('shop_items_expiry_days_check', sql`${table.expiryDays} >= 0`),
+    check(
+      'shop_items_expiry_enabled_days_check',
+      sql`NOT ${table.expiryEnabled} OR ${table.expiryDays} > 0`,
     ),
   ],
 )

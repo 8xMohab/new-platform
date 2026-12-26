@@ -1,0 +1,51 @@
+import { getSiteState } from '../services/site-settings'
+import { throwApiError } from '../utils/api-error'
+
+const exemptExactPaths = new Set([
+  '/api/site/status',
+  '/api/admin',
+  '/api/auth',
+  '/api/_auth',
+  '/api/_nuxt_icon',
+  '/api/notifications',
+  '/api/profile',
+])
+
+const exemptPathPrefixes = [
+  '/api/admin/',
+  '/api/auth/',
+  '/api/_auth/',
+  '/api/_nuxt_icon/',
+  '/api/notifications/',
+  '/api/profile/',
+]
+
+function isExemptApiPath(path: string): boolean {
+  return (
+    exemptExactPaths.has(path) ||
+    exemptPathPrefixes.some((prefix) => path.startsWith(prefix))
+  )
+}
+
+function isVerificationApiPath(path: string): boolean {
+  return path.startsWith('/api/verify/') || path.startsWith('/api/claims/')
+}
+
+export default defineEventHandler(async (event) => {
+  const rawPath = (event.path ?? '/').split('?')[0] ?? '/'
+  const path = rawPath.replace(/\/+$/, '') || '/'
+
+  if (!path.startsWith('/api/') || isExemptApiPath(path)) {
+    return
+  }
+
+  const state = await getSiteState()
+
+  if (state === 'maintenance') {
+    throwApiError(503, 'SITE_MAINTENANCE')
+  }
+
+  if (state === 'coming_soon' && !isVerificationApiPath(path)) {
+    throwApiError(503, 'SITE_COMING_SOON')
+  }
+})

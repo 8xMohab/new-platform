@@ -6,7 +6,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, d, n, locale, localeProperties } = useI18n()
+const { t, d, n, locale } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const toast = useToast()
@@ -41,12 +41,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 function statusColor(
@@ -123,15 +117,13 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !order" variant="detail" />
   <UContainer v-else-if="order" class="py-12">
-    <UButton
-      :to="localePath('/admin/shop/orders')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('adminShop.orders.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('adminShop.title'), to: '/admin/shop' },
+        { label: t('navigation.items.shopOrders'), to: '/admin/shop/orders' },
+        { label: t('adminShop.orders.orderId', { id: order.id.slice(0, 8) }) },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

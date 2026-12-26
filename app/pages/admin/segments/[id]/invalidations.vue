@@ -7,8 +7,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, locale, localeProperties, n } = useI18n()
-const localePath = useLocalePath()
+const { t, locale, n } = useI18n()
 const { can } = usePermissions()
 const toast = useToast()
 const getErrorMessage = useApiError()
@@ -50,12 +49,6 @@ watch(
 )
 
 const refreshTick = ref(0)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 const canManage = computed(() => can('tokens_revoke'))
 
@@ -168,21 +161,17 @@ async function confirmDeactivate() {
   }
 }
 
+const breadcrumbItems = useSegmentBreadcrumbs(segment, () =>
+  t('segments.pages.invalidationsTitle'),
+)
+
 useSeoMeta({ title: () => t('segments.pages.invalidationsTitle') })
 </script>
 
 <template>
   <AppPageSkeleton v-if="pending && !segment" variant="detail" />
   <UContainer v-else-if="segment" class="py-12">
-    <UButton
-      :to="localePath(`/admin/segments/${segment.id}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('segments.pages.backToSegment') }}
-    </UButton>
+    <AppBreadcrumbs :items="breadcrumbItems" />
 
     <div class="mt-6">
       <p class="text-sm font-medium text-primary">

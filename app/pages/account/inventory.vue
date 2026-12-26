@@ -5,7 +5,7 @@ definePageMeta({
   middleware: 'auth',
 })
 
-const { t, d, locale, localeProperties } = useI18n()
+const { t, d, locale } = useI18n()
 const localePath = useLocalePath()
 const toast = useToast()
 const getErrorMessage = useApiError()
@@ -19,12 +19,6 @@ const {
   query: { locale },
 })
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 function statusColor(
   status: InventoryStatus,
 ): 'success' | 'primary' | 'warning' | 'neutral' {
@@ -32,11 +26,21 @@ function statusColor(
     return 'success'
   }
 
+  if (status === 'expired') {
+    return 'warning'
+  }
+
   return status === 'redeemed' ? 'primary' : 'neutral'
 }
 
 const redeemingId = ref<string | null>(null)
 const actionError = ref<string | null>(null)
+const revealOpen = ref(false)
+const redeemReveal = ref<{
+  itemName: string
+  code: string
+  instructions: string | null
+} | null>(null)
 
 async function redeemItem(item: CustomerInventoryItem) {
   if (redeemingId.value) {
@@ -47,13 +51,21 @@ async function redeemItem(item: CustomerInventoryItem) {
   actionError.value = null
 
   try {
-    await $fetch(
-      `/api/account/inventory/${encodeURIComponent(item.id)}/redeem`,
-      {
-        method: 'POST',
-      },
-    )
+    const result = await $fetch<{
+      id: string
+      status: 'redeemed'
+      redemptionCode: string
+      redeemedAt: string
+    }>(`/api/account/inventory/${encodeURIComponent(item.id)}/redeem`, {
+      method: 'POST',
+    })
     await refresh()
+    redeemReveal.value = {
+      itemName: item.itemName,
+      code: result.redemptionCode,
+      instructions: item.redemptionInstructions,
+    }
+    revealOpen.value = true
     toast.add({
       title: t('shop.inventory.redeemSuccess'),
       color: 'success',
@@ -66,20 +78,29 @@ async function redeemItem(item: CustomerInventoryItem) {
   }
 }
 
+async function copySecret() {
+  if (!redeemReveal.value?.code) {
+    return
+  }
+
+  try {
+    await navigator.clipboard.writeText(redeemReveal.value.code)
+    toast.add({
+      title: t('shop.inventory.codeCopied'),
+      color: 'success',
+      icon: 'i-lucide-copy',
+    })
+  } catch {
+    // Clipboard access can be unavailable in insecure contexts.
+  }
+}
+
 useSeoMeta({ title: () => t('shop.inventory.metaTitle') })
 </script>
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/account')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('shop.actions.backToAccount') }}
-    </UButton>
+    <AppBreadcrumbs :items="[{ label: t('shop.inventory.title') }]" />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div>
@@ -211,14 +232,32 @@ useSeoMeta({ title: () => t('shop.inventory.metaTitle') })
             </div>
 
             <div
-              v-if="item.redemptionCode"
-              class="mt-3 rounded-lg border border-default bg-elevated/40 px-3 py-2"
+              v-if="item.status === 'redeemed' && item.redemptionCode"
+              class="mt-3 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2"
             >
               <p class="text-xs text-muted">
                 {{ t('shop.inventory.redemptionCode') }}
               </p>
-              <p class="mt-1 font-mono font-semibold" dir="ltr">
+              <p
+                class="mt-1 font-mono font-semibold tracking-wider text-highlighted"
+                dir="ltr"
+                :data-testid="`inventory-code-${item.id}`"
+              >
                 {{ item.redemptionCode }}
+              </p>
+            </div>
+            <div
+              v-else-if="item.status === 'available'"
+              class="mt-3 rounded-lg border border-dashed border-default bg-elevated/40 px-3 py-2"
+            >
+              <p class="text-xs text-muted">
+                {{ t('shop.inventory.secretLabel') }}
+              </p>
+              <p class="mt-1 font-mono text-lg tracking-[0.35em] text-muted">
+                ••••••
+              </p>
+              <p class="mt-1 text-xs text-muted">
+                {{ t('shop.inventory.secretHidden') }}
               </p>
             </div>
 
@@ -247,5 +286,62 @@ useSeoMeta({ title: () => t('shop.inventory.metaTitle') })
         </div>
       </li>
     </ul>
+
+    <UModal
+      v-model:open="revealOpen"
+      :title="t('shop.inventory.redeemSuccessTitle')"
+      :description="t('shop.inventory.redeemSuccessDescription')"
+    >
+      <template #body>
+        <div v-if="redeemReveal" class="space-y-4">
+          <div
+            class="rounded-lg border border-dashed border-primary/50 bg-primary/5 p-4 text-center"
+          >
+            <p class="text-xs font-medium text-muted">
+              {{ t('shop.inventory.redemptionCode') }} ·
+              {{ redeemReveal.itemName }}
+            </p>
+            <p
+              class="mt-3 font-mono text-2xl font-bold tracking-widest break-all text-primary"
+              dir="ltr"
+              data-testid="inventory-revealed-secret"
+            >
+              {{ redeemReveal.code }}
+            </p>
+            <UButton
+              class="mt-3"
+              size="sm"
+              color="neutral"
+              variant="soft"
+              icon="i-lucide-copy"
+              data-testid="inventory-copy-secret"
+              @click="copySecret"
+            >
+              {{ t('shop.inventory.copyCode') }}
+            </UButton>
+          </div>
+
+          <div v-if="redeemReveal.instructions">
+            <p class="text-xs font-medium text-muted">
+              {{ t('shop.inventory.instructionsTitle') }}
+            </p>
+            <p class="mt-1 whitespace-pre-line text-sm leading-6">
+              {{ redeemReveal.instructions }}
+            </p>
+          </div>
+
+          <div class="flex justify-end">
+            <UButton
+              color="neutral"
+              variant="soft"
+              data-testid="inventory-reveal-close"
+              @click="revealOpen = false"
+            >
+              {{ t('common.close') }}
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </UModal>
   </UContainer>
 </template>

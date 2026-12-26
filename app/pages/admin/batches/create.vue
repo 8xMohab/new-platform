@@ -3,7 +3,7 @@ definePageMeta({
   requiredPermission: 'batches_create',
 })
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 const getErrorMessage = useApiError()
 
@@ -11,12 +11,6 @@ const label = ref('')
 const batchNumber = ref('')
 const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 async function submit() {
   const number = Number(batchNumber.value)
@@ -49,15 +43,12 @@ useSeoMeta({ title: () => t('batches.create.title') })
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/admin/batches')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('batches.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.batches'), to: '/admin/batches' },
+        { label: t('batches.create.title') },
+      ]"
+    />
 
     <UCard class="mx-auto mt-6 max-w-xl" :ui="{ body: 'sm:p-8' }">
       <h1 class="text-2xl font-bold tracking-tight">

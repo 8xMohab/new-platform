@@ -91,6 +91,13 @@ export const permissionDefinitions = {
       create: 'Send announcements',
     },
   },
+  site_control: {
+    label: 'Site Control',
+    permissions: {
+      read: 'Read site control',
+      update: 'Update site control',
+    },
+  },
   media: {
     label: 'Media',
     permissions: {

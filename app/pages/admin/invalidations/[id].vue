@@ -6,7 +6,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, d, locale, localeProperties } = useI18n()
+const { t, d, locale } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const toast = useToast()
@@ -41,12 +41,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const canDelete = computed(() => can('tokens_revoke'))
@@ -95,15 +89,18 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !invalidation" variant="detail" />
   <UContainer v-else-if="invalidation" class="py-12">
-    <UButton
-      :to="localePath('/admin/invalidations')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('invalidations.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        {
+          label: t('navigation.items.invalidations'),
+          to: '/admin/invalidations',
+        },
+        {
+          label:
+            invalidation.product?.name ?? t('invalidations.detail.metaTitle'),
+        },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

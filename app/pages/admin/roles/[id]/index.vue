@@ -132,24 +132,12 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !role" variant="detail" />
   <UContainer v-else-if="role" class="py-12">
-    <UButton
-      :to="localePath('/admin/roles')"
-      icon="i-lucide-arrow-left"
-      color="neutral"
-      variant="link"
-      class="ps-0 rtl:hidden"
-    >
-      {{ t('roles.actions.back') }}
-    </UButton>
-    <UButton
-      :to="localePath('/admin/roles')"
-      icon="i-lucide-arrow-right"
-      color="neutral"
-      variant="link"
-      class="hidden ps-0 rtl:inline-flex"
-    >
-      {{ t('roles.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.roles'), to: '/admin/roles' },
+        { label: role.label },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

@@ -5,8 +5,7 @@ definePageMeta({
   middleware: 'auth',
 })
 
-const { t, d, n, locale, localeProperties } = useI18n()
-const localePath = useLocalePath()
+const { t, d, n, locale } = useI18n()
 const { user } = usePermissions()
 const getErrorMessage = useApiError()
 
@@ -19,26 +18,12 @@ const {
   query: { locale },
 })
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 useSeoMeta({ title: () => t('shop.transactions.metaTitle') })
 </script>
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/account')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('shop.actions.backToAccount') }}
-    </UButton>
+    <AppBreadcrumbs :items="[{ label: t('shop.transactions.title') }]" />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div>

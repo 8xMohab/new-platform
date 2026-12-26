@@ -27,7 +27,7 @@ interface AdminUser {
 }
 
 const route = useRoute()
-const { t, d, n, localeProperties } = useI18n()
+const { t, d, n } = useI18n()
 const localePath = useLocalePath()
 const { user: currentUser, isRoot, can } = usePermissions()
 const toast = useToast()
@@ -118,12 +118,6 @@ const canDeleteUser = computed(
     user.value?.id !== currentUser.value?.id,
 )
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
-
 const deleteOpen = ref(false)
 const deleting = ref(false)
 const deleteError = ref<string | null>(null)
@@ -167,15 +161,12 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !user" variant="detail" />
   <UContainer v-else-if="user" class="py-12">
-    <UButton
-      :to="localePath('/admin/users')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('users.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.users'), to: '/admin/users' },
+        { label: displayName },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

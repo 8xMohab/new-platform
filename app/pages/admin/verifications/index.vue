@@ -10,6 +10,11 @@ useSeoMeta({ title: () => t('verifications.meta.title') })
 
 <template>
   <UContainer class="py-12">
+    <AppBreadcrumbs
+      class="mb-6"
+      :items="[{ label: t('navigation.items.verifications') }]"
+    />
+
     <p class="text-sm font-medium text-primary">
       {{ t('verifications.management.eyebrow') }}
     </p>

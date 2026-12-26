@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { AdminShopItem, SaveShopItemPayload } from '#shared/types/shop'
+import { pickTranslation } from '#shared/utils/translation'
 
 definePageMeta({
   requiredPermission: 'shop_items_update',
 })
 
 const route = useRoute()
-const { t, localeProperties } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const toast = useToast()
 const getErrorMessage = useApiError()
@@ -41,10 +42,11 @@ watch(
   { immediate: true },
 )
 
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
+const displayName = computed(
+  () =>
+    (item.value
+      ? pickTranslation(item.value.translations, locale.value)?.name
+      : null) ?? t('adminShop.detail.metaTitle'),
 )
 
 const saving = ref(false)
@@ -85,15 +87,14 @@ useSeoMeta({ title: () => t('adminShop.form.editTitle') })
 <template>
   <AppPageSkeleton v-if="pending && !item" variant="form" />
   <UContainer v-else-if="item" class="py-12">
-    <UButton
-      :to="localePath(`/admin/shop/items/${item.id}`)"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('adminShop.navigation.backToItems') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('adminShop.title'), to: '/admin/shop' },
+        { label: t('navigation.items.shopItems'), to: '/admin/shop/items' },
+        { label: displayName, to: `/admin/shop/items/${item.id}` },
+        { label: t('adminShop.form.editTitle') },
+      ]"
+    />
 
     <div class="mt-6 max-w-4xl">
       <p class="text-sm font-medium text-primary">

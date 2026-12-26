@@ -12,7 +12,7 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { t, d, n, locale, localeProperties } = useI18n()
+const { t, d, n, locale } = useI18n()
 const localePath = useLocalePath()
 const { can } = usePermissions()
 const toast = useToast()
@@ -67,12 +67,6 @@ const publicSlug = computed(() => {
 
   return pickTranslation(review.value.translations, locale.value)?.slug ?? null
 })
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 function statusColor(status: ReviewStatus): 'success' | 'warning' | 'neutral' {
   if (status === 'published') {
@@ -191,15 +185,12 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !review" variant="detail" />
   <UContainer v-else-if="review" class="py-12">
-    <UButton
-      :to="localePath('/admin/reviews')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('reviews.actions.back') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.reviews'), to: '/admin/reviews' },
+        { label: displayTitle },
+      ]"
+    />
 
     <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
       <div class="min-w-0">

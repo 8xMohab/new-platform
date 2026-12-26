@@ -5,18 +5,12 @@ definePageMeta({
   requiredPermission: 'shop_items_create',
 })
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
 const getErrorMessage = useApiError()
 
 const saving = ref(false)
 const errorMessage = ref<string | null>(null)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
-)
 
 async function save(payload: SaveShopItemPayload) {
   if (saving.value) {
@@ -45,15 +39,13 @@ useSeoMeta({ title: () => t('adminShop.form.createTitle') })
 
 <template>
   <UContainer class="py-12">
-    <UButton
-      :to="localePath('/admin/shop/items')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('adminShop.navigation.backToItems') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('adminShop.title'), to: '/admin/shop' },
+        { label: t('navigation.items.shopItems'), to: '/admin/shop/items' },
+        { label: t('adminShop.form.createTitle') },
+      ]"
+    />
 
     <div class="mt-6 max-w-4xl">
       <p class="text-sm font-medium text-primary">

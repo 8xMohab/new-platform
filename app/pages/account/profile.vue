@@ -17,8 +17,7 @@ interface IdentifierChallenge {
   resendAfterSeconds: number
 }
 
-const { t, localeProperties } = useI18n()
-const localePath = useLocalePath()
+const { t } = useI18n()
 const toast = useToast()
 const getErrorMessage = useApiError()
 const { session } = useUserSession()
@@ -47,12 +46,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const fullName = ref('')
@@ -411,15 +404,7 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !profile" variant="form" />
   <UContainer v-else-if="profile" class="py-12">
-    <UButton
-      :to="localePath('/account')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('profile.back') }}
-    </UButton>
+    <AppBreadcrumbs :items="[{ label: t('profile.title') }]" />
 
     <div class="mt-6">
       <p class="text-sm font-medium text-primary">{{ t('profile.eyebrow') }}</p>

@@ -140,6 +140,8 @@ function mapAdminItem(
     status: row.item.status,
     price: row.item.price,
     stock: row.item.stock,
+    expiryEnabled: row.item.expiryEnabled,
+    expiryDays: row.item.expiryDays,
     imageMediaId: row.item.imageMediaId,
     imageUrl: row.mediaKey ? buildMediaUrl(row.mediaKey) : row.item.imageUrl,
     imageAlt: row.mediaKey ? (row.imageAlt ?? null) : null,
@@ -236,6 +238,8 @@ export async function createAdminShopItem(
         status: input.status ?? 'active',
         price: input.price,
         stock: input.stock ?? null,
+        expiryEnabled: input.expiryEnabled ?? false,
+        expiryDays: input.expiryEnabled ? (input.expiryDays ?? 0) : 0,
         imageMediaId: input.imageMediaId ?? null,
         imageUrl: input.imageMediaId ? null : normalizeImageUrl(input.imageUrl),
       })
@@ -286,6 +290,12 @@ export async function updateAdminShopItem(
       : input.imageUrl !== undefined
         ? normalizeImageUrl(input.imageUrl)
         : existing.imageUrl
+    const nextExpiryEnabled = input.expiryEnabled ?? existing.expiryEnabled
+    const nextExpiryDays = nextExpiryEnabled
+      ? input.expiryDays !== undefined
+        ? input.expiryDays
+        : existing.expiryDays
+      : 0
 
     await tx
       .update(shopItems)
@@ -295,6 +305,8 @@ export async function updateAdminShopItem(
         status: input.status ?? existing.status,
         price: input.price,
         stock: input.stock === undefined ? existing.stock : input.stock,
+        expiryEnabled: nextExpiryEnabled,
+        expiryDays: nextExpiryDays,
         imageMediaId: nextMediaId,
         imageUrl: nextImageUrl,
       })

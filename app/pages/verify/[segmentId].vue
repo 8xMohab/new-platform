@@ -42,7 +42,7 @@ interface ClaimOtpChallenge {
 }
 
 const route = useRoute()
-const { t, locale, localeProperties, d, n } = useI18n()
+const { t, locale, d, n } = useI18n()
 const localePath = useLocalePath()
 const { fetch: fetchSession } = useUserSession()
 const getErrorMessage = useApiError()
@@ -77,12 +77,6 @@ watch(
     }
   },
   { immediate: true },
-)
-
-const backIcon = computed(() =>
-  localeProperties.value.dir === 'rtl'
-    ? 'i-lucide-arrow-right'
-    : 'i-lucide-arrow-left',
 )
 
 const productName = computed(
@@ -430,15 +424,12 @@ useSeoMeta({
 <template>
   <AppPageSkeleton v-if="pending && !info" variant="detail" />
   <UContainer v-else-if="info" class="py-12 sm:py-16">
-    <UButton
-      :to="localePath('/products')"
-      :icon="backIcon"
-      color="neutral"
-      variant="link"
-      class="ps-0"
-    >
-      {{ t('verify.backProducts') }}
-    </UButton>
+    <AppBreadcrumbs
+      :items="[
+        { label: t('navigation.items.products'), to: '/products' },
+        { label: t('verify.meta.title') },
+      ]"
+    />
 
     <div class="mt-6 grid gap-8 lg:grid-cols-2 lg:items-start">
       <UCard>
