@@ -1,5 +1,6 @@
 import { getSiteState } from '../services/site-settings'
 import { throwApiError } from '../utils/api-error'
+import { getOptionalAuthUser } from '../utils/auth'
 
 const exemptExactPaths = new Set([
   '/api/site/status',
@@ -41,11 +42,23 @@ export default defineEventHandler(async (event) => {
 
   const state = await getSiteState()
 
+  if (state === 'live') {
+    return
+  }
+
+  if (state === 'coming_soon' && isVerificationApiPath(path)) {
+    return
+  }
+
+  const user = await getOptionalAuthUser(event)
+
+  if (user?.staff) {
+    return
+  }
+
   if (state === 'maintenance') {
     throwApiError(503, 'SITE_MAINTENANCE')
   }
 
-  if (state === 'coming_soon' && !isVerificationApiPath(path)) {
-    throwApiError(503, 'SITE_COMING_SOON')
-  }
+  throwApiError(503, 'SITE_COMING_SOON')
 })

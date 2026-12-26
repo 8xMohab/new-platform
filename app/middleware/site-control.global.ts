@@ -30,6 +30,7 @@ function localizedPath(path: string, localeCode: string): string {
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const { fetchSiteStatus, status } = useSiteStatus()
+  const { user, ready, fetch: fetchSession } = useUserSession()
   const routeLocale = resolveRouteLocale(to.path)
 
   try {
@@ -46,15 +47,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   const path = stripLocalePrefix(to.path, routeLocale)
-
-  if (state === 'live') {
-    if (path === '/coming-soon' || path === '/maintenance') {
-      return navigateTo(localizedPath('/', routeLocale), { replace: true })
-    }
-
-    return
-  }
-
   const isAdmin = path === '/admin' || path.startsWith('/admin/')
   const isLogin = path === '/login'
 
@@ -65,6 +57,26 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const isComingSoonPage = path === '/coming-soon'
   const isMaintenancePage = path === '/maintenance'
   const isVerification = path === '/verify' || path.startsWith('/verify/')
+
+  if (state === 'live') {
+    if (isComingSoonPage || isMaintenancePage) {
+      return navigateTo(localizedPath('/', routeLocale), { replace: true })
+    }
+
+    return
+  }
+
+  if (!ready.value) {
+    try {
+      await fetchSession()
+    } catch {
+      // Treat the visitor as non-staff when the session cannot be checked.
+    }
+  }
+
+  if (user.value?.staff && user.value.status === 'active') {
+    return
+  }
 
   if (state === 'coming_soon') {
     if (isVerification || isComingSoonPage) {

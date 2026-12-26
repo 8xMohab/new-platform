@@ -3955,7 +3955,7 @@
                   "live (default): all public pages and APIs work normally. Visiting /coming-soon or /maintenance directly redirects home.",
                   "coming_soon: public pages redirect to the localized /coming-soon page. The verification route /verify/[segmentId] stays available, along with its verification and claim APIs, so printed QR codes can still be checked.",
                   "maintenance: every public route, including /verify/[segmentId], redirects to the localized /maintenance page with HTTP 503. All non-exempt public APIs also return 503.",
-                  "Staff administration (/admin routes), sign-in (/login), the site status API (/api/site/status), auth and session APIs, Nuxt internal icon APIs, admin APIs, notification APIs, and profile APIs remain available in every state.",
+                  "Signed-in staff keep access to public pages and public APIs, plus administration (/admin routes), sign-in (/login), the site status API (/api/site/status), auth and session APIs, Nuxt internal icon APIs, admin APIs, notification APIs, and profile APIs in every state. Signed-in customers remain subject to the selected state like anonymous visitors.",
                   "The coming soon page notes that product verification remains available; both status pages offer a staff sign-in link.",
                   "If the public status request fails, page routing fails open rather than taking the site offline."
                 ]
@@ -4005,6 +4005,18 @@
                     "Allowed",
                     "Allowed",
                     "Allowed"
+                  ],
+                  [
+                    "Signed-in staff session (public pages and APIs)",
+                    "Allowed",
+                    "Allowed",
+                    "Allowed"
+                  ],
+                  [
+                    "Signed-in customer session",
+                    "Allowed",
+                    "Redirect to /coming-soon",
+                    "Redirect to /maintenance (503)"
                   ]
                 ]
               }
@@ -4041,7 +4053,7 @@
                 "type": "list",
                 "title": "Permissions",
                 "items": [
-                  "Viewing the site control page and GET /api/admin/site-control requires site_control_read.",
+                  "Public gating applies to anonymous visitors and signed-in customers; active staff sessions bypass page redirects and public API 503 gates. Viewing the site control page and GET /api/admin/site-control requires site_control_read.",
                   "Saving state and ribbon settings with PUT /api/admin/site-control requires site_control_update.",
                   "Announcements remain guarded by announcements_read to list and announcements_create to send.",
                   "Root bypasses ordinary permission checks. Migration 0016 adds role columns site_control_read and site_control_update with false defaults and backfills them from announcements_read and announcements_create."
@@ -4193,7 +4205,7 @@
     "sections": {
       "state": {
         "title": "Public site state",
-        "description": "Choose what visitors see on the public website. Staff administration and sign-in remain available."
+        "description": "Choose what public visitors and signed-in customers see. Signed-in staff retain access to public pages and administration."
       },
       "ribbon": {
         "title": "Service notice ribbon",
