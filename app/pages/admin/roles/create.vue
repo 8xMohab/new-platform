@@ -115,7 +115,15 @@ useSeoMeta({ title: () => t('roles.create.title') })
           </p>
 
           <div class="mt-4">
-            <RolePermissionsEditor v-model="permissions" />
+            <Suspense>
+              <LazyRolePermissionsEditor v-model="permissions" />
+              <template #fallback>
+                <div aria-busy="true">
+                  <USkeleton class="h-56 w-full rounded-lg" />
+                  <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+                </div>
+              </template>
+            </Suspense>
           </div>
         </section>
 

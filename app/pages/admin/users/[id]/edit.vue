@@ -44,29 +44,33 @@ const getErrorMessage = useApiError()
 const userId = computed(() => String(route.params.id ?? ''))
 const actorLevel = computed(() => currentUser.value?.role?.level ?? 0)
 
-const {
-  data: targetUser,
-  error: loadError,
-  refresh,
-} = await useFetch<AdminUser>(
+const pageRequest = useLazyFetch<AdminUser>(
   () => `/api/admin/users/${encodeURIComponent(userId.value)}`,
 )
+const { data: targetUser, pending, error: loadError, refresh } = pageRequest
 
-if (loadError.value || !targetUser.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !targetUser.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const canManageUser = computed(() => {
   if (!targetUser.value) {
@@ -109,12 +113,13 @@ const hasEditableFields = computed(
   () => canEditProfile.value || canEditRole.value || canEditStatus.value,
 )
 
-const roleOptions = ref<AdminRoleOption[]>([])
-
-if (can('users_assign_role')) {
-  const { data } = await useFetch<AdminRoleOption[]>('/api/admin/roles/options')
-  roleOptions.value = data.value ?? []
-}
+const canAssignRole = computed(() => can('users_assign_role'))
+const { data: roleOptionsData, pending: roleOptionsPending } = useLazyFetch<
+  AdminRoleOption[]
+>('/api/admin/roles/options', {
+  immediate: canAssignRole.value,
+})
+const roleOptions = computed(() => roleOptionsData.value ?? [])
 
 // USelect items cannot use an empty string as a value.
 const NO_ROLE = 'none'
@@ -250,7 +255,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="targetUser" class="py-12">
+  <AppPageSkeleton v-if="pending && !targetUser" variant="form" />
+  <UContainer v-else-if="targetUser" class="py-12">
     <UButton
       :to="localePath(`/admin/users/${targetUser.id}`)"
       :icon="backIcon"
@@ -325,7 +331,14 @@ useSeoMeta({
               :label="t('users.fields.role')"
               name="roleId"
             >
+              <USkeleton
+                v-if="roleOptionsPending"
+                class="h-10 w-full rounded-md"
+                role="status"
+                :aria-label="t('common.loading')"
+              />
               <USelect
+                v-else
                 v-model="roleId"
                 :items="roleSelectItems"
                 class="w-full"

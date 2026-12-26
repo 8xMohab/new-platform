@@ -73,13 +73,18 @@ useSeoMeta({ title: () => t('categories.create.title') })
       </p>
 
       <div class="mt-8">
-        <AdminCategoryForm
-          :submit-label="t('categories.create.submit')"
-          :cancel-to="localePath('/admin/categories')"
-          :submitting="saving"
-          :error-message="errorMessage"
-          @submit="save"
-        />
+        <Suspense>
+          <LazyAdminCategoryForm
+            :submit-label="t('categories.create.submit')"
+            :cancel-to="localePath('/admin/categories')"
+            :submitting="saving"
+            :error-message="errorMessage"
+            @submit="save"
+          />
+          <template #fallback>
+            <AppFormSkeleton />
+          </template>
+        </Suspense>
       </div>
     </div>
   </UContainer>

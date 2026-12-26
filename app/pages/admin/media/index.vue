@@ -44,7 +44,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<MediaItem[]>('/api/admin/media', { query })
+} = useLazyFetch<MediaItem[]>('/api/admin/media', { query })
 
 function formatSize(bytes: number): string {
   if (bytes >= 1024 * 1024) {
@@ -202,7 +202,15 @@ useSeoMeta({
           {{ t('media.uploadDescription') }}
         </p>
       </div>
-      <MediaUploadForm @uploaded="handleUploaded" />
+      <Suspense>
+        <LazyMediaUploadForm @uploaded="handleUploaded" />
+        <template #fallback>
+          <div aria-busy="true">
+            <USkeleton class="h-40 w-full rounded-lg" />
+            <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+          </div>
+        </template>
+      </Suspense>
     </UCard>
 
     <div class="mt-8">

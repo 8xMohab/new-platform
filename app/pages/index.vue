@@ -27,10 +27,11 @@ const exploreEntries = [
   { key: 'account', to: '/account', icon: 'i-lucide-user-round' },
 ] as const
 
-const { data: categories } = await useFetch<PublicCategory[]>(
-  '/api/categories',
-  { query: { locale } },
-)
+const { data: categories, pending: categoriesPending } = useLazyFetch<
+  PublicCategory[]
+>('/api/categories', {
+  query: { locale },
+})
 
 useSeoMeta({
   title: () => t('home.meta.title'),
@@ -115,7 +116,7 @@ useSeoMeta({
     </section>
 
     <section
-      v-if="categories?.length"
+      v-if="categoriesPending || categories?.length"
       class="mt-16"
       aria-labelledby="home-categories-heading"
     >
@@ -138,7 +139,18 @@ useSeoMeta({
         </UButton>
       </div>
 
-      <ul class="mt-6 flex flex-wrap gap-3">
+      <ul
+        v-if="categoriesPending"
+        class="mt-6 flex flex-wrap gap-3"
+        aria-busy="true"
+      >
+        <li v-for="index in 4" :key="index">
+          <USkeleton class="h-9 w-32 rounded-md" />
+        </li>
+        <li class="sr-only" role="status">{{ t('common.loading') }}</li>
+      </ul>
+
+      <ul v-else class="mt-6 flex flex-wrap gap-3">
         <li v-for="category in categories" :key="category.id">
           <UButton
             :to="localePath(`/categories/${category.slug}`)"

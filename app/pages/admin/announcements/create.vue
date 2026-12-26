@@ -84,13 +84,18 @@ useSeoMeta({ title: () => t('announcements.create.title') })
       </p>
 
       <div class="mt-8">
-        <AdminAnnouncementForm
-          :submit-label="t('announcements.create.submit')"
-          :cancel-to="localePath('/admin/announcements')"
-          :submitting="saving"
-          :error-message="errorMessage"
-          @submit="save"
-        />
+        <Suspense>
+          <LazyAdminAnnouncementForm
+            :submit-label="t('announcements.create.submit')"
+            :cancel-to="localePath('/admin/announcements')"
+            :submitting="saving"
+            :error-message="errorMessage"
+            @submit="save"
+          />
+          <template #fallback>
+            <AppFormSkeleton />
+          </template>
+        </Suspense>
       </div>
     </div>
   </UContainer>

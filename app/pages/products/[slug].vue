@@ -8,13 +8,13 @@ const { can } = usePermissions()
 
 const slug = computed(() => String(route.params.slug ?? ''))
 
-const {
-  data: product,
-  error,
-  refresh,
-} = await useFetch(() => `/api/products/${encodeURIComponent(slug.value)}`, {
-  query: { locale },
-})
+const pageRequest = useLazyFetch(
+  () => `/api/products/${encodeURIComponent(slug.value)}`,
+  {
+    query: { locale },
+  },
+)
+const { data: product, pending, error, refresh } = pageRequest
 
 function throwProductError() {
   throw createError({
@@ -23,16 +23,23 @@ function throwProductError() {
   })
 }
 
-if (error.value || !product.value) {
-  throwProductError()
+if (import.meta.server) {
+  await pageRequest
+  if (error.value || !product.value) {
+    throwProductError()
+  }
 }
 
 // The same page component is reused when navigating between products.
-watch(error, (value) => {
-  if (value) {
-    throwProductError()
-  }
-})
+watch(
+  error,
+  (value) => {
+    if (value) {
+      throwProductError()
+    }
+  },
+  { immediate: true },
+)
 
 const canEditContent = computed(() => can('products_update'))
 
@@ -127,7 +134,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="py-12 sm:py-16">
+  <AppPageSkeleton v-if="pending && !product" variant="detail" />
+  <UContainer v-else-if="product" class="py-12 sm:py-16">
     <UButton
       :to="localePath('/products')"
       :icon="backIcon"
@@ -138,7 +146,7 @@ useSeoMeta({
       {{ t('products.detail.back') }}
     </UButton>
 
-    <div v-if="product" class="@container">
+    <div class="@container">
       <div class="mt-6 grid gap-8 @4xl:grid-cols-2 @4xl:items-start">
         <ProductImage
           :src="product.imageUrl"
@@ -229,11 +237,19 @@ useSeoMeta({
           />
 
           <div class="mt-3">
-            <MarkdownEditor
-              v-model="contentDraft"
-              :placeholder="t('products.detail.content.placeholder')"
-              test-id="product-content-editor"
-            />
+            <Suspense>
+              <LazyMarkdownEditor
+                v-model="contentDraft"
+                :placeholder="t('products.detail.content.placeholder')"
+                test-id="product-content-editor"
+              />
+              <template #fallback>
+                <div aria-busy="true">
+                  <USkeleton class="h-64 w-full rounded-lg" />
+                  <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+                </div>
+              </template>
+            </Suspense>
           </div>
 
           <div class="mt-4 flex flex-wrap items-center gap-2">

@@ -31,7 +31,7 @@ onBeforeUnmount(() => {
   if (searchTimer) clearTimeout(searchTimer)
 })
 
-const { data: products } = await useAsyncData(
+const { data: products } = useLazyAsyncData(
   'claim-filter-products',
   async () => {
     if (!can('products_read')) return []
@@ -45,15 +45,12 @@ const { data: products } = await useAsyncData(
   },
 )
 
-const { data: batches } = await useAsyncData(
-  'claim-filter-batches',
-  async () => {
-    if (!can('batches_read')) return []
-    return requestFetch<{ id: string; label: string; batchNumber: number }[]>(
-      '/api/admin/batches',
-    )
-  },
-)
+const { data: batches } = useLazyAsyncData('claim-filter-batches', async () => {
+  if (!can('batches_read')) return []
+  return requestFetch<{ id: string; label: string; batchNumber: number }[]>(
+    '/api/admin/batches',
+  )
+})
 
 const productItems = computed(() => [
   { label: t('claims.management.allProducts'), value: 'all' },
@@ -90,7 +87,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminClaim[]>('/api/admin/claims', { query })
+} = useLazyFetch<AdminClaim[]>('/api/admin/claims', { query })
 </script>
 
 <template>
@@ -143,6 +140,8 @@ const {
     <div
       v-if="pending && !claims?.length"
       class="mt-6 grid gap-4 lg:grid-cols-2"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 4" :key="index" class="h-36 rounded-lg" />

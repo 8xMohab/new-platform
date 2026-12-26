@@ -69,7 +69,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminShopItem[]>('/api/admin/shop/items', { query })
+} = useLazyFetch<AdminShopItem[]>('/api/admin/shop/items', { query })
 
 function displayName(item: AdminShopItem): string {
   return (
@@ -156,6 +156,8 @@ useSeoMeta({ title: () => t('adminShop.items.metaTitle') })
     <div
       v-if="pending && !items?.length"
       class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 6" :key="index" class="h-96 rounded-lg" />

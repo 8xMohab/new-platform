@@ -17,9 +17,9 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminShopItem[]>('/api/admin/shop/items')
+} = useLazyFetch<AdminShopItem[]>('/api/admin/shop/items')
 
-const { data: orders } = await useAsyncData(
+const { data: orders, pending: ordersPending } = useLazyAsyncData(
   'admin-shop-stock-orders',
   async () => {
     if (!can('shop_orders_read')) {
@@ -223,8 +223,13 @@ useSeoMeta({ title: () => t('adminShop.stock.metaTitle') })
         {{ t('adminShop.stock.movementsDescription') }}
       </p>
 
+      <div v-if="ordersPending" class="mt-6 space-y-3" aria-busy="true">
+        <USkeleton v-for="index in 3" :key="index" class="h-20 rounded-lg" />
+        <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+      </div>
+
       <div
-        v-if="!movements.length"
+        v-else-if="!movements.length"
         class="mt-6 rounded-lg border border-dashed border-default px-6 py-12 text-center text-sm text-muted"
       >
         {{ t('adminShop.stock.movementsEmpty') }}

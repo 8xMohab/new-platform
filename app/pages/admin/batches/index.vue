@@ -53,6 +53,8 @@ useSeoMeta({ title: () => t('batches.list.title') })
     <div
       v-if="pending && !batches?.length"
       class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 6" :key="index" class="h-48 rounded-lg" />

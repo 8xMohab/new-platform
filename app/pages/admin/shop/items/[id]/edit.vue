@@ -13,29 +13,33 @@ const getErrorMessage = useApiError()
 
 const itemId = computed(() => String(route.params.id ?? ''))
 
-const {
-  data: item,
-  error: loadError,
-  refresh,
-} = await useFetch<AdminShopItem>(
+const pageRequest = useLazyFetch<AdminShopItem>(
   () => `/api/admin/shop/items/${encodeURIComponent(itemId.value)}`,
 )
+const { data: item, pending, error: loadError, refresh } = pageRequest
 
-if (loadError.value || !item.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !item.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -79,7 +83,8 @@ useSeoMeta({ title: () => t('adminShop.form.editTitle') })
 </script>
 
 <template>
-  <UContainer v-if="item" class="py-12">
+  <AppPageSkeleton v-if="pending && !item" variant="form" />
+  <UContainer v-else-if="item" class="py-12">
     <UButton
       :to="localePath(`/admin/shop/items/${item.id}`)"
       :icon="backIcon"
@@ -102,14 +107,19 @@ useSeoMeta({ title: () => t('adminShop.form.editTitle') })
       </p>
 
       <div class="mt-8">
-        <AdminShopItemForm
-          :item="item"
-          :submit-label="t('adminShop.form.submitEdit')"
-          :cancel-to="localePath(`/admin/shop/items/${item.id}`)"
-          :submitting="saving"
-          :error-message="savingError"
-          @submit="save"
-        />
+        <Suspense>
+          <LazyAdminShopItemForm
+            :item="item"
+            :submit-label="t('adminShop.form.submitEdit')"
+            :cancel-to="localePath(`/admin/shop/items/${item.id}`)"
+            :submitting="saving"
+            :error-message="savingError"
+            @submit="save"
+          />
+          <template #fallback>
+            <AppFormSkeleton />
+          </template>
+        </Suspense>
       </div>
     </div>
   </UContainer>

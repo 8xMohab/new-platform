@@ -11,28 +11,34 @@ const localePath = useLocalePath()
 
 const invalidationId = computed(() => String(route.params.id ?? ''))
 
-const { data: invalidation, error: loadError } =
-  await useFetch<AdminInvalidation>(
-    () =>
-      `/api/admin/invalidations/${encodeURIComponent(invalidationId.value)}`,
-    { query: { locale } },
-  )
+const pageRequest = useLazyFetch<AdminInvalidation>(
+  () => `/api/admin/invalidations/${encodeURIComponent(invalidationId.value)}`,
+  { query: { locale } },
+)
+const { data: invalidation, error: loadError, pending } = pageRequest
 
-if (loadError.value || !invalidation.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !invalidation.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -47,7 +53,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="invalidation" class="py-12">
+  <AppPageSkeleton v-if="pending && !invalidation" variant="detail" />
+  <UContainer v-else-if="invalidation" class="py-12">
     <UButton
       :to="localePath('/admin/invalidations')"
       :icon="backIcon"

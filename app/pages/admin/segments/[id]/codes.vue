@@ -20,30 +20,34 @@ const getErrorMessage = useApiError()
 
 const segmentId = computed(() => String(route.params.id ?? ''))
 
-const {
-  data: segment,
-  error: loadError,
-  refresh,
-} = await useFetch<AdminSegmentDetail>(
+const pageRequest = useLazyFetch<AdminSegmentDetail>(
   () => `/api/admin/segments/${encodeURIComponent(segmentId.value)}`,
   { query: { locale } },
 )
+const { data: segment, pending, error: loadError, refresh } = pageRequest
 
-if (loadError.value || !segment.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !segment.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -272,7 +276,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="segment" class="py-12">
+  <AppPageSkeleton v-if="pending && !segment" variant="detail" />
+  <UContainer v-else-if="segment" class="py-12">
     <UButton
       :to="localePath(`/admin/items/${segment.itemId}`)"
       :icon="backIcon"

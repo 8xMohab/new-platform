@@ -14,21 +14,34 @@ const getErrorMessage = useApiError()
 
 const batchId = computed(() => String(route.params.id ?? ''))
 
-const {
-  data: batch,
-  error: loadError,
-  refresh,
-} = await useFetch(
+const pageRequest = useLazyFetch(
   () => `/api/admin/batches/${encodeURIComponent(batchId.value)}`,
   { query: { locale } },
 )
+const { data: batch, pending, error: loadError, refresh } = pageRequest
 
-if (loadError.value) {
-  throw createError({
-    statusCode: loadError.value.statusCode ?? 500,
-    fatal: true,
-  })
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value) {
+    throw createError({
+      statusCode: loadError.value.statusCode ?? 500,
+      fatal: true,
+    })
+  }
 }
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -141,7 +154,8 @@ useSeoMeta({ title: () => batch.value?.label ?? t('batches.list.title') })
 </script>
 
 <template>
-  <UContainer v-if="batch" class="py-12">
+  <AppPageSkeleton v-if="pending && !batch" variant="detail" />
+  <UContainer v-else-if="batch" class="py-12">
     <UButton
       :to="localePath('/admin/batches')"
       :icon="backIcon"

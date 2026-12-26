@@ -37,7 +37,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminUser[]>('/api/admin/users')
+} = useLazyFetch<AdminUser[]>('/api/admin/users')
 
 const search = ref('')
 const typeFilter = ref('all')
@@ -266,6 +266,8 @@ useSeoMeta({ title: () => t('users.list.title') })
     <div
       v-if="pending && !users?.length"
       class="mt-8 grid gap-6 lg:grid-cols-2"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 4" :key="index" class="h-52 rounded-lg" />

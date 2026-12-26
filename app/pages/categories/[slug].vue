@@ -7,10 +7,11 @@ const localePath = useLocalePath()
 
 const slug = computed(() => String(route.params.slug ?? ''))
 
-const { data: category, error } = await useFetch<PublicCategoryDetail>(
+const pageRequest = useLazyFetch<PublicCategoryDetail>(
   () => `/api/categories/${encodeURIComponent(slug.value)}`,
   { query: { locale } },
 )
+const { data: category, error, pending } = pageRequest
 
 function throwCategoryError() {
   throw createError({
@@ -19,15 +20,22 @@ function throwCategoryError() {
   })
 }
 
-if (error.value || !category.value) {
-  throwCategoryError()
-}
-
-watch(error, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (error.value || !category.value) {
     throwCategoryError()
   }
-})
+}
+
+watch(
+  error,
+  (value) => {
+    if (value) {
+      throwCategoryError()
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -43,7 +51,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="py-12 sm:py-16">
+  <AppPageSkeleton v-if="pending && !category" variant="detail" />
+  <UContainer v-else-if="category" class="py-12 sm:py-16">
     <UButton
       :to="localePath('/products')"
       :icon="backIcon"
@@ -54,7 +63,7 @@ useSeoMeta({
       {{ t('categories.detail.back') }}
     </UButton>
 
-    <div v-if="category">
+    <div>
       <header class="mt-6 max-w-3xl">
         <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
           {{ category.name }}

@@ -33,7 +33,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminShopOverview>('/api/admin/shop')
+} = useLazyFetch<AdminShopOverview>('/api/admin/shop')
 
 const sections = computed<ShopSection[]>(() => {
   const result: ShopSection[] = []
@@ -110,6 +110,8 @@ useSeoMeta({ title: () => t('adminShop.meta.title') })
     <div
       v-if="pending && !overview"
       class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 4" :key="index" class="h-32 rounded-lg" />

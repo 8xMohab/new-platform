@@ -76,13 +76,15 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminLoyaltyTransaction[]>('/api/admin/shop/transactions', {
+} = useLazyFetch<AdminLoyaltyTransaction[]>('/api/admin/shop/transactions', {
   query,
 })
 
-const { data: customers, refresh: refreshCustomers } = await useFetch<
-  CustomerShopOption[]
->('/api/admin/shop/customers')
+const {
+  data: customers,
+  pending: customersPending,
+  refresh: refreshCustomers,
+} = useLazyFetch<CustomerShopOption[]>('/api/admin/shop/customers')
 
 const customerItems = computed(() =>
   (customers.value ?? []).map((customer) => ({
@@ -212,7 +214,14 @@ useSeoMeta({ title: () => t('adminShop.transactions.metaTitle') })
             :label="t('adminShop.transactions.customerLabel')"
             name="customer"
           >
+            <USkeleton
+              v-if="customersPending"
+              class="h-10 w-full rounded-md"
+              role="status"
+              :aria-label="t('common.loading')"
+            />
             <USelectMenu
+              v-else
               v-model="adjustUserId"
               :items="customerItems"
               value-key="value"

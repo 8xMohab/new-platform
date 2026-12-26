@@ -18,7 +18,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch('/api/admin/products')
+} = useLazyFetch('/api/admin/products')
 
 const search = ref('')
 
@@ -79,6 +79,8 @@ useSeoMeta({ title: () => t('products.management.title') })
     <div
       v-if="pending && !products?.length"
       class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 6" :key="index" class="h-40 rounded-lg" />

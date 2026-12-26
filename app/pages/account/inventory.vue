@@ -15,7 +15,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<CustomerInventoryItem[]>('/api/account/inventory', {
+} = useLazyFetch<CustomerInventoryItem[]>('/api/account/inventory', {
   query: { locale },
 })
 
@@ -115,6 +115,8 @@ useSeoMeta({ title: () => t('shop.inventory.metaTitle') })
     <div
       v-if="pending && !items?.length"
       class="mt-8 grid gap-4 lg:grid-cols-2"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 4" :key="index" class="h-56 rounded-lg" />

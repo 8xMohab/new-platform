@@ -8,26 +8,34 @@ const { user } = usePermissions()
 
 const itemId = computed(() => String(route.params.id ?? ''))
 
-const { data: item, error: loadError } = await useFetch<PublicShopItemDetail>(
+const pageRequest = useLazyFetch<PublicShopItemDetail>(
   () => `/api/shop/items/${encodeURIComponent(itemId.value)}`,
   { query: { locale } },
 )
+const { data: item, error: loadError, pending } = pageRequest
 
-if (loadError.value || !item.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 404,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !item.value) {
     throw createError({
-      statusCode: value.statusCode ?? 404,
+      statusCode: loadError.value?.statusCode ?? 404,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 404,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -60,7 +68,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="item" class="py-12">
+  <AppPageSkeleton v-if="pending && !item" variant="detail" />
+  <UContainer v-else-if="item" class="py-12">
     <UButton
       :to="localePath('/shop')"
       :icon="backIcon"

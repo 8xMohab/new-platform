@@ -44,9 +44,10 @@ const getErrorMessage = useApiError()
 
 const {
   data: options,
+  pending: optionsPending,
   error: optionsError,
   refresh: refreshOptions,
-} = await useFetch<AdminCategoryOptions>('/api/admin/categories/options', {
+} = useLazyFetch<AdminCategoryOptions>('/api/admin/categories/options', {
   query: { locale },
 })
 
@@ -287,7 +288,23 @@ function handleSubmit() {
         </div>
       </template>
 
-      <div class="grid gap-5 sm:grid-cols-2">
+      <div
+        v-if="optionsPending"
+        class="grid gap-5 sm:grid-cols-2"
+        role="status"
+        :aria-label="t('common.loading')"
+        aria-busy="true"
+      >
+        <div class="space-y-2">
+          <USkeleton class="h-4 w-24 rounded-md" />
+          <USkeleton class="h-10 w-full rounded-md" />
+        </div>
+        <div class="space-y-2">
+          <USkeleton class="h-4 w-24 rounded-md" />
+          <USkeleton class="h-10 w-full rounded-md" />
+        </div>
+      </div>
+      <div v-else class="grid gap-5 sm:grid-cols-2">
         <UFormField :label="t('categories.fields.products')" name="productIds">
           <USelectMenu
             v-model="productIds"

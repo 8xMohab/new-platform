@@ -11,26 +11,34 @@ const localePath = useLocalePath()
 
 const claimId = computed(() => String(route.params.id ?? ''))
 
-const { data: claim, error: loadError } = await useFetch<AdminClaim>(
+const pageRequest = useLazyFetch<AdminClaim>(
   () => `/api/admin/claims/${encodeURIComponent(claimId.value)}`,
   { query: { locale } },
 )
+const { data: claim, error: loadError, pending } = pageRequest
 
-if (loadError.value || !claim.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !claim.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -44,7 +52,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="claim" class="py-12">
+  <AppPageSkeleton v-if="pending && !claim" variant="detail" />
+  <UContainer v-else-if="claim" class="py-12">
     <UButton
       :to="localePath('/admin/claims')"
       :icon="backIcon"

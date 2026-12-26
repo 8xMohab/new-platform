@@ -68,7 +68,8 @@
   },
   "common": {
     "retry": "Try again",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "loading": "Loading..."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

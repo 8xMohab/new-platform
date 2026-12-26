@@ -21,7 +21,7 @@ const { displayName, roleLabel } = useAuthDisplay()
 const canReadCategories = computed(() => can('categories_read'))
 const requestFetch = useRequestFetch()
 
-const { data: categories } = await useAsyncData(
+const { data: categories, pending: categoriesPending } = useLazyAsyncData(
   'admin-dashboard-categories',
   async () => {
     if (!canReadCategories.value) {
@@ -273,7 +273,7 @@ useSeoMeta({
     </section>
 
     <section
-      v-if="categories?.length"
+      v-if="categoriesPending || categories?.length"
       class="mt-12"
       aria-labelledby="admin-categories-heading"
     >
@@ -284,7 +284,18 @@ useSeoMeta({
         {{ t('admin.categories.description') }}
       </p>
 
-      <ul class="mt-6 flex flex-wrap gap-2">
+      <ul
+        v-if="categoriesPending"
+        class="mt-6 flex flex-wrap gap-2"
+        aria-busy="true"
+      >
+        <li v-for="index in 4" :key="index">
+          <USkeleton class="h-8 w-28 rounded-md" />
+        </li>
+        <li class="sr-only" role="status">{{ t('common.loading') }}</li>
+      </ul>
+
+      <ul v-else class="mt-6 flex flex-wrap gap-2">
         <li v-for="category in categories" :key="category.id">
           <UButton
             :to="localePath(`/admin/categories/${category.id}`)"

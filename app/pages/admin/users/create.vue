@@ -16,12 +16,12 @@ const getErrorMessage = useApiError()
 
 const canAssignRole = computed(() => can('users_assign_role'))
 
-const roleOptions = ref<AdminRoleOption[]>([])
-
-if (canAssignRole.value) {
-  const { data } = await useFetch<AdminRoleOption[]>('/api/admin/roles/options')
-  roleOptions.value = data.value ?? []
-}
+const { data: roleOptionsData, pending: roleOptionsPending } = useLazyFetch<
+  AdminRoleOption[]
+>('/api/admin/roles/options', {
+  immediate: canAssignRole.value,
+})
+const roleOptions = computed(() => roleOptionsData.value ?? [])
 
 const actorLevel = computed(() => user.value?.role?.level ?? 0)
 
@@ -154,7 +154,18 @@ useSeoMeta({ title: () => t('users.create.title') })
           :label="t('users.fields.role')"
           name="roleId"
         >
-          <USelect v-model="roleId" :items="roleSelectItems" class="w-full" />
+          <USkeleton
+            v-if="roleOptionsPending"
+            class="h-10 w-full rounded-md"
+            role="status"
+            :aria-label="t('common.loading')"
+          />
+          <USelect
+            v-else
+            v-model="roleId"
+            :items="roleSelectItems"
+            class="w-full"
+          />
         </UFormField>
 
         <UAlert

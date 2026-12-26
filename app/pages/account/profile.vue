@@ -23,24 +23,31 @@ const toast = useToast()
 const getErrorMessage = useApiError()
 const { session } = useUserSession()
 
-const { data: profile, error: loadError } =
-  await useFetch<UserProfile>('/api/profile')
+const pageRequest = useLazyFetch<UserProfile>('/api/profile')
+const { data: profile, error: loadError, pending } = pageRequest
 
-if (loadError.value || !profile.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !profile.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -402,7 +409,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="profile" class="py-12">
+  <AppPageSkeleton v-if="pending && !profile" variant="form" />
+  <UContainer v-else-if="profile" class="py-12">
     <UButton
       :to="localePath('/account')"
       :icon="backIcon"
@@ -448,12 +456,20 @@ useSeoMeta({
           {{ t('profile.sections.picture.description') }}
         </p>
         <div class="mt-5 max-w-md">
-          <MediaPicker
-            v-model="avatarSelection"
-            endpoint="/api/profile/media"
-            self-service
-            test-id="profile-avatar-picker"
-          />
+          <Suspense>
+            <LazyMediaPicker
+              v-model="avatarSelection"
+              endpoint="/api/profile/media"
+              self-service
+              test-id="profile-avatar-picker"
+            />
+            <template #fallback>
+              <div aria-busy="true">
+                <USkeleton class="h-10 w-full rounded-md" />
+                <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+              </div>
+            </template>
+          </Suspense>
         </div>
       </UCard>
 

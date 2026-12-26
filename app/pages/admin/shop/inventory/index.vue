@@ -49,7 +49,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminInventoryItem[]>('/api/admin/shop/inventory', {
+} = useLazyFetch<AdminInventoryItem[]>('/api/admin/shop/inventory', {
   query,
 })
 
@@ -115,6 +115,8 @@ useSeoMeta({ title: () => t('adminShop.inventory.metaTitle') })
     <div
       v-if="pending && !items?.length"
       class="mt-8 space-y-4"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 4" :key="index" class="h-36 rounded-lg" />

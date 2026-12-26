@@ -50,27 +50,34 @@ const toast = useToast()
 
 const segmentId = computed(() => String(route.params.segmentId ?? ''))
 
-const { data: info, error: infoError } =
-  await useFetch<VerificationProductInfo>(
-    () => `/api/verify/${encodeURIComponent(segmentId.value)}`,
-    { query: { locale } },
-  )
+const pageRequest = useLazyFetch<VerificationProductInfo>(
+  () => `/api/verify/${encodeURIComponent(segmentId.value)}`,
+  { query: { locale } },
+)
+const { data: info, error: infoError, pending } = pageRequest
 
-if (infoError.value || !info.value) {
-  throw createError({
-    statusCode: infoError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(infoError, (error) => {
-  if (error) {
+if (import.meta.server) {
+  await pageRequest
+  if (infoError.value || !info.value) {
     throw createError({
-      statusCode: error.statusCode ?? 500,
+      statusCode: infoError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  infoError,
+  (error) => {
+    if (error) {
+      throw createError({
+        statusCode: error.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -421,7 +428,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="py-12 sm:py-16">
+  <AppPageSkeleton v-if="pending && !info" variant="detail" />
+  <UContainer v-else-if="info" class="py-12 sm:py-16">
     <UButton
       :to="localePath('/products')"
       :icon="backIcon"
@@ -432,7 +440,7 @@ useSeoMeta({
       {{ t('verify.backProducts') }}
     </UButton>
 
-    <div v-if="info" class="mt-6 grid gap-8 lg:grid-cols-2 lg:items-start">
+    <div class="mt-6 grid gap-8 lg:grid-cols-2 lg:items-start">
       <UCard>
         <ProductImage :alt="productName" />
         <p class="mt-5 text-sm font-medium text-primary">

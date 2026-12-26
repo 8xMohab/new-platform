@@ -44,7 +44,7 @@ const reasonItems = computed(() => [
   },
 ])
 
-const { data: products } = await useAsyncData(
+const { data: products } = useLazyAsyncData(
   'verification-filter-products',
   async () => {
     if (!can('products_read')) return []
@@ -58,7 +58,7 @@ const { data: products } = await useAsyncData(
   },
 )
 
-const { data: batches } = await useAsyncData(
+const { data: batches } = useLazyAsyncData(
   'verification-filter-batches',
   async () => {
     if (!can('batches_read')) return []
@@ -106,7 +106,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminVerification[]>('/api/admin/verifications', { query })
+} = useLazyFetch<AdminVerification[]>('/api/admin/verifications', { query })
 
 const gridClass = 'mt-6 grid gap-4 lg:grid-cols-2'
 
@@ -191,6 +191,8 @@ function segmentLabel(verification: AdminVerification): string {
     <div
       v-if="pending && !verifications?.length"
       class="mt-6 grid gap-4 lg:grid-cols-2"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 4" :key="index" class="h-36 rounded-lg" />

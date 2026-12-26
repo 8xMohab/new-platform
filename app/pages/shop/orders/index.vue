@@ -14,7 +14,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<CustomerShopOrder[]>('/api/shop/orders', {
+} = useLazyFetch<CustomerShopOrder[]>('/api/shop/orders', {
   query: { locale },
 })
 
@@ -78,6 +78,8 @@ useSeoMeta({ title: () => t('shop.orders.metaTitle') })
     <div
       v-if="pending && !orders?.length"
       class="mt-8 space-y-4"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 3" :key="index" class="h-40 rounded-lg" />

@@ -35,25 +35,33 @@ const getErrorMessage = useApiError()
 
 const userId = computed(() => String(route.params.id ?? ''))
 
-const { data: user, error: loadError } = await useFetch<AdminUser>(
+const pageRequest = useLazyFetch<AdminUser>(
   () => `/api/admin/users/${encodeURIComponent(userId.value)}`,
 )
+const { data: user, error: loadError, pending } = pageRequest
 
-if (loadError.value || !user.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !user.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const displayName = computed(
   () =>
@@ -157,7 +165,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="user" class="py-12">
+  <AppPageSkeleton v-if="pending && !user" variant="detail" />
+  <UContainer v-else-if="user" class="py-12">
     <UButton
       :to="localePath('/admin/users')"
       :icon="backIcon"

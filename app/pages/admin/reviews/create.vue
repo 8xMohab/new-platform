@@ -75,13 +75,18 @@ useSeoMeta({ title: () => t('reviews.create.title') })
       </p>
 
       <div class="mt-8">
-        <AdminReviewForm
-          :submit-label="t('reviews.create.submit')"
-          :cancel-to="localePath('/admin/reviews')"
-          :submitting="saving"
-          :error-message="errorMessage"
-          @submit="save"
-        />
+        <Suspense>
+          <LazyAdminReviewForm
+            :submit-label="t('reviews.create.submit')"
+            :cancel-to="localePath('/admin/reviews')"
+            :submitting="saving"
+            :error-message="errorMessage"
+            @submit="save"
+          />
+          <template #fallback>
+            <AppFormSkeleton />
+          </template>
+        </Suspense>
       </div>
     </div>
   </UContainer>

@@ -48,9 +48,10 @@ const getErrorMessage = useApiError()
 
 const {
   data: options,
+  pending: optionsPending,
   error: optionsError,
   refresh: refreshOptions,
-} = await useFetch<AdminReviewOptions>('/api/admin/reviews/options', {
+} = useLazyFetch<AdminReviewOptions>('/api/admin/reviews/options', {
   query: { locale },
 })
 
@@ -258,41 +259,65 @@ function handleSubmit() {
           name="coverMediaId"
           class="sm:col-span-2"
         >
-          <MediaPicker
-            v-model="coverPickerValue"
-            test-id="review-cover-image"
-          />
+          <Suspense>
+            <LazyMediaPicker
+              v-model="coverPickerValue"
+              test-id="review-cover-image"
+            />
+            <template #fallback>
+              <div aria-busy="true">
+                <USkeleton class="h-10 w-full rounded-md" />
+                <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+              </div>
+            </template>
+          </Suspense>
         </UFormField>
 
-        <UFormField :label="t('reviews.fields.categories')" name="categoryIds">
-          <USelectMenu
-            v-model="categoryIds"
-            :items="categoryItems"
-            value-key="value"
-            multiple
-            class="w-full"
-            :placeholder="t('reviews.fields.categoriesPlaceholder')"
-            :search-input="{
-              placeholder: t('reviews.fields.categoriesSearch'),
-            }"
-            data-testid="review-categories"
-          />
-        </UFormField>
+        <template v-if="optionsPending">
+          <div
+            class="space-y-2 sm:col-span-2"
+            role="status"
+            :aria-label="t('common.loading')"
+            aria-busy="true"
+          >
+            <USkeleton class="h-4 w-24 rounded-md" />
+            <USkeleton class="h-10 w-full rounded-md" />
+          </div>
+        </template>
+        <template v-else>
+          <UFormField
+            :label="t('reviews.fields.categories')"
+            name="categoryIds"
+          >
+            <USelectMenu
+              v-model="categoryIds"
+              :items="categoryItems"
+              value-key="value"
+              multiple
+              class="w-full"
+              :placeholder="t('reviews.fields.categoriesPlaceholder')"
+              :search-input="{
+                placeholder: t('reviews.fields.categoriesSearch'),
+              }"
+              data-testid="review-categories"
+            />
+          </UFormField>
 
-        <UFormField :label="t('reviews.fields.products')" name="productIds">
-          <USelectMenu
-            v-model="productIds"
-            :items="productItems"
-            value-key="value"
-            multiple
-            class="w-full"
-            :placeholder="t('reviews.fields.productsPlaceholder')"
-            :search-input="{
-              placeholder: t('reviews.fields.productsSearch'),
-            }"
-            data-testid="review-products"
-          />
-        </UFormField>
+          <UFormField :label="t('reviews.fields.products')" name="productIds">
+            <USelectMenu
+              v-model="productIds"
+              :items="productItems"
+              value-key="value"
+              multiple
+              class="w-full"
+              :placeholder="t('reviews.fields.productsPlaceholder')"
+              :search-input="{
+                placeholder: t('reviews.fields.productsSearch'),
+              }"
+              data-testid="review-products"
+            />
+          </UFormField>
+        </template>
       </div>
     </UCard>
 
@@ -353,11 +378,19 @@ function handleSubmit() {
           </p>
 
           <div class="mt-3">
-            <MarkdownEditor
-              v-model="drafts[code].content"
-              :placeholder="t('reviews.fields.contentPlaceholder')"
-              :test-id="`review-${code}-content-editor`"
-            />
+            <Suspense>
+              <LazyMarkdownEditor
+                v-model="drafts[code].content"
+                :placeholder="t('reviews.fields.contentPlaceholder')"
+                :test-id="`review-${code}-content-editor`"
+              />
+              <template #fallback>
+                <div aria-busy="true">
+                  <USkeleton class="h-64 w-full rounded-lg" />
+                  <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+                </div>
+              </template>
+            </Suspense>
           </div>
         </div>
       </div>

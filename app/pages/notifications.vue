@@ -15,7 +15,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<UserNotification[]>('/api/notifications', {
+} = useLazyFetch<UserNotification[]>('/api/notifications', {
   query: { locale },
 })
 

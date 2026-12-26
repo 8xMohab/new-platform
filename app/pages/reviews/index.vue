@@ -36,10 +36,11 @@ watch(locale, () => {
   category.value = 'all'
 })
 
-const { data: categories } = await useFetch<PublicCategory[]>(
-  '/api/categories',
-  { query: { locale } },
-)
+const { data: categories, pending: categoriesPending } = useLazyFetch<
+  PublicCategory[]
+>('/api/categories', {
+  query: { locale },
+})
 
 const categoryItems = computed(() => [
   { label: t('reviews.filters.allCategories'), value: 'all' },
@@ -60,7 +61,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<PublicReviewSummary[]>('/api/reviews', { query })
+} = useLazyFetch<PublicReviewSummary[]>('/api/reviews', { query })
 
 const hasActiveFilters = computed(
   () => Boolean(appliedSearch.value) || category.value !== 'all',
@@ -102,6 +103,7 @@ useSeoMeta({
         v-model="category"
         :items="categoryItems"
         :aria-label="t('reviews.filters.categoryLabel')"
+        :disabled="categoriesPending"
         class="w-full sm:w-64"
       />
     </section>

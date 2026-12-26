@@ -49,7 +49,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminReview[]>('/api/admin/reviews', {
+} = useLazyFetch<AdminReview[]>('/api/admin/reviews', {
   query: { locale },
 })
 
@@ -198,6 +198,8 @@ useSeoMeta({ title: () => t('reviews.management.title') })
     <div
       v-if="pending && !reviews?.length"
       class="mt-8 grid gap-6 lg:grid-cols-2"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 4" :key="index" class="h-52 rounded-lg" />

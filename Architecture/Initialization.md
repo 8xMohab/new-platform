@@ -404,6 +404,12 @@ Requirements:
     
 - Use proper loading, empty, success, and error states.
     
+- Mount Nuxt's route loading indicator for client-side navigation progress and use the shared `AppPageSkeleton`/`AppFormSkeleton` components for page and embedded-form loading placeholders with localized screen-reader loading status.
+
+- Fetch route data with `useLazyFetch`/`useLazyAsyncData` so client-side navigation renders the page shell and skeleton immediately; SSR still prefetches data before rendering, and error navigation still reaches the Nuxt error page.
+
+- Lazy-load non-critical/heavy components (`MarkdownEditor`, `MediaPicker`, `MediaUploadForm`, `RolePermissionsEditor`, and administrative forms) with Nuxt `Lazy` imports and `<Suspense>` skeleton fallbacks. Keep layout-critical navigation/header components eagerly loaded.
+
 - Make administrative interfaces responsive and usable.
     
 - Keep business logic out of presentational components.

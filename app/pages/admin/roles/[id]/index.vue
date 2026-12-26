@@ -35,25 +35,33 @@ const getErrorMessage = useApiError()
 
 const roleId = computed(() => String(route.params.id ?? ''))
 
-const { data: role, error: loadError } = await useFetch<AdminRoleDetail>(
+const pageRequest = useLazyFetch<AdminRoleDetail>(
   () => `/api/admin/roles/${encodeURIComponent(roleId.value)}`,
 )
+const { data: role, error: loadError, pending } = pageRequest
 
-if (loadError.value || !role.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !role.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const actorLevel = computed(() => user.value?.role?.level ?? 0)
 
@@ -122,7 +130,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="role" class="py-12">
+  <AppPageSkeleton v-if="pending && !role" variant="detail" />
+  <UContainer v-else-if="role" class="py-12">
     <UButton
       :to="localePath('/admin/roles')"
       icon="i-lucide-arrow-left"
@@ -218,7 +227,15 @@ useSeoMeta({
       </div>
 
       <div class="mt-4">
-        <RolePermissionsEditor :model-value="role.permissions" disabled />
+        <Suspense>
+          <LazyRolePermissionsEditor :model-value="role.permissions" disabled />
+          <template #fallback>
+            <div aria-busy="true">
+              <USkeleton class="h-56 w-full rounded-lg" />
+              <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+            </div>
+          </template>
+        </Suspense>
       </div>
     </section>
 

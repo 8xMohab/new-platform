@@ -11,7 +11,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<PublicShopItem[]>('/api/shop/items', {
+} = useLazyFetch<PublicShopItem[]>('/api/shop/items', {
   query: { locale },
 })
 

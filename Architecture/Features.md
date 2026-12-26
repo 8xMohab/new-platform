@@ -1021,7 +1021,7 @@ Administrative announcements are authored in the dashboard by staff with `announ
 
 The admin dashboard is the operational control center.
 
-Current implementation: `pages/admin/index.vue` shows account status, role, and permission summary; permission-aware quick-access cards across Catalogue, Content, Verification process (batches, verifications, invalidations), Loyalty (shop overview/items/orders/inventory/transactions/stock, claims), Administration, and Settings (profile); and category shortcut chips. The loyalty shop has its own statistics overview (`/admin/shop`). Global platform statistics, date-filtered reporting, and per-user activity subpages remain planned.
+Current implementation: `pages/admin/index.vue` shows account status, role, and permission summary; permission-aware quick-access cards across Catalogue, Content, Verification process (batches, verifications, invalidations), Loyalty (shop overview/items/orders/inventory/transactions/stock, claims), Administration, and Settings (profile); and category shortcut chips. The loyalty shop has its own statistics overview (`/admin/shop`). Routes render non-blocking client-side skeletons while data loads (with SSR data still prefetched), and heavy editors, media pickers, permission editors, and administrative forms are lazily loaded with skeleton fallbacks. Global platform statistics, date-filtered reporting, and per-user activity subpages remain planned.
 
 It must provide access to:
 
@@ -1127,7 +1127,7 @@ The platform is implemented incrementally in the following order.
 
 ### Phase 1 — Infrastructure (Complete)
 
-- Environment validation (`server/utils/env.ts`), PostgreSQL connection, Drizzle ORM, domain schemas and migrations (`0000` through `0011`), ESLint/Prettier, typechecking, build and custom commit scripts, Nuxt UI layout, Nuxt i18n, English/Arabic locales, RTL/LTR support, and locale-aware formatting.
+- Environment validation (`server/utils/env.ts`), PostgreSQL connection, Drizzle ORM, domain schemas and migrations (`0000` through `0012`), ESLint/Prettier, typechecking, build and custom commit scripts, Nuxt UI layout, Nuxt i18n, English/Arabic locales, RTL/LTR support, and locale-aware formatting.
 
 ### Phase 2 — Authentication & Authorization (Complete)
 

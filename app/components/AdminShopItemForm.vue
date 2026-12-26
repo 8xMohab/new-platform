@@ -233,7 +233,18 @@ function handleSubmit() {
           class="sm:col-span-2"
         >
           <div class="max-w-md">
-            <MediaPicker v-model="imageSelection" test-id="shop-item-image" />
+            <Suspense>
+              <LazyMediaPicker
+                v-model="imageSelection"
+                test-id="shop-item-image"
+              />
+              <template #fallback>
+                <div aria-busy="true">
+                  <USkeleton class="h-10 w-full rounded-md" />
+                  <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+                </div>
+              </template>
+            </Suspense>
           </div>
         </UFormField>
 

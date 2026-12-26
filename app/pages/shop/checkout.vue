@@ -40,7 +40,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<PublicShopItemDetail>(
+} = useLazyFetch<PublicShopItemDetail>(
   () => `/api/shop/items/${encodeURIComponent(itemId.value)}`,
   {
     query: { locale },
@@ -217,6 +217,8 @@ useSeoMeta({
     <div
       v-else-if="pending && !item"
       class="mx-auto mt-8 max-w-2xl space-y-4"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton class="h-40 rounded-lg" />

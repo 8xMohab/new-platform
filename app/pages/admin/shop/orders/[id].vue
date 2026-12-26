@@ -14,30 +14,34 @@ const getErrorMessage = useApiError()
 
 const orderId = computed(() => String(route.params.id ?? ''))
 
-const {
-  data: order,
-  error: loadError,
-  refresh,
-} = await useFetch<AdminShopOrder>(
+const pageRequest = useLazyFetch<AdminShopOrder>(
   () => `/api/admin/shop/orders/${encodeURIComponent(orderId.value)}`,
   { query: { locale } },
 )
+const { data: order, pending, error: loadError, refresh } = pageRequest
 
-if (loadError.value || !order.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !order.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -117,7 +121,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="order" class="py-12">
+  <AppPageSkeleton v-if="pending && !order" variant="detail" />
+  <UContainer v-else-if="order" class="py-12">
     <UButton
       :to="localePath('/admin/shop/orders')"
       :icon="backIcon"

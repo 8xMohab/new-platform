@@ -16,7 +16,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<AdminAnnouncement[]>('/api/admin/announcements')
+} = useLazyFetch<AdminAnnouncement[]>('/api/admin/announcements')
 
 function displayTitle(announcement: AdminAnnouncement): string {
   return (
@@ -59,6 +59,8 @@ useSeoMeta({ title: () => t('announcements.management.title') })
     <div
       v-if="pending && !announcements?.length"
       class="mt-8 grid gap-6 lg:grid-cols-2"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 4" :key="index" class="h-40 rounded-lg" />

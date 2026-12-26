@@ -213,10 +213,20 @@ const selectedId = computed(() => props.modelValue?.id ?? null)
               v-if="showUpload && canCreateMedia"
               :ui="{ body: 'p-4 sm:p-4' }"
             >
-              <MediaUploadForm
-                :endpoint="endpoint"
-                @uploaded="handleUploaded"
-              />
+              <Suspense>
+                <LazyMediaUploadForm
+                  :endpoint="endpoint"
+                  @uploaded="handleUploaded"
+                />
+                <template #fallback>
+                  <div aria-busy="true">
+                    <USkeleton class="h-40 w-full rounded-lg" />
+                    <p class="sr-only" role="status">
+                      {{ t('common.loading') }}
+                    </p>
+                  </div>
+                </template>
+              </Suspense>
             </UCard>
 
             <div v-if="loading" class="grid gap-3 sm:grid-cols-2">

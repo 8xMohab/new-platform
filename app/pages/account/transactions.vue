@@ -15,7 +15,7 @@ const {
   pending,
   error,
   refresh,
-} = await useFetch<CustomerLoyaltyTransaction[]>('/api/account/transactions', {
+} = useLazyFetch<CustomerLoyaltyTransaction[]>('/api/account/transactions', {
   query: { locale },
 })
 
@@ -65,6 +65,8 @@ useSeoMeta({ title: () => t('shop.transactions.metaTitle') })
     <div
       v-if="pending && !transactions?.length"
       class="mt-8 space-y-3"
+      role="status"
+      :aria-label="t('common.loading')"
       aria-busy="true"
     >
       <USkeleton v-for="index in 5" :key="index" class="h-20 rounded-lg" />

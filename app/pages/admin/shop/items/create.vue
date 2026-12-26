@@ -67,13 +67,18 @@ useSeoMeta({ title: () => t('adminShop.form.createTitle') })
       </p>
 
       <div class="mt-8">
-        <AdminShopItemForm
-          :submit-label="t('adminShop.form.submitCreate')"
-          :cancel-to="localePath('/admin/shop/items')"
-          :submitting="saving"
-          :error-message="errorMessage"
-          @submit="save"
-        />
+        <Suspense>
+          <LazyAdminShopItemForm
+            :submit-label="t('adminShop.form.submitCreate')"
+            :cancel-to="localePath('/admin/shop/items')"
+            :submitting="saving"
+            :error-message="errorMessage"
+            @submit="save"
+          />
+          <template #fallback>
+            <AppFormSkeleton />
+          </template>
+        </Suspense>
       </div>
     </div>
   </UContainer>

@@ -55,13 +55,10 @@ const displayName = computed(() => {
   return pickTranslation(value.translations, locale.value)?.name ?? value.brand
 })
 
-const {
-  data: product,
-  error: loadError,
-  refresh,
-} = await useFetch<AdminProduct>(
+const pageRequest = useLazyFetch<AdminProduct>(
   () => `/api/admin/products/${encodeURIComponent(productId.value)}`,
 )
+const { data: product, pending, error: loadError, refresh } = pageRequest
 
 function throwProductError() {
   throw createError({
@@ -70,15 +67,22 @@ function throwProductError() {
   })
 }
 
-if (loadError.value || !product.value) {
-  throwProductError()
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !product.value) {
     throwProductError()
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throwProductError()
+    }
+  },
+  { immediate: true },
+)
 
 const backIcon = computed(() =>
   localeProperties.value.dir === 'rtl'
@@ -200,7 +204,8 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
 </script>
 
 <template>
-  <UContainer v-if="product" class="py-12">
+  <AppPageSkeleton v-if="pending && !product" variant="form" />
+  <UContainer v-else-if="product" class="py-12">
     <UButton
       :to="localePath('/admin/products')"
       :icon="backIcon"
@@ -278,7 +283,18 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
             {{ t('products.management.imageDescription') }}
           </p>
           <div class="mt-4">
-            <MediaPicker v-model="imagePickerValue" test-id="product-image" />
+            <Suspense>
+              <LazyMediaPicker
+                v-model="imagePickerValue"
+                test-id="product-image"
+              />
+              <template #fallback>
+                <div aria-busy="true">
+                  <USkeleton class="h-10 w-full rounded-md" />
+                  <p class="sr-only" role="status">{{ t('common.loading') }}</p>
+                </div>
+              </template>
+            </Suspense>
           </div>
         </div>
       </UCard>
@@ -347,11 +363,21 @@ useSeoMeta({ title: () => t('products.management.editTitle') })
             </p>
 
             <div class="mt-3">
-              <MarkdownEditor
-                v-model="drafts[code].content"
-                :placeholder="t('products.detail.content.placeholder')"
-                :test-id="`${code}-content-editor`"
-              />
+              <Suspense>
+                <LazyMarkdownEditor
+                  v-model="drafts[code].content"
+                  :placeholder="t('products.detail.content.placeholder')"
+                  :test-id="`${code}-content-editor`"
+                />
+                <template #fallback>
+                  <div aria-busy="true">
+                    <USkeleton class="h-64 w-full rounded-lg" />
+                    <p class="sr-only" role="status">
+                      {{ t('common.loading') }}
+                    </p>
+                  </div>
+                </template>
+              </Suspense>
             </div>
           </div>
         </div>

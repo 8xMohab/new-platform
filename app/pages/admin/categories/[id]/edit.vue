@@ -23,30 +23,34 @@ const getErrorMessage = useApiError()
 
 const categoryId = computed(() => String(route.params.id ?? ''))
 
-const {
-  data: category,
-  error: loadError,
-  refresh,
-} = await useFetch<AdminCategoryDetail>(
+const pageRequest = useLazyFetch<AdminCategoryDetail>(
   () => `/api/admin/categories/${encodeURIComponent(categoryId.value)}`,
   { query: { locale } },
 )
+const { data: category, pending, error: loadError, refresh } = pageRequest
 
-if (loadError.value || !category.value) {
-  throw createError({
-    statusCode: loadError.value?.statusCode ?? 500,
-    fatal: true,
-  })
-}
-
-watch(loadError, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (loadError.value || !category.value) {
     throw createError({
-      statusCode: value.statusCode ?? 500,
+      statusCode: loadError.value?.statusCode ?? 500,
       fatal: true,
     })
   }
-})
+}
+
+watch(
+  loadError,
+  (value) => {
+    if (value) {
+      throw createError({
+        statusCode: value.statusCode ?? 500,
+        fatal: true,
+      })
+    }
+  },
+  { immediate: true },
+)
 
 const displayName = computed(() => {
   if (!category.value) {
@@ -103,7 +107,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer v-if="category" class="py-12">
+  <AppPageSkeleton v-if="pending && !category" variant="form" />
+  <UContainer v-else-if="category" class="py-12">
     <UButton
       :to="localePath(`/admin/categories/${category.id}`)"
       :icon="backIcon"
@@ -127,14 +132,19 @@ useSeoMeta({
       <p class="mt-1 text-sm text-muted">{{ displayName }}</p>
 
       <div class="mt-8">
-        <AdminCategoryForm
-          :category="category"
-          :submit-label="t('categories.edit.submit')"
-          :cancel-to="localePath(`/admin/categories/${category.id}`)"
-          :submitting="saving"
-          :error-message="errorMessage"
-          @submit="save"
-        />
+        <Suspense>
+          <LazyAdminCategoryForm
+            :category="category"
+            :submit-label="t('categories.edit.submit')"
+            :cancel-to="localePath(`/admin/categories/${category.id}`)"
+            :submitting="saving"
+            :error-message="errorMessage"
+            @submit="save"
+          />
+          <template #fallback>
+            <AppFormSkeleton />
+          </template>
+        </Suspense>
       </div>
     </div>
   </UContainer>

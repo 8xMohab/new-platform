@@ -8,6 +8,7 @@ useHead(() => ({
 
 <template>
   <UApp>
+    <NuxtLoadingIndicator color="var(--ui-primary)" :height="3" />
     <NuxtRouteAnnouncer />
     <NuxtLayout>
       <NuxtPage />

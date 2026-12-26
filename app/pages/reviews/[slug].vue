@@ -8,10 +8,11 @@ const { can } = usePermissions()
 
 const slug = computed(() => String(route.params.slug ?? ''))
 
-const { data: review, error } = await useFetch<PublicReviewDetail>(
+const pageRequest = useLazyFetch<PublicReviewDetail>(
   () => `/api/reviews/${encodeURIComponent(slug.value)}`,
   { query: { locale } },
 )
+const { data: review, error, pending } = pageRequest
 
 function throwReviewError() {
   throw createError({
@@ -20,15 +21,22 @@ function throwReviewError() {
   })
 }
 
-if (error.value || !review.value) {
-  throwReviewError()
-}
-
-watch(error, (value) => {
-  if (value) {
+if (import.meta.server) {
+  await pageRequest
+  if (error.value || !review.value) {
     throwReviewError()
   }
-})
+}
+
+watch(
+  error,
+  (value) => {
+    if (value) {
+      throwReviewError()
+    }
+  },
+  { immediate: true },
+)
 
 const canEditReview = computed(() => can('reviews_update'))
 
@@ -45,7 +53,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <UContainer class="py-12 sm:py-16">
+  <AppPageSkeleton v-if="pending && !review" variant="detail" />
+  <UContainer v-else-if="review" class="py-12 sm:py-16">
     <UButton
       :to="localePath('/reviews')"
       :icon="backIcon"
@@ -56,7 +65,7 @@ useSeoMeta({
       {{ t('reviews.detail.back') }}
     </UButton>
 
-    <article v-if="review" class="mt-6">
+    <article class="mt-6">
       <header class="max-w-3xl">
         <ul
           v-if="review.categories.length"

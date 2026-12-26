@@ -32,7 +32,7 @@ const toggleLabel = computed(() =>
     : t('navigation.collapseSidebar'),
 )
 
-const { data: unread } = await useFetch<{ count: number }>(
+const { data: unread } = useLazyFetch<{ count: number }>(
   '/api/notifications/unread-count',
   { key: 'notification-unread-count' },
 )
