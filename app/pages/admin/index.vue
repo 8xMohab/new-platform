@@ -194,7 +194,7 @@ useSeoMeta({
       </UBadge>
     </div>
 
-    <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="motion-stagger mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <UCard>
         <p class="text-sm text-muted">{{ t('admin.labels.status') }}</p>
         <p class="mt-2 text-lg font-semibold">
@@ -248,15 +248,17 @@ useSeoMeta({
               class="group"
             >
               <UCard
-                class="h-full transition-colors group-hover:bg-elevated/50"
+                class="motion-card h-full transition-colors group-hover:bg-elevated/50"
               >
                 <div class="flex items-start justify-between gap-3">
-                  <div class="rounded-lg bg-primary/10 p-3 text-primary">
+                  <div
+                    class="motion-icon rounded-lg bg-primary/10 p-3 text-primary"
+                  >
                     <UIcon :name="entry.icon" class="block size-6" />
                   </div>
                   <UIcon
                     name="i-lucide-arrow-up-right"
-                    class="size-5 text-dimmed transition-colors group-hover:text-primary"
+                    class="motion-arrow size-5 text-dimmed transition-colors group-hover:text-primary"
                   />
                 </div>
                 <h4 class="mt-4 text-lg font-semibold">

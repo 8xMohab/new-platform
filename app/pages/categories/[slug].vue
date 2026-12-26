@@ -102,7 +102,7 @@ useSeoMeta({
 
         <ul
           v-if="category.products.length"
-          class="mt-8 grid grid-cols-1 gap-6 @2xl:grid-cols-2 @5xl:grid-cols-3 @6xl:grid-cols-4"
+          class="motion-stagger mt-8 grid grid-cols-1 gap-6 @2xl:grid-cols-2 @5xl:grid-cols-3 @6xl:grid-cols-4"
         >
           <li v-for="product in category.products" :key="product.id">
             <ProductCard :product="product" />
@@ -151,7 +151,7 @@ useSeoMeta({
           >
             <UCard
               :ui="{
-                root: 'group relative flex h-full flex-col overflow-hidden transition-colors hover:bg-elevated/50 focus-within:ring-2 focus-within:ring-primary',
+                root: 'motion-card group relative flex h-full flex-col overflow-hidden transition-colors hover:bg-elevated/50 focus-within:ring-2 focus-within:ring-primary',
                 body: 'flex flex-1 flex-col p-0 sm:p-0',
               }"
             >

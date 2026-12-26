@@ -21,7 +21,7 @@ watch(
 
 <template>
   <div
-    class="relative flex w-full aspect-16/9 items-center justify-center overflow-hidden bg-elevated"
+    class="motion-image relative flex w-full aspect-16/9 items-center justify-center overflow-hidden bg-elevated"
   >
     <img
       v-if="src && !failed"

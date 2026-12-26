@@ -245,14 +245,16 @@ useSeoMeta({
           :to="localePath(link.to)"
           class="group"
         >
-          <UCard class="h-full transition-colors group-hover:bg-elevated/50">
+          <UCard
+            class="motion-card h-full transition-colors group-hover:bg-elevated/50"
+          >
             <div class="flex items-start justify-between gap-3">
               <div class="rounded-lg bg-primary/10 p-3 text-primary">
                 <UIcon :name="link.icon" class="block size-6" />
               </div>
               <UIcon
                 name="i-lucide-arrow-up-right"
-                class="size-5 text-dimmed transition-colors group-hover:text-primary"
+                class="motion-arrow size-5 text-dimmed transition-colors group-hover:text-primary"
               />
             </div>
             <h3 class="mt-4 text-lg font-semibold">{{ link.title }}</h3>

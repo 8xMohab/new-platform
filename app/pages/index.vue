@@ -41,7 +41,7 @@ useSeoMeta({
 
 <template>
   <UContainer class="py-16 sm:py-24">
-    <section class="mx-auto max-w-3xl text-center">
+    <section class="motion-rise mx-auto max-w-3xl text-center">
       <UBadge color="primary" variant="soft" size="lg">
         <UIcon name="i-lucide-sparkles" class="size-4" />
         {{ t('home.eyebrow') }}
@@ -67,12 +67,12 @@ useSeoMeta({
         {{ t('home.milestones.description') }}
       </p>
 
-      <ol class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ol class="motion-stagger mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <li v-for="milestone in milestones" :key="milestone.key">
-          <UCard class="h-full">
+          <UCard class="motion-card group h-full">
             <div class="flex items-start gap-4">
               <span
-                class="flex size-10 shrink-0 items-center justify-center rounded-full"
+                class="motion-icon flex size-10 shrink-0 items-center justify-center rounded-full"
                 :class="
                   milestone.status === 'complete'
                     ? 'bg-success/10 text-success'
@@ -150,7 +150,7 @@ useSeoMeta({
         <li class="sr-only" role="status">{{ t('common.loading') }}</li>
       </ul>
 
-      <ul v-else class="mt-6 flex flex-wrap gap-3">
+      <ul v-else class="motion-stagger mt-6 flex flex-wrap gap-3">
         <li v-for="category in categories" :key="category.id">
           <UButton
             :to="localePath(`/categories/${category.slug}`)"
@@ -176,15 +176,19 @@ useSeoMeta({
         {{ t('home.explore.description') }}
       </p>
 
-      <div class="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div class="motion-stagger mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         <NuxtLink
           v-for="entry in exploreEntries"
           :key="entry.key"
           :to="localePath(entry.to)"
           class="group"
         >
-          <UCard class="h-full transition-colors group-hover:bg-elevated/50">
-            <div class="mb-4 w-fit rounded-lg bg-primary/10 p-3 text-primary">
+          <UCard
+            class="motion-card h-full transition-colors group-hover:bg-elevated/50"
+          >
+            <div
+              class="motion-icon mb-4 w-fit rounded-lg bg-primary/10 p-3 text-primary"
+            >
               <UIcon :name="entry.icon" class="block size-6" />
             </div>
             <h3 class="text-lg font-semibold">
@@ -197,8 +201,14 @@ useSeoMeta({
               class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:underline"
             >
               {{ t('home.explore.open') }}
-              <UIcon name="i-lucide-arrow-right" class="size-4 rtl:hidden" />
-              <UIcon name="i-lucide-arrow-left" class="size-4 ltr:hidden" />
+              <UIcon
+                name="i-lucide-arrow-right"
+                class="motion-arrow size-4 rtl:hidden"
+              />
+              <UIcon
+                name="i-lucide-arrow-left"
+                class="motion-arrow size-4 ltr:hidden"
+              />
             </span>
           </UCard>
         </NuxtLink>

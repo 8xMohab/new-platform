@@ -135,11 +135,16 @@ useSeoMeta({
         </template>
       </UAlert>
 
-      <div v-else-if="reviews?.length" :class="gridClass" :aria-busy="pending">
+      <div
+        v-else-if="reviews?.length"
+        :class="gridClass"
+        class="motion-stagger"
+        :aria-busy="pending"
+      >
         <article v-for="review in reviews" :key="review.id" class="h-full">
           <UCard
             :ui="{
-              root: 'group relative flex h-full flex-col overflow-hidden transition-colors hover:bg-elevated/50 focus-within:ring-2 focus-within:ring-primary',
+              root: 'motion-card group relative flex h-full flex-col overflow-hidden transition-colors hover:bg-elevated/50 focus-within:ring-2 focus-within:ring-primary',
               body: 'flex flex-1 flex-col p-0 sm:p-0',
             }"
           >

@@ -2,22 +2,11 @@
 
 This file provides durable guidance for LLMs and coding agents working in this repository. Read it before making changes.
 
-## Find the authoritative guides in `Architecture/`
+## Authoritative guide
 
-**Before implementing a feature or changing infrastructure, read the relevant guide in `Architecture/`.** Do not rely only on this file, `MEMORY.md`, prior conversations, or assumptions.
+**Read `FEATURE_MAP.md` before implementing or changing any feature or infrastructure.** It is the single project source of truth for the feature map, business logic, data constraints, permissions, routes, UI standards, and current implemented state. Do not rely only on this file, `MEMORY.md`, prior conversations, or assumptions.
 
-| Guide                                            | Use it for                                                                                                                                  |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Architecture/Initialization.md`                 | Technology stack, project structure, localization, environment validation, database rules, security, code quality, and development workflow |
-| `Architecture/Features.md`                       | Functional requirements, business rules, user journeys, permissions, and implementation phases                                              |
-| `Architecture/Data Model.md`                     | Authoritative entities, fields, relationships, and database constraints                                                                     |
-| `Architecture/Structure.md`                      | Planned customer-facing and administrative pages and routes                                                                                 |
-| `Architecture/Processes/Product Verification.md` | QR identities, security-code generation, verification, replacements, invalidation, claims, and related invariants                           |
-| `Architecture/Component Sketches/`               | Feature-specific component and interface sketches                                                                                           |
-
-Read multiple guides when they cover the same feature. For example, a claims feature requires `Features.md`, `Data Model.md`, and the product-verification process guide.
-
-These documents are the project source of truth. If an implementation requires a business-rule or data-model change, update the appropriate architecture document in the same change rather than creating a conflicting source of truth. Some process guides explicitly identify model additions that must be documented in `Data Model.md` before implementation.
+The legacy `Architecture/` directory has been removed. Anything in old architecture notes that is not implemented in the current application is not product scope; do not resurrect planned/unimplemented ideas from it. The current application state is the baseline. If an implementation requires a business-rule, UI-behavior, route, permission, or data-model change, update `FEATURE_MAP.md` in the same change rather than creating a conflicting source of truth.
 
 ## Project overview
 
@@ -71,11 +60,11 @@ server/utils/env.ts     Centralized environment schema and validation
 server/db/schema/       Drizzle schemas, organized by domain when implemented
 server/db/index.ts      PostgreSQL/Drizzle connection management when implemented
 scripts/                Development and maintenance scripts
-Architecture/           Authoritative product and technical guides
+FEATURE_MAP.md          Authoritative feature map, business logic, and UI standards
 public/                 Static public assets
 ```
 
-The suggested structure in `Architecture/Initialization.md` is intentional, but there is no need to create empty directories before they contain real implementation.
+Create directories/files only when they contain real implementation; follow the existing repository layout.
 
 ## Implementation rules
 
@@ -103,7 +92,7 @@ Localization is foundational, not a later enhancement.
 - Use Vue I18n date, number, and currency formatting instead of locale-insensitive formatting.
 - Test every user-facing feature in English and Arabic, including navigation, forms, validation, errors, dialogs, and responsive layouts.
 - Use translation tables for localized database content. Do not duplicate parent entities or store translation JSON blobs.
-- Follow the active-locale → English → explicit-missing-content fallback behavior described in the architecture guides.
+- Follow the active-locale → English → explicit-missing-content fallback behavior described in `FEATURE_MAP.md`.
 - Nuxt UI automatically localizes internal link targets. Do not pass an already-localized switch-locale URL back through a localizing `UButton`/`ULink`; use Nuxt i18n's `setLocale()` for the locale switcher.
 
 ### Environment and secrets
@@ -117,7 +106,7 @@ Localization is foundational, not a later enhancement.
 
 ### Database
 
-Follow `Architecture/Data Model.md` and the database requirements in `Architecture/Initialization.md` together.
+Follow the data model, business logic, and database requirements in `FEATURE_MAP.md`.
 
 - Use PostgreSQL, Drizzle ORM, and Drizzle Kit migrations.
 - Keep schemas under `server/db/schema/`, organized by domain.
@@ -127,8 +116,8 @@ Follow `Architecture/Data Model.md` and the database requirements in `Architectu
 - Use transactions for claims, points movements, replacement-code changes, and other operations that must succeed or fail together.
 - Never query the database directly from Vue components or browser code.
 - Put queries behind server services or API handlers.
-- Preserve verification, claim, assignment, and loyalty history as required by the guides.
-- If the model must change, update `Architecture/Data Model.md` before or alongside the schema implementation.
+- Preserve verification, claim, assignment, and loyalty history as required by `FEATURE_MAP.md`.
+- If the model must change, update `FEATURE_MAP.md` before or alongside the schema implementation.
 
 ### UI and icons
 
@@ -136,31 +125,36 @@ Follow `Architecture/Data Model.md` and the database requirements in `Architectu
 - Do not introduce another component or icon library without a clear requirement.
 - Reuse Nuxt UI form and validation integrations where appropriate.
 - Use Nuxt UI semantic colors and shared design tokens rather than hardcoded palette classes.
-- Include proper loading, empty, success, and error states when implementing features.
 - Keep administrative interfaces responsive and bidirectional.
+- Follow the **UI Feature Standard** in `FEATURE_MAP.md` for every UI feature. This is mandatory:
+  - Route data fetches use lazy fetching (`useLazyFetch`/`useLazyAsyncData`) with SSR prefetch preserved, skeletons while loading, and actionable empty/error/success states.
+  - Loading states use `AppPageSkeleton`/`AppFormSkeleton` (or consistent `USkeleton` layouts), `aria-busy`, localized accessibility status, and pending placeholders/disabled states for dependent options.
+  - Heavy/conditional UI components are lazily loaded with Nuxt `Lazy` components and `<Suspense>` fallback skeletons; keep layout-critical navigation/header components eager.
+  - Interactions/animations use the shared CSS motion layer (`motion-rise`, `motion-stagger`, `motion-card`, `motion-image`, `motion-arrow`, `motion-icon`, `motion-pop`, page/layout transitions) and must be subtle, direction-aware, and fully disabled under `prefers-reduced-motion: reduce`.
+  - Verify loading skeletons, loaded content, error/retry paths, both locales/RTL, mobile layout, lint/typecheck/build, and no runtime exceptions.
 
 ### Security and permissions
 
 - Enforce permissions on the server for every protected operation. Hiding UI is not authorization.
 - Keep the class/permission model consistent across database definitions, TypeScript types, predefined classes, and localized labels.
-- Preserve the distinction between simulated authentication and genuinely verified email/phone identifiers.
-- Never implement AES-FF1 manually. Follow the vetted-library, HKDF, key-version, and deterministic-code requirements in the product-verification guide.
+- Preserve the identity rules in `FEATURE_MAP.md`: contacts are registered/changed only through OTP-validated flows, no persisted email/phone verified flags exist, customer email is prohibited, and staff phone numbers are locked out of customer claims/loyalty.
+- Never implement AES-FF1 manually. Follow the vetted-library, HKDF, key-version, and deterministic-code rules in `FEATURE_MAP.md` and `shared/config/verification.ts`.
 - Never expose internal cryptographic details, code slots, or sensitive identifiers unnecessarily.
 
 ## Feature workflow
 
-1. Identify and read the relevant guides in `Architecture/`.
-2. Inspect the current implementation and `MEMORY.md` for project state.
-3. Confirm the relevant business rules, data relationships, permissions, and localization requirements.
+1. Read `FEATURE_MAP.md` first (including the UI Feature Standard for UI work).
+2. Inspect the current implementation and `MEMORY.md` for project state; remember legacy `Architecture/` plans are obsolete and current implemented behavior is the baseline.
+3. Confirm the relevant business rules, data relationships, permissions, routes, UI loading/error/empty states, and localization requirements.
 4. Implement or update schemas and migrations when required.
 5. Implement server services and API handlers with validation and authorization.
-6. Implement frontend pages and reusable components.
+6. Implement frontend pages and reusable components with lazy loading, skeletons, accessible states, and motion interactions.
 7. Add matching English and Arabic messages and verify RTL/LTR behavior.
 8. Add or update focused tests when the project has an applicable test setup.
 9. Run formatting, lint, typecheck, and production build.
-10. Update `MEMORY.md` after a meaningful milestone and update architecture documentation if decisions changed.
+10. Update `FEATURE_MAP.md` when behavior/rules/UI conventions change and update `MEMORY.md` after a meaningful milestone.
 11. Commit only when requested, using the custom commit script.
 
 ## Definition of done
 
-A change is complete when it satisfies the architecture requirements, keeps secrets and database work server-side, supports both locales and directions where applicable, preserves required integrity rules, passes lint/typecheck/build, and leaves documentation accurate.
+A change is complete when it satisfies `FEATURE_MAP.md`, keeps secrets and database work server-side, supports both locales and directions where applicable, handles loading/empty/success/error states (with skeletons, lazy loading, and reduced-motion-safe interactions for UI work), preserves required integrity rules, passes lint/typecheck/build, and leaves `FEATURE_MAP.md`, `MEMORY.md`, and localization accurate.

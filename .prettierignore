@@ -12,6 +12,3 @@ pnpm-lock.yaml
 # Drizzle Kit writes its migration journal as minified JSON and rewrites it on
 # every `db:generate`, so formatting it would only cause churn.
 server/db/migrations
-
-# Architecture specifications are maintained independently of app formatting.
-Architecture

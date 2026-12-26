@@ -17,7 +17,7 @@ const usesFallback = computed(() => props.product.locale !== locale.value)
   <article class="h-full">
     <UCard
       :ui="{
-        root: 'group relative h-full transition-colors hover:bg-elevated/50 focus-within:ring-2 focus-within:ring-primary',
+        root: 'motion-card group relative h-full transition-colors hover:bg-elevated/50 focus-within:ring-2 focus-within:ring-primary',
         body: 'flex h-full flex-col p-0 sm:p-0',
       }"
     >

@@ -89,7 +89,7 @@ useSeoMeta({
       </div>
 
       <template v-else>
-        <ul :class="gridClass">
+        <ul :class="gridClass" class="motion-stagger">
           <li v-for="product in items" :key="product.id" class="min-w-0">
             <ProductCard :product="product" />
           </li>

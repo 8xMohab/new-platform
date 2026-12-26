@@ -8,10 +8,207 @@
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+:root {
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration-fast: 140ms;
+  --motion-duration-base: 220ms;
+  --motion-duration-slow: 420ms;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes motion-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  70% {
+    transform: scale(1.08);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.page-enter-active {
+  transition:
+    opacity var(--motion-duration-base) ease-out,
+    transform var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.page-leave-active {
+  transition:
+    opacity var(--motion-duration-fast) ease-in,
+    transform var(--motion-duration-fast) ease-in;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
+.layout-enter-active,
+.layout-leave-active {
+  transition: opacity var(--motion-duration-base) ease-out;
+}
+
+.layout-enter-from,
+.layout-leave-to {
+  opacity: 0;
+}
+
+.motion-rise {
+  animation: motion-rise var(--motion-duration-slow) var(--motion-ease-out) both;
+}
+
+.motion-stagger > * {
+  animation: motion-rise var(--motion-duration-slow) var(--motion-ease-out) both;
+}
+
+.motion-stagger > *:nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.motion-stagger > *:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.motion-stagger > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.motion-stagger > *:nth-child(4) {
+  animation-delay: 160ms;
+}
+
+.motion-stagger > *:nth-child(5) {
+  animation-delay: 200ms;
+}
+
+.motion-stagger > *:nth-child(6) {
+  animation-delay: 240ms;
+}
+
+.motion-stagger > *:nth-child(7) {
+  animation-delay: 280ms;
+}
+
+.motion-stagger > *:nth-child(n + 8) {
+  animation-delay: 320ms;
+}
+
+.motion-card {
+  transition:
+    transform 240ms var(--motion-ease-out),
+    box-shadow 240ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.motion-image {
+  overflow: hidden;
+}
+
+.motion-image img {
+  transition: transform 600ms var(--motion-ease-out);
+}
+
+.motion-arrow {
+  transition: transform 200ms var(--motion-ease-out);
+}
+
+.motion-pop {
+  animation: motion-pop 320ms var(--motion-ease-out) both;
+}
+
+.group:hover .motion-image img {
+  transform: scale(1.04);
+}
+
+.group:hover .motion-arrow {
+  transform: translateX(0.2rem);
+}
+
+:dir(rtl) .group:hover .motion-arrow {
+  transform: translateX(-0.2rem);
+}
+
+.group:hover .motion-icon {
+  transform: scale(1.08);
+}
+
+.motion-icon {
+  transition: transform 240ms var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .motion-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.45);
+  }
+
+  .motion-card:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-enter-active,
+  .page-leave-active,
+  .layout-enter-active,
+  .layout-leave-active {
+    transition: none;
+  }
+
+  .motion-rise,
+  .motion-stagger > *,
+  .motion-pop {
+    animation: none;
+  }
+
+  .motion-card,
+  .motion-image img,
+  .motion-arrow,
+  .motion-icon {
+    transition: none;
+  }
+
+  .group:hover .motion-image img,
+  .group:hover .motion-arrow,
+  :dir(rtl) .group:hover .motion-arrow,
+  .group:hover .motion-icon,
+  .motion-card:hover,
+  .motion-card:active {
+    transform: none;
+  }
 }

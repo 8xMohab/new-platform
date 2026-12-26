@@ -105,7 +105,7 @@ useSeoMeta({ title: () => t('batches.list.title') })
       <li v-for="batch in batches" :key="batch.id">
         <NuxtLink
           :to="localePath(`/admin/batches/${batch.id}`)"
-          class="group flex h-full flex-col gap-4 rounded-lg bg-default p-5 ring ring-default transition-colors hover:bg-elevated/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="motion-card group flex h-full flex-col gap-4 rounded-lg bg-default p-5 ring ring-default transition-colors hover:bg-elevated/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">

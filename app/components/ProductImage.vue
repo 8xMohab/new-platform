@@ -22,7 +22,7 @@ watch(
 
 <template>
   <div
-    class="relative flex w-full items-center justify-center overflow-hidden bg-elevated aspect-4/3"
+    class="motion-image relative flex w-full items-center justify-center overflow-hidden bg-elevated aspect-4/3"
   >
     <img
       v-if="src && !failed"

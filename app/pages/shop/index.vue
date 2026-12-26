@@ -114,11 +114,14 @@ useSeoMeta({
       </p>
     </div>
 
-    <ul v-else class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    <ul
+      v-else
+      class="motion-stagger mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+    >
       <li
         v-for="item in items"
         :key="item.id"
-        class="flex flex-col overflow-hidden rounded-lg bg-default ring ring-default"
+        class="motion-card group flex flex-col overflow-hidden rounded-lg bg-default ring ring-default"
       >
         <NuxtLink :to="localePath(`/shop/${item.id}`)" class="block">
           <ShopItemImage

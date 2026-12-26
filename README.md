@@ -40,7 +40,7 @@ Set `PUBLIC_SITE_URL` to the customer-facing origin (optionally with a base path
 
 The server connects to PostgreSQL through Drizzle ORM using the `postgres` driver. Connection management lives in `server/db/index.ts`: the pool is created lazily on the first query, so importing the module never opens a connection.
 
-Schema definitions live in `server/db/schema/`. `server/db/schema/index.ts` is the single entry point shared by Drizzle Kit and the server client, so export every schema module from it. The initial schema and migration define the full data model documented in `Architecture/Data Model.md` (roles and permissions, users, catalog, production, verification, claims, invalidations, reviews, notifications, loyalty shop, and loyalty ledger). The centralized permission registry lives in `shared/permissions.ts`.
+Schema definitions live in `server/db/schema/`. `server/db/schema/index.ts` is the single entry point shared by Drizzle Kit and the server client, so export every schema module from it. The schema and migrations implement the data model documented in `FEATURE_MAP.md` (roles and permissions, users, catalog, production, verification, claims, invalidations, reviews, notifications, loyalty shop, and loyalty ledger). The centralized permission registry lives in `shared/permissions.ts`.
 
 ```bash
 pnpm db:generate # generate a migration from schema changes
@@ -128,7 +128,7 @@ Product and review content is stored as Markdown in PostgreSQL on translation ro
 
 ## Demo products
 
-The administrative product pages are not built yet, so a local script fills the catalogue with demo data for reviewing the public pages:
+A local script fills the catalogue with demo data for reviewing the public pages:
 
 ```bash
 pnpm db:seed:demo-products             # create or refresh 4 categories and 18 products
@@ -177,9 +177,8 @@ The command runs lint, typecheck, and the production build in sequence. It stops
 
 ## Project conventions
 
-- `Architecture/Initialization.md`: infrastructure and implementation guidelines
-- `Architecture/Features.md`: functional and business requirements
-- `Architecture/Data Model.md`: authoritative database model
+- `FEATURE_MAP.md`: authoritative feature map, business logic, data rules, and UI feature standard
+- `AGENTS.md`: coding-agent workflow and repository rules
 - `shared/config/locales.ts`: supported locales, default locale, and fallback locale
 - `localization/`: predefined English and Arabic UI messages
 - `server/utils/env.ts`: centralized server environment validation
