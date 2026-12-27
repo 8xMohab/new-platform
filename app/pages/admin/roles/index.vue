@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 definePageMeta({
   requiredPermission: 'roles_read',
 })
@@ -26,8 +27,19 @@ const {
   refresh,
 } = useLazyFetch<AdminRole[]>('/api/admin/roles')
 
-const search = ref('')
+const { value: queryValue } = useAdminResourceQuery()
+const searchTerm = computed(() => queryValue('search'))
 const actorLevel = computed(() => user.value?.role?.level ?? 0)
+
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('roles.list.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'admin-roles-search',
+  },
+])
 
 function canManageRole(role: AdminRole): boolean {
   return (
@@ -40,7 +52,7 @@ function canEditRole(role: AdminRole): boolean {
 }
 
 const filteredRoles = computed(() => {
-  const term = search.value.trim().toLocaleLowerCase()
+  const term = searchTerm.value.trim().toLocaleLowerCase()
 
   if (!term) {
     return roles.value ?? []
@@ -81,14 +93,7 @@ useSeoMeta({ title: () => t('roles.list.title') })
       </UButton>
     </div>
 
-    <div class="mt-6 max-w-md">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        :placeholder="t('roles.list.searchPlaceholder')"
-        class="w-full"
-      />
-    </div>
+    <AdminResourceFilters class="mt-6" :searchables="searchables" />
 
     <div
       v-if="pending && !roles?.length"

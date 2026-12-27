@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AdminClaim } from '#shared/types/verification-admin'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 const props = defineProps<{
   segmentId?: string
@@ -10,27 +11,7 @@ const localePath = useLocalePath()
 const { can } = usePermissions()
 const getErrorMessage = useApiError()
 const requestFetch = useRequestFetch()
-
-const search = ref('')
-const appliedSearch = ref('')
-const productFilter = ref('all')
-const batchFilter = ref('all')
-const statusFilter = ref('all')
-const from = ref('')
-const to = ref('')
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-
-watch(search, (value) => {
-  if (searchTimer) clearTimeout(searchTimer)
-  searchTimer = setTimeout(() => {
-    appliedSearch.value = value.trim()
-  }, 300)
-})
-
-onBeforeUnmount(() => {
-  if (searchTimer) clearTimeout(searchTimer)
-})
+const { value: queryValue } = useAdminResourceQuery()
 
 const { data: products } = useLazyAsyncData(
   'claim-filter-products',
@@ -75,20 +56,89 @@ const batchItems = computed(() => [
   })),
 ])
 
-const query = computed(() => ({
-  locale: locale.value,
-  ...(props.segmentId ? { segmentId: props.segmentId } : {}),
-  ...(appliedSearch.value ? { search: appliedSearch.value } : {}),
-  ...(!props.segmentId && productFilter.value !== 'all'
-    ? { productId: productFilter.value }
-    : {}),
-  ...(!props.segmentId && batchFilter.value !== 'all'
-    ? { batchId: batchFilter.value }
-    : {}),
-  ...(statusFilter.value !== 'all' ? { status: statusFilter.value } : {}),
-  ...(from.value ? { from: from.value } : {}),
-  ...(to.value ? { to: to.value } : {}),
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  productId: queryValue('productId', 'all'),
+  batchId: queryValue('batchId', 'all'),
+  status: queryValue('status', 'all'),
+  from: queryValue('from'),
+  to: queryValue('to'),
 }))
+
+const searchables = computed<AdminResourceSearchable[]>(() => {
+  const fields: AdminResourceSearchable[] = [
+    {
+      type: 'text',
+      key: 'search',
+      label: t('claims.management.searchLabel'),
+      placeholder: t('claims.management.searchPlaceholder'),
+      debounce: 300,
+      dataTestId: 'claim-search',
+    },
+  ]
+
+  if (!props.segmentId && can('products_read')) {
+    fields.push({
+      type: 'select',
+      key: 'productId',
+      label: t('claims.management.product'),
+      defaultValue: 'all',
+      items: productItems.value,
+      dataTestId: 'claim-filter-product',
+    })
+  }
+
+  if (!props.segmentId && can('batches_read')) {
+    fields.push({
+      type: 'select',
+      key: 'batchId',
+      label: t('claims.management.batch'),
+      defaultValue: 'all',
+      items: batchItems.value,
+      dataTestId: 'claim-filter-batch',
+    })
+  }
+
+  fields.push(
+    {
+      type: 'select',
+      key: 'status',
+      label: t('claims.management.status'),
+      defaultValue: 'all',
+      items: statusItems.value,
+      dataTestId: 'claim-filter-status',
+    },
+    {
+      type: 'date-range',
+      fromKey: 'from',
+      toKey: 'to',
+      fromLabel: t('claims.management.from'),
+      toLabel: t('claims.management.to'),
+      dataTestId: 'claim-filter-date',
+    },
+  )
+
+  return fields
+})
+
+const query = computed(() => {
+  const filters = currentFilters.value
+
+  return {
+    locale: locale.value,
+    ...(props.segmentId ? { segmentId: props.segmentId } : {}),
+    ...(filters.search ? { search: filters.search } : {}),
+    ...(!props.segmentId && can('products_read') && filters.productId !== 'all'
+      ? { productId: filters.productId }
+      : {}),
+    ...(!props.segmentId && can('batches_read') && filters.batchId !== 'all'
+      ? { batchId: filters.batchId }
+      : {}),
+    ...(filters.status !== 'all' ? { status: filters.status } : {}),
+    ...(filters.from ? { from: filters.from } : {}),
+    ...(filters.to ? { to: filters.to } : {}),
+  }
+})
 
 const {
   data: claims,
@@ -100,58 +150,7 @@ const {
 
 <template>
   <div>
-    <UCard :ui="{ body: 'space-y-4' }">
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <UFormField :label="t('claims.management.searchLabel')">
-          <UInput
-            v-model="search"
-            icon="i-lucide-search"
-            type="search"
-            class="w-full"
-            :placeholder="t('claims.management.searchPlaceholder')"
-            data-testid="claim-search"
-          />
-        </UFormField>
-        <template v-if="!segmentId">
-          <UFormField
-            v-if="can('products_read')"
-            :label="t('claims.management.product')"
-          >
-            <USelect
-              v-model="productFilter"
-              :items="productItems"
-              class="w-full"
-              data-testid="claim-filter-product"
-            />
-          </UFormField>
-          <UFormField
-            v-if="can('batches_read')"
-            :label="t('claims.management.batch')"
-          >
-            <USelect
-              v-model="batchFilter"
-              :items="batchItems"
-              class="w-full"
-              data-testid="claim-filter-batch"
-            />
-          </UFormField>
-        </template>
-        <UFormField :label="t('claims.management.status')">
-          <USelect
-            v-model="statusFilter"
-            :items="statusItems"
-            class="w-full"
-            data-testid="claim-filter-status"
-          />
-        </UFormField>
-        <UFormField :label="t('claims.management.from')">
-          <UInput v-model="from" type="date" class="w-full" />
-        </UFormField>
-        <UFormField :label="t('claims.management.to')">
-          <UInput v-model="to" type="date" class="w-full" />
-        </UFormField>
-      </div>
-    </UCard>
+    <AdminResourceFilters :searchables="searchables" />
 
     <div
       v-if="pending && !claims?.length"

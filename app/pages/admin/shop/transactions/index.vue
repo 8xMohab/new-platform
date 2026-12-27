@@ -5,6 +5,7 @@ import type {
   LoyaltyTransactionDirection,
   LoyaltyTransactionType,
 } from '#shared/types/shop'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 definePageMeta({
   requiredPermission: ['user_transactions_read', 'loyalty_transactions_adjust'],
@@ -18,28 +19,18 @@ const getErrorMessage = useApiError()
 
 const canAdjust = computed(() => can('loyalty_transactions_adjust'))
 
-const search = ref('')
-const appliedSearch = ref('')
-const directionFilter = ref<'all' | LoyaltyTransactionDirection>('all')
-const typeFilter = ref<'all' | LoyaltyTransactionType>('all')
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-
-watch(search, (value) => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-
-  searchTimer = setTimeout(() => {
-    appliedSearch.value = value.trim()
-  }, 300)
-})
-
-onBeforeUnmount(() => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-})
+const { value: queryValue } = useAdminResourceQuery()
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  direction: queryValue('direction', 'all'),
+  type: queryValue('type', 'all'),
+}))
+const hasActiveFilters = computed(
+  () =>
+    Boolean(currentFilters.value.search) ||
+    currentFilters.value.direction !== 'all' ||
+    currentFilters.value.type !== 'all',
+)
 
 const directionItems = computed(() => [
   { label: t('adminShop.transactions.allDirections'), value: 'all' },
@@ -64,14 +55,42 @@ const typeItems = computed(() => [
   })),
 ])
 
-const query = computed(() => ({
-  locale: locale.value,
-  ...(appliedSearch.value ? { search: appliedSearch.value } : {}),
-  ...(directionFilter.value !== 'all'
-    ? { direction: directionFilter.value }
-    : {}),
-  ...(typeFilter.value !== 'all' ? { type: typeFilter.value } : {}),
-}))
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('adminShop.transactions.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'admin-shop-transactions-search',
+  },
+  {
+    type: 'select',
+    key: 'direction',
+    ariaLabel: t('adminShop.transactions.directionFilter'),
+    defaultValue: 'all',
+    items: directionItems.value,
+    dataTestId: 'admin-shop-transactions-direction',
+  },
+  {
+    type: 'select',
+    key: 'type',
+    ariaLabel: t('adminShop.transactions.typeFilter'),
+    defaultValue: 'all',
+    items: typeItems.value,
+    dataTestId: 'admin-shop-transactions-type',
+  },
+])
+
+const query = computed(() => {
+  const filters = currentFilters.value
+
+  return {
+    locale: locale.value,
+    ...(filters.search ? { search: filters.search } : {}),
+    ...(filters.direction !== 'all' ? { direction: filters.direction } : {}),
+    ...(filters.type !== 'all' ? { type: filters.type } : {}),
+  }
+})
 
 const {
   data: transactions,
@@ -303,28 +322,7 @@ useSeoMeta({ title: () => t('adminShop.transactions.metaTitle') })
       </form>
     </UCard>
 
-    <div class="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        type="search"
-        class="w-full"
-        :placeholder="t('adminShop.transactions.searchPlaceholder')"
-        data-testid="admin-shop-transactions-search"
-      />
-      <USelect
-        v-model="directionFilter"
-        :items="directionItems"
-        :aria-label="t('adminShop.transactions.directionFilter')"
-        class="w-full"
-      />
-      <USelect
-        v-model="typeFilter"
-        :items="typeItems"
-        :aria-label="t('adminShop.transactions.typeFilter')"
-        class="w-full"
-      />
-    </div>
+    <AdminResourceFilters class="mt-8" :searchables="searchables" />
 
     <div
       v-if="pending && !transactions?.length"
@@ -360,23 +358,21 @@ useSeoMeta({ title: () => t('adminShop.transactions.metaTitle') })
       >
         <UIcon
           :name="
-            appliedSearch || directionFilter !== 'all' || typeFilter !== 'all'
-              ? 'i-lucide-search-x'
-              : 'i-lucide-book-open-text'
+            hasActiveFilters ? 'i-lucide-search-x' : 'i-lucide-book-open-text'
           "
           class="size-6"
         />
       </span>
       <p class="mt-4 font-medium">
         {{
-          appliedSearch || directionFilter !== 'all' || typeFilter !== 'all'
+          hasActiveFilters
             ? t('adminShop.transactions.noResultsTitle')
             : t('adminShop.transactions.emptyTitle')
         }}
       </p>
       <p class="mt-1 text-sm leading-6 text-muted">
         {{
-          appliedSearch || directionFilter !== 'all' || typeFilter !== 'all'
+          hasActiveFilters
             ? t('adminShop.transactions.noResultsDescription')
             : t('adminShop.transactions.emptyDescription')
         }}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AdminInvalidation } from '#shared/types/verification-admin'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 const props = defineProps<{
   segmentId?: string
@@ -10,27 +11,7 @@ const localePath = useLocalePath()
 const { can } = usePermissions()
 const getErrorMessage = useApiError()
 const requestFetch = useRequestFetch()
-
-const search = ref('')
-const appliedSearch = ref('')
-const reasonFilter = ref('all')
-const productFilter = ref('all')
-const batchFilter = ref('all')
-const from = ref('')
-const to = ref('')
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-
-watch(search, (value) => {
-  if (searchTimer) clearTimeout(searchTimer)
-  searchTimer = setTimeout(() => {
-    appliedSearch.value = value.trim()
-  }, 300)
-})
-
-onBeforeUnmount(() => {
-  if (searchTimer) clearTimeout(searchTimer)
-})
+const { value: queryValue } = useAdminResourceQuery()
 
 const reasonItems = computed(() => [
   { label: t('invalidations.filters.allReasons'), value: 'all' },
@@ -86,20 +67,93 @@ const batchItems = computed(() => [
   })),
 ])
 
-const query = computed(() => ({
-  locale: locale.value,
-  ...(props.segmentId ? { segmentId: props.segmentId } : {}),
-  ...(appliedSearch.value ? { search: appliedSearch.value } : {}),
-  ...(reasonFilter.value !== 'all' ? { reason: reasonFilter.value } : {}),
-  ...(!props.segmentId && productFilter.value !== 'all'
-    ? { productId: productFilter.value }
-    : {}),
-  ...(!props.segmentId && batchFilter.value !== 'all'
-    ? { batchId: batchFilter.value }
-    : {}),
-  ...(from.value ? { from: from.value } : {}),
-  ...(to.value ? { to: to.value } : {}),
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  reason: queryValue('reason', 'all'),
+  productId: queryValue('productId', 'all'),
+  batchId: queryValue('batchId', 'all'),
+  from: queryValue('from'),
+  to: queryValue('to'),
 }))
+
+const searchables = computed<AdminResourceSearchable[]>(() => {
+  const fields: AdminResourceSearchable[] = [
+    {
+      type: 'text',
+      key: 'search',
+      label: t('invalidations.filters.searchLabel'),
+      placeholder: t('invalidations.filters.searchPlaceholder'),
+      debounce: 300,
+      dataTestId: 'invalidation-search',
+    },
+    {
+      type: 'select',
+      key: 'reason',
+      label: t('invalidations.filters.reason'),
+      defaultValue: 'all',
+      items: reasonItems.value,
+      dataTestId: 'invalidation-filter-reason',
+    },
+  ]
+
+  if (!props.segmentId && can('products_read')) {
+    fields.push({
+      type: 'select',
+      key: 'productId',
+      label: t('invalidations.filters.product'),
+      defaultValue: 'all',
+      items: productItems.value,
+      dataTestId: 'invalidation-filter-product',
+    })
+  }
+
+  if (!props.segmentId && can('batches_read')) {
+    fields.push({
+      type: 'select',
+      key: 'batchId',
+      label: t('invalidations.filters.batch'),
+      defaultValue: 'all',
+      items: batchItems.value,
+      dataTestId: 'invalidation-filter-batch',
+    })
+  }
+
+  fields.push(
+    {
+      type: 'date',
+      key: 'from',
+      label: t('invalidations.filters.from'),
+      dataTestId: 'invalidation-filter-from',
+    },
+    {
+      type: 'date',
+      key: 'to',
+      label: t('invalidations.filters.to'),
+      dataTestId: 'invalidation-filter-to',
+    },
+  )
+
+  return fields
+})
+
+const query = computed(() => {
+  const filters = currentFilters.value
+
+  return {
+    locale: locale.value,
+    ...(props.segmentId ? { segmentId: props.segmentId } : {}),
+    ...(filters.search ? { search: filters.search } : {}),
+    ...(filters.reason !== 'all' ? { reason: filters.reason } : {}),
+    ...(!props.segmentId && can('products_read') && filters.productId !== 'all'
+      ? { productId: filters.productId }
+      : {}),
+    ...(!props.segmentId && can('batches_read') && filters.batchId !== 'all'
+      ? { batchId: filters.batchId }
+      : {}),
+    ...(filters.from ? { from: filters.from } : {}),
+    ...(filters.to ? { to: filters.to } : {}),
+  }
+})
 
 const {
   data: invalidations,
@@ -111,58 +165,7 @@ const {
 
 <template>
   <div>
-    <UCard :ui="{ body: 'space-y-4' }">
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <UFormField :label="t('invalidations.filters.searchLabel')">
-          <UInput
-            v-model="search"
-            icon="i-lucide-search"
-            type="search"
-            class="w-full"
-            :placeholder="t('invalidations.filters.searchPlaceholder')"
-            data-testid="invalidation-search"
-          />
-        </UFormField>
-        <UFormField :label="t('invalidations.filters.reason')">
-          <USelect
-            v-model="reasonFilter"
-            :items="reasonItems"
-            class="w-full"
-            data-testid="invalidation-filter-reason"
-          />
-        </UFormField>
-        <template v-if="!segmentId">
-          <UFormField
-            v-if="can('products_read')"
-            :label="t('invalidations.filters.product')"
-          >
-            <USelect
-              v-model="productFilter"
-              :items="productItems"
-              class="w-full"
-              data-testid="invalidation-filter-product"
-            />
-          </UFormField>
-          <UFormField
-            v-if="can('batches_read')"
-            :label="t('invalidations.filters.batch')"
-          >
-            <USelect
-              v-model="batchFilter"
-              :items="batchItems"
-              class="w-full"
-              data-testid="invalidation-filter-batch"
-            />
-          </UFormField>
-        </template>
-        <UFormField :label="t('invalidations.filters.from')">
-          <UInput v-model="from" type="date" class="w-full" />
-        </UFormField>
-        <UFormField :label="t('invalidations.filters.to')">
-          <UInput v-model="to" type="date" class="w-full" />
-        </UFormField>
-      </div>
-    </UCard>
+    <AdminResourceFilters :searchables="searchables" />
 
     <div
       v-if="pending && !invalidations?.length"

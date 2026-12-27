@@ -1727,8 +1727,7 @@
       "batch": "الدفعة",
       "allBatches": "جميع الدفعات",
       "from": "من تاريخ",
-      "to": "إلى تاريخ",
-      "refresh": "تحديث"
+      "to": "إلى تاريخ"
     },
     "list": {
       "errorTitle": "تعذر تحميل عمليات التحقق",
@@ -1738,6 +1737,29 @@
       "segment": "الجزء",
       "unit": "الوحدة",
       "client": "عنوان IP للعميل"
+    },
+    "table": {
+      "label": "سجلات التحقق",
+      "dateTime": "التاريخ والوقت",
+      "product": "المنتج",
+      "batch": "الدفعة",
+      "result": "النتيجة",
+      "failureReason": "سبب الفشل"
+    },
+    "export": {
+      "sheetName": "عمليات التحقق",
+      "columns": {
+        "dateTime": "التاريخ والوقت (UTC)",
+        "product": "المنتج",
+        "brand": "العلامة التجارية",
+        "batch": "الدفعة",
+        "segment": "الجزء",
+        "unit": "الوحدة",
+        "result": "النتيجة",
+        "failureReason": "سبب الفشل",
+        "clientIp": "عنوان IP للعميل",
+        "userAgent": "وكيل المستخدم"
+      }
     }
   },
   "media": {
@@ -2712,7 +2734,8 @@
                   "لاستبدال كود افتح /admin/segments/[id]/codes وأدخل رمز الأمان الحالي في نموذج الاستبدال الفردي. يحل الخادم الوحدة ويعيّن أول كود احتياطي، ويُعرض الكود الجديد ويتوقف القديم عن المصادقة.",
                   "لإزالة استبدال استخدم إجراء الحذف على التعيين النشط أو احذف دفعة استبدال من سجل الدفعات. يعيد ذلك الكود السابق أو الفهرس الأصلي.",
                   "للعمليات الكثيرة استخدم أداة CSV الجماعية المركزية الموضحة في دليل العمليات الجماعية.",
-                  "لإيقاف جميع وحدات المقطع عن التحقق استخدم تعطيل المقطع. تبقى المطالبات والتحقق والإبطالات وتاريخ التعيينات محفوظة."
+                  "لإيقاف جميع وحدات المقطع عن التحقق استخدم تعطيل المقطع. تبقى المطالبات والتحقق والإبطالات وتاريخ التعيينات محفوظة.",
+                  "افتح /admin/verifications لاستعراض محاولات التحقق في جدول متجاوب (سطح المكتب) أو بطاقات (الشاشات الصغيرة) مع التاريخ والوقت، وترقيم النطاق مثل 1-50/200 (انقر النطاق لتعيين بداية ونهاية السجلات)، وتصدير السجلات المصفّاة أو الكل إلى ملف XLSX."
                 ]
               }
             ]
@@ -2780,7 +2803,8 @@
                   "التشفير والإعداد المشترك: server/utils/verification-crypto.ts و shared/config/verification.ts و shared/utils/segments.ts و shared/utils/verification.ts.",
                   "المخططات والأنواع: server/db/schema/batches.ts و code-assignments.ts و shared/types/verification-admin.ts و shared/validation/batches.ts و shared/validation/verification-admin.ts.",
                   "واجهات المسؤول: /api/admin/batches و /api/admin/items/[id] و /api/admin/items/[id]/codes و /api/admin/segments/[id] و /api/admin/segments/[id]/codes و replace-code و deactivate و invalidations و replacements/[assignmentId] DELETE و replacement-batches/[batchId] DELETE.",
-                  "واجهات عامة: GET /api/verify/[segmentId] و POST /api/verify/[segmentId]."
+                  "واجهات عامة: GET /api/verify/[segmentId] و POST /api/verify/[segmentId].",
+                  "واجهة سجل التحقق والتصدير: server/services/admin-verifications.ts يعيد PaginatedResult (offset/limit افتراضي 50 وأقصى 200)؛ server/services/verifications-export.ts وserver/utils/xlsx.ts يبنيان ملف XLSX؛ واجهات /api/admin/verifications (GET) و/api/admin/verifications/export (GET scope=filtered|all). المكونات القابلة لإعادة الاستخدام: app/components/AdminResourceTable.vue وAdminResourcePagination.vue وAdminResourceExport.vue؛ وcomposables useAdminResourcePagination.ts وuseAdminExport.ts وuseAdminResourceQuery.ts. تستخدم قوائم الموارد الإدارية أيضاً AdminResourceFilters.vue: يقبل تعريفات بحث مكتوبة النوع (نص، قائمة، تاريخ ونطاق تاريخ)، ويعرضها في بطاقة عناصر التحكم، ويدفع القيم غير الافتراضية إلى استعلام URL (مع تأخير للنص وفوري للقوائم والتواريخ)، بينما تستمد العروض حالة التصفية من route.query لتحديث القائمة عند الروابط المباشرة والتنقل."
                 ]
               },
               {
@@ -4259,6 +4283,37 @@
         "title": "سنعود قريباً",
         "description": "الموقع العام غير متاح مؤقتاً أثناء إجراء الصيانة المجدولة. يرجى المحاولة مرة أخرى قريباً."
       }
+    }
+  },
+  "adminResources": {
+    "export": {
+      "filtered": "تصدير المصفّاة",
+      "all": "تصدير الكل",
+      "filteredAria": "تصدير السجلات المصفّاة إلى جدول بيانات",
+      "allAria": "تصدير جميع السجلات إلى جدول بيانات",
+      "errorTitle": "فشل التصدير",
+      "downloadError": "تعذر تنزيل جدول البيانات."
+    },
+    "pagination": {
+      "label": "ترقيم السجلات",
+      "previous": "النطاق السابق",
+      "next": "النطاق التالي",
+      "rangeAria": "عرض السجلات من {start} إلى {end} من أصل {total}. تغيير النطاق المرئي.",
+      "changeRangeTitle": "تغيير النطاق المرئي",
+      "changeRangeDescription": "اختر رقم أول سجل ورقم آخر سجل لعرضهما.",
+      "start": "من السجل",
+      "end": "إلى السجل",
+      "totalRecords": "إجمالي السجلات: {total}",
+      "apply": "تطبيق النطاق",
+      "showAll": "عرض الكل",
+      "rangeInvalid": "أدخل أرقام سجلات صالحة بين 1 و{total}.",
+      "rangeOrder": "يجب أن يكون رقم آخر سجل أكبر من أو يساوي رقم أول سجل.",
+      "rangeTooLarge": "يمكنك عرض حتى {max} سجلاً في المرة الواحدة."
+    },
+    "filters": {
+      "label": "عناصر البحث والتصفية",
+      "fromDate": "من تاريخ",
+      "toDate": "إلى تاريخ"
     }
   }
 }

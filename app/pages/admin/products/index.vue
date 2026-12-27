@@ -2,6 +2,7 @@
 import { resolveComponent } from 'vue'
 import type { SupportedLocale } from '#shared/config/locales'
 import { pickTranslation } from '#shared/utils/translation'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 definePageMeta({
   requiredPermission: 'products_read',
@@ -20,7 +21,18 @@ const {
   refresh,
 } = useLazyFetch('/api/admin/products')
 
-const search = ref('')
+const { value: queryValue } = useAdminResourceQuery()
+const searchTerm = computed(() => queryValue('search'))
+
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('products.management.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'admin-products-search',
+  },
+])
 
 function displayName(product: {
   brand: string
@@ -32,7 +44,7 @@ function displayName(product: {
 }
 
 const filteredProducts = computed(() => {
-  const term = search.value.trim().toLocaleLowerCase()
+  const term = searchTerm.value.trim().toLocaleLowerCase()
 
   if (!term) {
     return products.value ?? []
@@ -72,14 +84,9 @@ useSeoMeta({ title: () => t('products.management.title') })
           {{ t('products.management.description') }}
         </p>
       </div>
-
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        :placeholder="t('products.management.searchPlaceholder')"
-        class="w-full sm:w-72"
-      />
     </div>
+
+    <AdminResourceFilters class="mt-6" :searchables="searchables" />
 
     <div
       v-if="pending && !products?.length"

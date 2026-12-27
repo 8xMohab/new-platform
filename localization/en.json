@@ -1727,8 +1727,7 @@
       "batch": "Batch",
       "allBatches": "All batches",
       "from": "From date",
-      "to": "To date",
-      "refresh": "Refresh"
+      "to": "To date"
     },
     "list": {
       "errorTitle": "Verifications could not be loaded",
@@ -1738,6 +1737,29 @@
       "segment": "Segment",
       "unit": "Unit",
       "client": "Client IP"
+    },
+    "table": {
+      "label": "Verification records",
+      "dateTime": "Date & time",
+      "product": "Product",
+      "batch": "Batch",
+      "result": "Result",
+      "failureReason": "Failure reason"
+    },
+    "export": {
+      "sheetName": "Verifications",
+      "columns": {
+        "dateTime": "Date & time (UTC)",
+        "product": "Product",
+        "brand": "Brand",
+        "batch": "Batch",
+        "segment": "Segment",
+        "unit": "Unit",
+        "result": "Result",
+        "failureReason": "Failure reason",
+        "clientIp": "Client IP",
+        "userAgent": "User agent"
+      }
     }
   },
   "media": {
@@ -2712,7 +2734,8 @@
                   "To replace a code, open /admin/segments/[id]/codes and enter the current printed code in the single replacement form. The server resolves the unit and assigns the next reserve code; the new code is returned and the old code stops authenticating.",
                   "To remove a replacement, use the delete action on an active assignment or delete a replacement batch from the batch history. This restores the previous code or original slot.",
                   "For many replacements, invalidations, or claim actions use the centralized bulk CSV tool described in Bulk operations.",
-                  "To stop every unit in a segment from verifying, use segment deactivation. Existing claims, verifications, invalidations, and assignment history remain stored."
+                  "To stop every unit in a segment from verifying, use segment deactivation. Existing claims, verifications, invalidations, and assignment history remain stored.",
+                  "Open /admin/verifications to inspect verification attempts in the responsive table (desktop) or cards (smaller screens) with date and time, range pagination such as 1-50/200 (click the range to set custom start and end records), and export filtered or all records as an XLSX spreadsheet."
                 ]
               }
             ]
@@ -2780,7 +2803,8 @@
                   "Crypto and shared config: server/utils/verification-crypto.ts, shared/config/verification.ts, shared/utils/segments.ts, shared/utils/verification.ts.",
                   "Schema and types: server/db/schema/batches.ts, code-assignments.ts, shared/types/verification-admin.ts, shared/validation/batches.ts, shared/validation/verification-admin.ts.",
                   "Admin APIs: /api/admin/batches, /api/admin/items/[id], /api/admin/items/[id]/codes, /api/admin/segments/[id], /api/admin/segments/[id]/codes, replace-code, deactivate, invalidations, replacements/[assignmentId] DELETE, replacement-batches/[batchId] DELETE.",
-                  "Public APIs: GET /api/verify/[segmentId], POST /api/verify/[segmentId]."
+                  "Public APIs: GET /api/verify/[segmentId], POST /api/verify/[segmentId].",
+                  "Verification history UI/export: server/services/admin-verifications.ts returns PaginatedResult (offset/limit default 50, max 200); server/services/verifications-export.ts and server/utils/xlsx.ts build XLSX; APIs /api/admin/verifications (GET) and /api/admin/verifications/export (GET scope=filtered|all). Reusable components: app/components/AdminResourceTable.vue, AdminResourcePagination.vue, AdminResourceExport.vue; composables useAdminResourcePagination.ts, useAdminExport.ts and useAdminResourceQuery.ts. Admin resource listings use AdminResourceFilters.vue: it accepts typed searchable definitions (text, select, date and date-range), renders them in the controls card, pushes non-default values to the URL query (debounced for text, immediate for selects/dates), and views derive their filter state from route.query so direct links and navigation update the list."
                 ]
               },
               {
@@ -4268,6 +4292,37 @@
         "title": "We'll be back shortly",
         "description": "The public website is temporarily unavailable while we complete scheduled maintenance. Please try again soon."
       }
+    }
+  },
+  "adminResources": {
+    "export": {
+      "filtered": "Export filtered",
+      "all": "Export all",
+      "filteredAria": "Export filtered records to a spreadsheet",
+      "allAria": "Export all records to a spreadsheet",
+      "errorTitle": "Export failed",
+      "downloadError": "The spreadsheet could not be downloaded."
+    },
+    "pagination": {
+      "label": "Record pagination",
+      "previous": "Previous range",
+      "next": "Next range",
+      "rangeAria": "Showing records {start} to {end} of {total}. Change visible range.",
+      "changeRangeTitle": "Change visible range",
+      "changeRangeDescription": "Choose the first and last record numbers to show.",
+      "start": "From record",
+      "end": "To record",
+      "totalRecords": "Total records: {total}",
+      "apply": "Apply range",
+      "showAll": "Show all",
+      "rangeInvalid": "Enter valid record numbers between 1 and {total}.",
+      "rangeOrder": "The last record must be greater than or equal to the first record.",
+      "rangeTooLarge": "You can show up to {max} records at once."
+    },
+    "filters": {
+      "label": "Search and filter controls",
+      "fromDate": "From date",
+      "toDate": "To date"
     }
   }
 }

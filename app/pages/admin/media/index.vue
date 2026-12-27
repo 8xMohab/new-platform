@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MediaItem } from '#shared/types/media'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 definePageMeta({
   requiredPermission: 'media_read',
@@ -14,29 +15,21 @@ const canCreate = computed(() => can('media_create'))
 const canUpdate = computed(() => can('media_update'))
 const canDelete = computed(() => can('media_delete'))
 
-const search = ref('')
-const appliedSearch = ref('')
+const { value: queryValue } = useAdminResourceQuery()
+const searchFilter = computed(() => queryValue('search'))
 
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-
-watch(search, (value) => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-
-  searchTimer = setTimeout(() => {
-    appliedSearch.value = value.trim()
-  }, 300)
-})
-
-onBeforeUnmount(() => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-})
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('media.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'media-search',
+  },
+])
 
 const query = computed(() => ({
-  ...(appliedSearch.value ? { search: appliedSearch.value } : {}),
+  ...(searchFilter.value ? { search: searchFilter.value } : {}),
 }))
 
 const {
@@ -218,16 +211,7 @@ useSeoMeta({
       </Suspense>
     </UCard>
 
-    <div class="mt-8">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        type="search"
-        class="w-full sm:max-w-md"
-        :placeholder="t('media.searchPlaceholder')"
-        data-testid="media-search"
-      />
-    </div>
+    <AdminResourceFilters class="mt-8" :searchables="searchables" />
 
     <div
       v-if="pending && !media?.length"
@@ -265,14 +249,14 @@ useSeoMeta({
       </span>
       <p class="mt-4 font-medium">
         {{
-          appliedSearch
+          searchFilter
             ? t('media.list.noResultsTitle')
             : t('media.list.emptyTitle')
         }}
       </p>
       <p class="mt-1 text-sm leading-6 text-muted">
         {{
-          appliedSearch
+          searchFilter
             ? t('media.list.noResultsDescription')
             : t('media.list.emptyDescription')
         }}

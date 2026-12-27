@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AdminInventoryItem, InventoryStatus } from '#shared/types/shop'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 definePageMeta({
   requiredPermission: 'user_inventory_read',
@@ -9,27 +10,16 @@ const { t, d, locale } = useI18n()
 const localePath = useLocalePath()
 const getErrorMessage = useApiError()
 
-const search = ref('')
-const appliedSearch = ref('')
-const statusFilter = ref<'all' | InventoryStatus>('all')
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-
-watch(search, (value) => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-
-  searchTimer = setTimeout(() => {
-    appliedSearch.value = value.trim()
-  }, 300)
-})
-
-onBeforeUnmount(() => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-})
+const { value: queryValue } = useAdminResourceQuery()
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  status: queryValue('status', 'all'),
+}))
+const hasActiveFilters = computed(
+  () =>
+    Boolean(currentFilters.value.search) ||
+    currentFilters.value.status !== 'all',
+)
 
 const statusItems = computed(() => [
   { label: t('adminShop.inventory.allStatuses'), value: 'all' },
@@ -38,11 +28,33 @@ const statusItems = computed(() => [
   ),
 ])
 
-const query = computed(() => ({
-  locale: locale.value,
-  ...(appliedSearch.value ? { search: appliedSearch.value } : {}),
-  ...(statusFilter.value !== 'all' ? { status: statusFilter.value } : {}),
-}))
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('adminShop.inventory.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'admin-shop-inventory-search',
+  },
+  {
+    type: 'select',
+    key: 'status',
+    ariaLabel: t('adminShop.inventory.statusFilter'),
+    defaultValue: 'all',
+    items: statusItems.value,
+    dataTestId: 'admin-shop-inventory-status',
+  },
+])
+
+const query = computed(() => {
+  const filters = currentFilters.value
+
+  return {
+    locale: locale.value,
+    ...(filters.search ? { search: filters.search } : {}),
+    ...(filters.status !== 'all' ? { status: filters.status } : {}),
+  }
+})
 
 const {
   data: items,
@@ -102,23 +114,7 @@ useSeoMeta({ title: () => t('adminShop.inventory.metaTitle') })
       </UButton>
     </div>
 
-    <div class="mt-6 grid gap-3 sm:grid-cols-2">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        type="search"
-        class="w-full"
-        :placeholder="t('adminShop.inventory.searchPlaceholder')"
-        data-testid="admin-shop-inventory-search"
-      />
-      <USelect
-        v-model="statusFilter"
-        :items="statusItems"
-        :aria-label="t('adminShop.inventory.statusFilter')"
-        class="w-full"
-        data-testid="admin-shop-inventory-status"
-      />
-    </div>
+    <AdminResourceFilters class="mt-6" :searchables="searchables" />
 
     <div
       v-if="pending && !items?.length"
@@ -156,23 +152,21 @@ useSeoMeta({ title: () => t('adminShop.inventory.metaTitle') })
       >
         <UIcon
           :name="
-            appliedSearch || statusFilter !== 'all'
-              ? 'i-lucide-search-x'
-              : 'i-lucide-package-check'
+            hasActiveFilters ? 'i-lucide-search-x' : 'i-lucide-package-check'
           "
           class="size-6"
         />
       </span>
       <p class="mt-4 font-medium">
         {{
-          appliedSearch || statusFilter !== 'all'
+          hasActiveFilters
             ? t('adminShop.inventory.noResultsTitle')
             : t('adminShop.inventory.emptyTitle')
         }}
       </p>
       <p class="mt-1 text-sm leading-6 text-muted">
         {{
-          appliedSearch || statusFilter !== 'all'
+          hasActiveFilters
             ? t('adminShop.inventory.noResultsDescription')
             : t('adminShop.inventory.emptyDescription')
         }}

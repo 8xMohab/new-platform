@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AdminCategory } from '#shared/types/categories'
 import { pickTranslation } from '#shared/utils/translation'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 definePageMeta({
   requiredPermission: 'categories_read',
@@ -18,13 +19,35 @@ const {
   refresh,
 } = useLazyFetch<AdminCategory[]>('/api/admin/categories')
 
-const search = ref('')
-const statusFilter = ref<'all' | 'active' | 'archived'>('all')
+const { value: queryValue } = useAdminResourceQuery()
 
 const statusItems = computed(() => [
   { label: t('categories.management.allStatuses'), value: 'all' },
   { label: t('categories.management.active'), value: 'active' },
   { label: t('categories.management.archived'), value: 'archived' },
+])
+
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  status: queryValue('status', 'all'),
+}))
+
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('categories.management.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'admin-categories-search',
+  },
+  {
+    type: 'select',
+    key: 'status',
+    ariaLabel: t('categories.management.statusFilterLabel'),
+    defaultValue: 'all',
+    items: statusItems.value,
+    dataTestId: 'admin-categories-status',
+  },
 ])
 
 function displayName(category: AdminCategory): string {
@@ -35,14 +58,15 @@ function displayName(category: AdminCategory): string {
 }
 
 const filteredCategories = computed(() => {
-  const term = search.value.trim().toLocaleLowerCase()
+  const filters = currentFilters.value
+  const term = filters.search.trim().toLocaleLowerCase()
 
   return (categories.value ?? []).filter((category) => {
-    if (statusFilter.value === 'active' && !category.status) {
+    if (filters.status === 'active' && !category.status) {
       return false
     }
 
-    if (statusFilter.value === 'archived' && category.status) {
+    if (filters.status === 'archived' && category.status) {
       return false
     }
 
@@ -92,20 +116,7 @@ useSeoMeta({ title: () => t('categories.management.title') })
       </UButton>
     </div>
 
-    <div class="mt-6 grid gap-3 sm:grid-cols-2">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        :placeholder="t('categories.management.searchPlaceholder')"
-        class="w-full"
-      />
-      <USelect
-        v-model="statusFilter"
-        :items="statusItems"
-        :aria-label="t('categories.management.statusFilterLabel')"
-        class="w-full"
-      />
-    </div>
+    <AdminResourceFilters class="mt-6" :searchables="searchables" />
 
     <div
       v-if="pending && !categories?.length"

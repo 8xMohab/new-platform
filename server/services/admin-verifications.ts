@@ -1,4 +1,15 @@
-import { and, desc, eq, gte, ilike, lte, or, sql, type SQL } from 'drizzle-orm'
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm'
 import { alias, type AnyPgColumn } from 'drizzle-orm/pg-core'
 import { fallbackLocale, type SupportedLocale } from '#shared/config/locales'
 import type {
@@ -10,9 +21,11 @@ import type {
   AdminVerification,
   InvalidationReason,
 } from '#shared/types/verification-admin'
+import type { PaginatedResult } from '#shared/types/pagination'
 import type {
   ClaimListQuery,
   InvalidationListQuery,
+  VerificationExportQuery,
   VerificationListQuery,
 } from '#shared/validation/verification-admin'
 import { getDb } from '../db'
@@ -130,10 +143,25 @@ function searchPattern(search: string): string {
   return `%${search.replace(/[\\%_]/g, (character) => `\\${character}`)}%`
 }
 
-export async function listAdminVerifications(
-  query: VerificationListQuery,
-): Promise<AdminVerification[]> {
-  const db = getDb()
+type VerificationFilterQuery = Pick<
+  VerificationExportQuery,
+  | 'segmentId'
+  | 'productId'
+  | 'batchId'
+  | 'success'
+  | 'failureReason'
+  | 'from'
+  | 'to'
+>
+
+function verificationConditions(
+  query: VerificationFilterQuery,
+  includeFilters = true,
+): SQL[] {
+  if (!includeFilters) {
+    return []
+  }
+
   const conditions: SQL[] = []
 
   if (query.segmentId) {
@@ -155,7 +183,11 @@ export async function listAdminVerifications(
     ...dateRangeConditions(verifications.attemptedAt, query.from, query.to),
   )
 
-  const rows = await db
+  return conditions
+}
+
+function verificationRowsQuery(locale: SupportedLocale, conditions: SQL[]) {
+  return getDb()
     .select({
       id: verifications.id,
       segmentId: verifications.segmentId,
@@ -188,7 +220,7 @@ export async function listAdminVerifications(
       productTranslationActive,
       and(
         eq(productTranslationActive.productId, products.id),
-        eq(productTranslationActive.locale, query.locale),
+        eq(productTranslationActive.locale, locale),
       ),
     )
     .leftJoin(
@@ -200,9 +232,34 @@ export async function listAdminVerifications(
     )
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(verifications.attemptedAt), desc(verifications.id))
-    .limit(query.limit)
+}
 
-  return rows.map((row) => ({
+interface VerificationRow {
+  id: string
+  segmentId: string | null
+  unitNumber: number | null
+  success: boolean
+  failureReason: AdminVerification['failureReason']
+  attemptedAt: Date
+  userAgent: string
+  userIp: string
+  productId: string | null
+  productBrand: string | null
+  productName: string | null
+  batchId: string | null
+  batchLabel: string | null
+  batchNumber: number | null
+  batchStatus: boolean | null
+  segmentRefId: string | null
+  segmentQuantity: number | null
+  segmentKeyVersion: number | null
+  segmentAlgorithmVersion: number | null
+  segmentStatus: boolean | null
+  segmentItemId: string | null
+}
+
+function toAdminVerification(row: VerificationRow): AdminVerification {
+  return {
     id: row.id,
     segmentId: row.segmentId,
     unitNumber: row.unitNumber,
@@ -230,7 +287,50 @@ export async function listAdminVerifications(
       segmentStatus: row.segmentStatus,
       segmentItemId: row.segmentItemId,
     }),
-  }))
+  }
+}
+
+function verificationCountQuery(conditions: SQL[]) {
+  return getDb()
+    .select({ total: count() })
+    .from(verifications)
+    .leftJoin(segments, eq(verifications.segmentId, segments.id))
+    .leftJoin(items, eq(segments.itemId, items.id))
+    .leftJoin(batches, eq(items.batchId, batches.id))
+    .leftJoin(products, eq(items.productId, products.id))
+    .where(conditions.length ? and(...conditions) : undefined)
+}
+
+export async function listAdminVerifications(
+  query: VerificationListQuery,
+): Promise<PaginatedResult<AdminVerification>> {
+  const conditions = verificationConditions(query)
+  const [countRow, rows] = await Promise.all([
+    verificationCountQuery(conditions),
+    verificationRowsQuery(query.locale, conditions)
+      .limit(query.limit)
+      .offset(query.offset),
+  ])
+
+  return {
+    items: rows.map(toAdminVerification),
+    total: countRow[0]?.total ?? 0,
+    offset: query.offset,
+    limit: query.limit,
+  }
+}
+
+export async function exportAdminVerifications(
+  query: VerificationExportQuery,
+): Promise<AdminVerification[]> {
+  const conditions =
+    query.scope === 'filtered'
+      ? verificationConditions(query)
+      : verificationConditions({ segmentId: query.segmentId })
+
+  const rows = await verificationRowsQuery(query.locale, conditions)
+
+  return rows.map(toAdminVerification)
 }
 
 interface ClaimJoinRow {

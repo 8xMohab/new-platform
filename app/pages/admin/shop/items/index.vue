@@ -5,6 +5,7 @@ import type {
   ShopItemType,
 } from '#shared/types/shop'
 import { pickTranslation } from '#shared/utils/translation'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 definePageMeta({
   requiredPermission: 'shop_items_read',
@@ -15,28 +16,18 @@ const localePath = useLocalePath()
 const { can } = usePermissions()
 const getErrorMessage = useApiError()
 
-const search = ref('')
-const appliedSearch = ref('')
-const statusFilter = ref<'all' | ShopItemStatus>('all')
-const typeFilter = ref<'all' | ShopItemType>('all')
-
-let searchTimer: ReturnType<typeof setTimeout> | undefined
-
-watch(search, (value) => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-
-  searchTimer = setTimeout(() => {
-    appliedSearch.value = value.trim()
-  }, 300)
-})
-
-onBeforeUnmount(() => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-})
+const { value: queryValue } = useAdminResourceQuery()
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  status: queryValue('status', 'all'),
+  type: queryValue('type', 'all'),
+}))
+const hasActiveFilters = computed(
+  () =>
+    Boolean(currentFilters.value.search) ||
+    currentFilters.value.status !== 'all' ||
+    currentFilters.value.type !== 'all',
+)
 
 const statusItems = computed(() => [
   { label: t('adminShop.items.allStatuses'), value: 'all' },
@@ -58,11 +49,41 @@ const typeItems = computed(() => [
   ).map((value) => ({ value, label: t(`shop.itemTypes.${value}`) })),
 ])
 
-const query = computed(() => ({
-  ...(appliedSearch.value ? { search: appliedSearch.value } : {}),
-  ...(statusFilter.value !== 'all' ? { status: statusFilter.value } : {}),
-  ...(typeFilter.value !== 'all' ? { type: typeFilter.value } : {}),
-}))
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('adminShop.items.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'admin-shop-items-search',
+  },
+  {
+    type: 'select',
+    key: 'status',
+    ariaLabel: t('adminShop.items.statusFilter'),
+    defaultValue: 'all',
+    items: statusItems.value,
+    dataTestId: 'admin-shop-items-status',
+  },
+  {
+    type: 'select',
+    key: 'type',
+    ariaLabel: t('adminShop.items.typeFilter'),
+    defaultValue: 'all',
+    items: typeItems.value,
+    dataTestId: 'admin-shop-items-type',
+  },
+])
+
+const query = computed(() => {
+  const filters = currentFilters.value
+
+  return {
+    ...(filters.search ? { search: filters.search } : {}),
+    ...(filters.status !== 'all' ? { status: filters.status } : {}),
+    ...(filters.type !== 'all' ? { type: filters.type } : {}),
+  }
+})
 
 const {
   data: items,
@@ -136,30 +157,7 @@ useSeoMeta({ title: () => t('adminShop.items.metaTitle') })
       </div>
     </div>
 
-    <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        type="search"
-        class="w-full"
-        :placeholder="t('adminShop.items.searchPlaceholder')"
-        data-testid="admin-shop-items-search"
-      />
-      <USelect
-        v-model="statusFilter"
-        :items="statusItems"
-        :aria-label="t('adminShop.items.statusFilter')"
-        class="w-full"
-        data-testid="admin-shop-items-status"
-      />
-      <USelect
-        v-model="typeFilter"
-        :items="typeItems"
-        :aria-label="t('adminShop.items.typeFilter')"
-        class="w-full"
-        data-testid="admin-shop-items-type"
-      />
-    </div>
+    <AdminResourceFilters class="mt-6" :searchables="searchables" />
 
     <div
       v-if="pending && !items?.length"
@@ -196,24 +194,20 @@ useSeoMeta({ title: () => t('adminShop.items.metaTitle') })
         aria-hidden="true"
       >
         <UIcon
-          :name="
-            appliedSearch || statusFilter !== 'all' || typeFilter !== 'all'
-              ? 'i-lucide-search-x'
-              : 'i-lucide-gift'
-          "
+          :name="hasActiveFilters ? 'i-lucide-search-x' : 'i-lucide-gift'"
           class="size-6"
         />
       </span>
       <p class="mt-4 font-medium">
         {{
-          appliedSearch || statusFilter !== 'all' || typeFilter !== 'all'
+          hasActiveFilters
             ? t('adminShop.items.noResultsTitle')
             : t('adminShop.items.emptyTitle')
         }}
       </p>
       <p class="mt-1 text-sm leading-6 text-muted">
         {{
-          appliedSearch || statusFilter !== 'all' || typeFilter !== 'all'
+          hasActiveFilters
             ? t('adminShop.items.noResultsDescription')
             : t('adminShop.items.emptyDescription')
         }}

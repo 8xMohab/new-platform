@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { fallbackLocale } from '../config/locales'
 import { localeSchema } from './locale'
+import { paginationQuerySchema } from './pagination'
 
 const optionalQueryString = (max: number) =>
   z.preprocess(
@@ -64,7 +65,7 @@ const optionalInvalidationReasonQuery = z.preprocess(
   z.enum(invalidationReasons).optional(),
 )
 
-export const verificationListQuerySchema = z.object({
+const verificationFilterShape = {
   locale: localeSchema.default(fallbackLocale),
   segmentId: optionalUuidQuery,
   productId: optionalUuidQuery,
@@ -73,7 +74,15 @@ export const verificationListQuerySchema = z.object({
   failureReason: optionalFailureReasonQuery,
   from: optionalDateQuery,
   to: optionalDateQuery,
-  limit: z.coerce.number().int().min(1).max(200).default(100),
+}
+
+export const verificationListQuerySchema = paginationQuerySchema.extend(
+  verificationFilterShape,
+)
+
+export const verificationExportQuerySchema = z.object({
+  ...verificationFilterShape,
+  scope: z.enum(['filtered', 'all']).default('filtered'),
 })
 
 export const claimListQuerySchema = z.object({
@@ -178,6 +187,9 @@ export const replaceCodeSchema = replacementCodeInputSchema.refine(
 )
 
 export type VerificationListQuery = z.infer<typeof verificationListQuerySchema>
+export type VerificationExportQuery = z.infer<
+  typeof verificationExportQuerySchema
+>
 export type ClaimListQuery = z.infer<typeof claimListQuerySchema>
 export type InvalidationListQuery = z.infer<typeof invalidationListQuerySchema>
 export type CreateInvalidationInput = z.infer<typeof createInvalidationSchema>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ReviewStatus } from '#shared/types/reviews'
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 
 definePageMeta({
   requiredPermission: 'reviews_read',
@@ -53,9 +54,39 @@ const {
   query: { locale },
 })
 
-const search = ref('')
-const statusFilter = ref<'all' | ReviewStatus>('all')
-const categoryFilter = ref('all')
+const { value: queryValue } = useAdminResourceQuery()
+
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  status: queryValue('status', 'all'),
+  category: queryValue('category', 'all'),
+}))
+
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('reviews.management.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'admin-reviews-search',
+  },
+  {
+    type: 'select',
+    key: 'status',
+    ariaLabel: t('reviews.management.statusFilterLabel'),
+    defaultValue: 'all',
+    items: statusItems.value,
+    dataTestId: 'admin-reviews-status',
+  },
+  {
+    type: 'select',
+    key: 'category',
+    ariaLabel: t('reviews.management.categoryFilterLabel'),
+    defaultValue: 'all',
+    items: categoryItems.value,
+    dataTestId: 'admin-reviews-category',
+  },
+])
 
 const statusItems = computed(() => [
   { label: t('reviews.management.allStatuses'), value: 'all' },
@@ -111,18 +142,17 @@ function statusColor(status: ReviewStatus): 'success' | 'warning' | 'neutral' {
 }
 
 const filteredReviews = computed(() => {
-  const term = search.value.trim().toLocaleLowerCase()
+  const filters = currentFilters.value
+  const term = filters.search.trim().toLocaleLowerCase()
 
   return (reviews.value ?? []).filter((review) => {
-    if (statusFilter.value !== 'all' && review.status !== statusFilter.value) {
+    if (filters.status !== 'all' && review.status !== filters.status) {
       return false
     }
 
     if (
-      categoryFilter.value !== 'all' &&
-      !review.categories.some(
-        (category) => category.id === categoryFilter.value,
-      )
+      filters.category !== 'all' &&
+      !review.categories.some((category) => category.id === filters.category)
     ) {
       return false
     }
@@ -179,26 +209,7 @@ useSeoMeta({ title: () => t('reviews.management.title') })
       </UButton>
     </div>
 
-    <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        :placeholder="t('reviews.management.searchPlaceholder')"
-        class="w-full"
-      />
-      <USelect
-        v-model="statusFilter"
-        :items="statusItems"
-        :aria-label="t('reviews.management.statusFilterLabel')"
-        class="w-full"
-      />
-      <USelect
-        v-model="categoryFilter"
-        :items="categoryItems"
-        :aria-label="t('reviews.management.categoryFilterLabel')"
-        class="w-full"
-      />
-    </div>
+    <AdminResourceFilters class="mt-6" :searchables="searchables" />
 
     <div
       v-if="pending && !reviews?.length"

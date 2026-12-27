@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { AdminResourceSearchable } from '~/types/admin-resource'
 definePageMeta({
   requiredPermission: 'users_read',
 })
@@ -39,10 +40,13 @@ const {
   refresh,
 } = useLazyFetch<AdminUser[]>('/api/admin/users')
 
-const search = ref('')
-const typeFilter = ref('all')
-const statusFilter = ref('all')
-const roleFilter = ref('all')
+const { value: queryValue } = useAdminResourceQuery()
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  type: queryValue('type', 'all'),
+  status: queryValue('status', 'all'),
+  role: queryValue('role', 'all'),
+}))
 const updatingUserId = ref<string | null>(null)
 const actionError = ref<string | null>(null)
 const successMessage = ref<string | null>(null)
@@ -80,6 +84,40 @@ const roleOptions = computed(() => {
       .map(([value, label]) => ({ label, value })),
   ]
 })
+
+const searchables = computed<AdminResourceSearchable[]>(() => [
+  {
+    type: 'text',
+    key: 'search',
+    placeholder: t('users.list.searchPlaceholder'),
+    debounce: 300,
+    dataTestId: 'admin-users-search',
+  },
+  {
+    type: 'select',
+    key: 'type',
+    ariaLabel: t('users.filters.accountType'),
+    defaultValue: 'all',
+    items: typeOptions.value,
+    dataTestId: 'admin-users-type',
+  },
+  {
+    type: 'select',
+    key: 'status',
+    ariaLabel: t('users.filters.status'),
+    defaultValue: 'all',
+    items: statusOptions.value,
+    dataTestId: 'admin-users-status',
+  },
+  {
+    type: 'select',
+    key: 'role',
+    ariaLabel: t('users.filters.role'),
+    defaultValue: 'all',
+    items: roleOptions.value,
+    dataTestId: 'admin-users-role',
+  },
+])
 
 function accountType(target: AdminUser): 'root' | 'staff' | 'customer' {
   if (target.isRoot) {
@@ -133,25 +171,26 @@ function statusColor(status: UserStatus): 'success' | 'warning' | 'neutral' {
 }
 
 const filteredUsers = computed(() => {
-  const term = search.value.trim().toLocaleLowerCase()
+  const filters = currentFilters.value
+  const term = filters.search.trim().toLocaleLowerCase()
 
   return (users.value ?? []).filter((item) => {
-    if (typeFilter.value !== 'all' && accountType(item) !== typeFilter.value) {
+    if (filters.type !== 'all' && accountType(item) !== filters.type) {
       return false
     }
 
-    if (statusFilter.value !== 'all' && item.status !== statusFilter.value) {
+    if (filters.status !== 'all' && item.status !== filters.status) {
       return false
     }
 
-    if (roleFilter.value === 'none' && item.role) {
+    if (filters.role === 'none' && item.role) {
       return false
     }
 
     if (
-      roleFilter.value !== 'all' &&
-      roleFilter.value !== 'none' &&
-      item.role?.id !== roleFilter.value
+      filters.role !== 'all' &&
+      filters.role !== 'none' &&
+      item.role?.id !== filters.role
     ) {
       return false
     }
@@ -223,32 +262,7 @@ useSeoMeta({ title: () => t('users.list.title') })
       </UButton>
     </div>
 
-    <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <UInput
-        v-model="search"
-        icon="i-lucide-search"
-        :placeholder="t('users.list.searchPlaceholder')"
-        class="w-full"
-      />
-      <USelect
-        v-model="typeFilter"
-        :items="typeOptions"
-        :aria-label="t('users.filters.accountType')"
-        class="w-full"
-      />
-      <USelect
-        v-model="statusFilter"
-        :items="statusOptions"
-        :aria-label="t('users.filters.status')"
-        class="w-full"
-      />
-      <USelect
-        v-model="roleFilter"
-        :items="roleOptions"
-        :aria-label="t('users.filters.role')"
-        class="w-full"
-      />
-    </div>
+    <AdminResourceFilters class="mt-6" :searchables="searchables" />
 
     <UAlert
       v-if="successMessage"
