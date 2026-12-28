@@ -161,25 +161,37 @@ async function issueChallenge(
         ? { ...base, purpose: 'claim', claim: metadata.claim }
         : { ...base, purpose: 'profile', userId: metadata.userId }
 
-  if (import.meta.dev) {
-    // Development logs the code instead of sending email.
-    console.info(
-      `[auth] OTP for ${channel} ${identifier}: ${code} (valid for ${OTP_TTL_SECONDS / 60} minutes)`,
-    )
-  } else {
-    await sendOtpEmail({
-      code,
-      expiresInSeconds: OTP_TTL_SECONDS,
-      locale,
-      recipient: otpEmailRecipient(channel, identifier),
-    })
+  if (rateLimitingEnabled) {
+    // Reserve the cooldown before awaiting delivery so concurrent requests
+    // cannot both issue a challenge.
+    cooldowns().set(key, now + OTP_RESEND_SECONDS * 1000)
+  }
+
+  try {
+    if (import.meta.dev) {
+      // Development logs the code instead of sending email.
+      console.info(
+        `[auth] OTP for ${channel} ${identifier}: ${code} (valid for ${OTP_TTL_SECONDS / 60} minutes)`,
+      )
+    } else {
+      await sendOtpEmail({
+        code,
+        expiresInSeconds: OTP_TTL_SECONDS,
+        locale,
+        recipient: otpEmailRecipient(channel, identifier),
+      })
+    }
+  } catch (error) {
+    if (rateLimitingEnabled) {
+      cooldowns().delete(key)
+    }
+
+    throw error
   }
 
   challenges().set(key, challenge)
 
-  if (rateLimitingEnabled) {
-    cooldowns().set(key, now + OTP_RESEND_SECONDS * 1000)
-  } else {
+  if (!rateLimitingEnabled) {
     cooldowns().delete(key)
   }
 

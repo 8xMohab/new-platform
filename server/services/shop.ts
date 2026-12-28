@@ -402,6 +402,28 @@ export async function redeemShopItem(
   }
 
   return getDb().transaction(async (tx) => {
+    // Lock the customer before the shop item to match admin refund ordering
+    // and avoid deadlocks between concurrent purchases and refunds.
+    const [customer] = await tx
+      .select({
+        id: users.id,
+        staff: users.staff,
+        status: users.status,
+        availablePoints: users.availablePoints,
+      })
+      .from(users)
+      .where(eq(users.id, actor.id))
+      .limit(1)
+      .for('update')
+
+    if (!customer || customer.staff) {
+      throwApiError(403, 'AUTH_FORBIDDEN')
+    }
+
+    if (customer.status !== 'active') {
+      throwApiError(403, 'AUTH_ACCOUNT_INACTIVE')
+    }
+
     const [item] = await tx
       .select({
         id: shopItems.id,
@@ -423,26 +445,6 @@ export async function redeemShopItem(
 
     if (item.status !== 'active') {
       throwApiError(409, 'SHOP_ITEM_UNAVAILABLE')
-    }
-
-    const [customer] = await tx
-      .select({
-        id: users.id,
-        staff: users.staff,
-        status: users.status,
-        availablePoints: users.availablePoints,
-      })
-      .from(users)
-      .where(eq(users.id, actor.id))
-      .limit(1)
-      .for('update')
-
-    if (!customer || customer.staff) {
-      throwApiError(403, 'AUTH_FORBIDDEN')
-    }
-
-    if (customer.status !== 'active') {
-      throwApiError(403, 'AUTH_ACCOUNT_INACTIVE')
     }
 
     if (item.stock !== null && item.stock <= 0) {

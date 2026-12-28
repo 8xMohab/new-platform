@@ -90,7 +90,7 @@ export async function assertClaimEligible(
       throwApiError(409, 'CLAIMS_SEGMENT_INVALIDATED')
     }
 
-    throwApiError(400, 'CLAIMS_INVALID_SECURITY_CODE')
+    throwApiError(409, 'CLAIMS_INVALID_SECURITY_CODE')
   }
 
   const [invalidation] = await db
@@ -461,91 +461,120 @@ export async function unrevokeClaim(
   actor: AuthUser,
   claimId: string,
 ): Promise<UnrevokeClaimResult> {
-  return getDb().transaction(async (tx) => {
-    const [claim] = await tx
-      .select()
-      .from(claims)
-      .where(eq(claims.id, claimId))
-      .limit(1)
-      .for('update')
+  try {
+    return await getDb().transaction(async (tx) => {
+      const [claimRef] = await tx
+        .select({ id: claims.id, segmentId: claims.segmentId })
+        .from(claims)
+        .where(eq(claims.id, claimId))
+        .limit(1)
 
-    if (!claim) {
-      throwApiError(404, 'CLAIMS_NOT_FOUND')
-    }
+      if (!claimRef) {
+        throwApiError(404, 'CLAIMS_NOT_FOUND')
+      }
 
-    if (claim.status !== 'revoked') {
-      throwApiError(409, 'CLAIMS_NOT_REVOKED')
-    }
+      const [segment] = await tx
+        .select({ id: segments.id })
+        .from(segments)
+        .where(eq(segments.id, claimRef.segmentId))
+        .limit(1)
+        .for('update')
 
-    const [activeConflict] = await tx
-      .select({ id: claims.id })
-      .from(claims)
-      .where(
-        and(
-          eq(claims.segmentId, claim.segmentId),
-          eq(claims.unitNumber, claim.unitNumber),
-          eq(claims.status, 'active'),
-        ),
-      )
-      .limit(1)
-      .for('update')
+      if (!segment) {
+        throwApiError(404, 'CLAIMS_SEGMENT_INVALID')
+      }
 
-    if (activeConflict) {
+      const [claim] = await tx
+        .select()
+        .from(claims)
+        .where(eq(claims.id, claimId))
+        .limit(1)
+        .for('update')
+
+      if (!claim) {
+        throwApiError(404, 'CLAIMS_NOT_FOUND')
+      }
+
+      if (claim.status !== 'revoked') {
+        throwApiError(409, 'CLAIMS_NOT_REVOKED')
+      }
+
+      const [activeConflict] = await tx
+        .select({ id: claims.id })
+        .from(claims)
+        .where(
+          and(
+            eq(claims.segmentId, claim.segmentId),
+            eq(claims.unitNumber, claim.unitNumber),
+            eq(claims.status, 'active'),
+          ),
+        )
+        .limit(1)
+        .for('update')
+
+      if (activeConflict) {
+        throwApiError(409, 'CLAIMS_ALREADY_CLAIMED')
+      }
+
+      const [customer] = await tx
+        .select({
+          id: users.id,
+          availablePoints: users.availablePoints,
+        })
+        .from(users)
+        .where(eq(users.id, claim.customerId))
+        .limit(1)
+        .for('update')
+
+      if (!customer) {
+        throwApiError(404, 'USERS_NOT_FOUND')
+      }
+
+      await tx
+        .update(claims)
+        .set({
+          status: 'active',
+          revokedAt: null,
+          revokedBy: null,
+          revocationReason: null,
+        })
+        .where(eq(claims.id, claim.id))
+
+      if (claim.pointsAwarded > 0) {
+        await tx
+          .update(users)
+          .set({
+            availablePoints: sql`${users.availablePoints} + ${claim.pointsAwarded}`,
+          })
+          .where(eq(users.id, claim.customerId))
+
+        await tx.insert(loyaltyTransactions).values({
+          createdBy: actor.id,
+          userId: claim.customerId,
+          direction: 'credit',
+          type: 'claim_unrevocation',
+          points: claim.pointsAwarded,
+          claimId: claim.id,
+        })
+      }
+
+      await createNotification(tx, {
+        userId: claim.customerId,
+        type: 'claim.unrevoked',
+        data: { claimId: claim.id, points: claim.pointsAwarded },
+      })
+
+      return {
+        claimId: claim.id,
+        customerId: claim.customerId,
+        pointsRestored: claim.pointsAwarded,
+      }
+    })
+  } catch (error) {
+    if (isUniqueViolation(error, 'claims_segment_unit_active_unique')) {
       throwApiError(409, 'CLAIMS_ALREADY_CLAIMED')
     }
 
-    const [customer] = await tx
-      .select({
-        id: users.id,
-        availablePoints: users.availablePoints,
-      })
-      .from(users)
-      .where(eq(users.id, claim.customerId))
-      .limit(1)
-      .for('update')
-
-    if (!customer) {
-      throwApiError(404, 'USERS_NOT_FOUND')
-    }
-
-    await tx
-      .update(claims)
-      .set({
-        status: 'active',
-        revokedAt: null,
-        revokedBy: null,
-        revocationReason: null,
-      })
-      .where(eq(claims.id, claim.id))
-
-    if (claim.pointsAwarded > 0) {
-      await tx
-        .update(users)
-        .set({
-          availablePoints: sql`${users.availablePoints} + ${claim.pointsAwarded}`,
-        })
-        .where(eq(users.id, claim.customerId))
-
-      await tx.insert(loyaltyTransactions).values({
-        createdBy: actor.id,
-        userId: claim.customerId,
-        direction: 'credit',
-        type: 'claim_unrevocation',
-        points: claim.pointsAwarded,
-        claimId: claim.id,
-      })
-    }
-
-    await createNotification(tx, {
-      userId: claim.customerId,
-      type: 'claim.unrevoked',
-      data: { claimId: claim.id, points: claim.pointsAwarded },
-    })
-
-    return {
-      claimId: claim.id,
-      customerId: claim.customerId,
-      pointsRestored: claim.pointsAwarded,
-    }
-  })
+    throw error
+  }
 }

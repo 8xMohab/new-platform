@@ -6,6 +6,7 @@ import {
 import { verifyProfileIdentifierOtp } from '../../../services/auth-otp'
 import { applyProfileIdentifierChange } from '../../../services/profile'
 import { assertRateLimit } from '../../../utils/rate-limit'
+import { refreshSessionUser } from '../../../utils/auth'
 
 export default defineEventHandler(async (event) => {
   const actor = await requireAuth(event)
@@ -57,5 +58,14 @@ export default defineEventHandler(async (event) => {
     throwApiError(400, 'AUTH_OTP_INVALID')
   }
 
-  return applyProfileIdentifierChange(actor.id, body.channel, identifier, actor)
+  const profile = await applyProfileIdentifierChange(
+    actor.id,
+    body.channel,
+    identifier,
+    actor,
+  )
+
+  await refreshSessionUser(event, actor.id)
+
+  return profile
 })

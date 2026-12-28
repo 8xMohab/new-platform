@@ -119,11 +119,19 @@ export async function uploadMedia(
     throwApiError(400, 'MEDIA_UNSUPPORTED_TYPE')
   }
 
-  let dimensions: { width?: number; height?: number }
+  let dimensions: { width?: number; height?: number; type?: string }
 
   try {
     dimensions = imageSize(Buffer.from(input.data))
   } catch {
+    throwApiError(400, 'MEDIA_INVALID_IMAGE')
+  }
+
+  const detectedType = dimensions.type?.toLowerCase()
+  const acceptedDetectedTypes =
+    extension === 'avif' ? ['avif', 'heif'] : [extension]
+
+  if (!detectedType || !acceptedDetectedTypes.includes(detectedType)) {
     throwApiError(400, 'MEDIA_INVALID_IMAGE')
   }
 
@@ -218,45 +226,57 @@ export async function updateMedia(
 }
 
 export async function deleteMedia(mediaId: string): Promise<void> {
-  const db = getDb()
-  const [existing] = await db
-    .select()
-    .from(media)
-    .where(eq(media.id, mediaId))
-    .limit(1)
+  const key = await getDb().transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(media)
+      .where(eq(media.id, mediaId))
+      .limit(1)
+      .for('update')
 
-  if (!existing) {
-    throwApiError(404, 'MEDIA_NOT_FOUND')
+    if (!existing) {
+      throwApiError(404, 'MEDIA_NOT_FOUND')
+    }
+
+    const [productRefs, reviewRefs, shopItemRefs, userRefs] = await Promise.all(
+      [
+        tx
+          .select({ value: count().mapWith(Number) })
+          .from(products)
+          .where(eq(products.imageMediaId, mediaId)),
+        tx
+          .select({ value: count().mapWith(Number) })
+          .from(reviews)
+          .where(eq(reviews.coverMediaId, mediaId)),
+        tx
+          .select({ value: count().mapWith(Number) })
+          .from(shopItems)
+          .where(eq(shopItems.imageMediaId, mediaId)),
+        tx
+          .select({ value: count().mapWith(Number) })
+          .from(users)
+          .where(eq(users.avatarMediaId, mediaId)),
+      ],
+    )
+
+    if (
+      (productRefs[0]?.value ?? 0) > 0 ||
+      (reviewRefs[0]?.value ?? 0) > 0 ||
+      (shopItemRefs[0]?.value ?? 0) > 0 ||
+      (userRefs[0]?.value ?? 0) > 0
+    ) {
+      throwApiError(409, 'MEDIA_IN_USE')
+    }
+
+    await tx.delete(media).where(eq(media.id, mediaId))
+
+    return existing.key
+  })
+
+  try {
+    await deleteMediaObject(key)
+  } catch {
+    // The database row is already gone; leave object cleanup idempotent rather
+    // than restoring a record that could point at a missing object.
   }
-
-  const [productRefs, reviewRefs, shopItemRefs, userRefs] = await Promise.all([
-    db
-      .select({ value: count().mapWith(Number) })
-      .from(products)
-      .where(eq(products.imageMediaId, mediaId)),
-    db
-      .select({ value: count().mapWith(Number) })
-      .from(reviews)
-      .where(eq(reviews.coverMediaId, mediaId)),
-    db
-      .select({ value: count().mapWith(Number) })
-      .from(shopItems)
-      .where(eq(shopItems.imageMediaId, mediaId)),
-    db
-      .select({ value: count().mapWith(Number) })
-      .from(users)
-      .where(eq(users.avatarMediaId, mediaId)),
-  ])
-
-  if (
-    (productRefs[0]?.value ?? 0) > 0 ||
-    (reviewRefs[0]?.value ?? 0) > 0 ||
-    (shopItemRefs[0]?.value ?? 0) > 0 ||
-    (userRefs[0]?.value ?? 0) > 0
-  ) {
-    throwApiError(409, 'MEDIA_IN_USE')
-  }
-
-  await deleteMediaObject(existing.key)
-  await db.delete(media).where(eq(media.id, mediaId))
 }

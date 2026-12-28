@@ -1,14 +1,19 @@
 <script setup lang="ts">
-const { t, localeProperties } = useI18n()
-
-const contentAlign = computed(() =>
-  localeProperties.value.dir === 'rtl' ? 'start' : 'end',
+withDefaults(
+  defineProps<{
+    align?: 'start' | 'end'
+  }>(),
+  {
+    align: 'end',
+  },
 )
+
+const { t } = useI18n()
 </script>
 
 <template>
   <UPopover
-    :content="{ align: contentAlign, sideOffset: 8 }"
+    :content="{ align, sideOffset: 8 }"
     :ui="{ content: 'w-80 max-w-[calc(100vw-2rem)] p-4' }"
   >
     <UButton
@@ -22,9 +27,9 @@ const contentAlign = computed(() =>
     <template #content>
       <div class="space-y-4">
         <div>
-          <p class="text-sm font-semibold text-highlighted">
+          <h2 class="text-sm font-semibold text-highlighted">
             {{ t('appearance.title') }}
-          </p>
+          </h2>
           <p class="mt-0.5 text-xs text-muted">
             {{ t('appearance.description') }}
           </p>

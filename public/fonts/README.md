@@ -11,7 +11,7 @@ full license text for each family is in `licenses/`.
 | Lumière  | Playfair Display  | Display and headings | https://fonts.google.com/specimen/Playfair+Display       |
 | Lumière  | Manrope           | Body                 | https://fonts.google.com/specimen/Manrope                |
 | Lumière  | Noto Naskh Arabic | Arabic display       | https://fonts.google.com/noto/specimen/Noto+Naskh+Arabic |
-| Monolith | Pixelify Sans     | Body and display     | https://fonts.google.com/specimen/Pixelify+Sans          |
+| Monolith | Chakra Petch      | Body and display     | https://fonts.google.com/specimen/Chakra+Petch           |
 | Monolith | Reem Kufi         | Arabic body/display  | https://fonts.google.com/specimen/Reem+Kufi              |
 
 `Noto Sans Arabic` is shared by Aegis and Lumière as the Arabic body fallback.

@@ -1,5 +1,9 @@
 import { and, desc, eq, notInArray } from 'drizzle-orm'
-import { supportedLocales, type SupportedLocale } from '#shared/config/locales'
+import {
+  fallbackLocale,
+  supportedLocales,
+  type SupportedLocale,
+} from '#shared/config/locales'
 import { getDb } from '../db'
 import { media, productTranslations, products } from '../db/schema'
 import { isUniqueViolation } from '../utils/db-error'
@@ -192,6 +196,12 @@ export async function updateAdminProductTranslations(
   translations: UpdateAdminProductTranslationInput[],
   imageMediaId?: string | null,
 ): Promise<AdminProduct> {
+  if (
+    !translations.some((translation) => translation.locale === fallbackLocale)
+  ) {
+    throwApiError(400, 'PRODUCTS_TRANSLATION_REQUIRED')
+  }
+
   try {
     await getDb().transaction(async (tx) => {
       const [product] = await tx

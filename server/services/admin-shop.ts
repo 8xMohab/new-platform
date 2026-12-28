@@ -43,14 +43,13 @@ function resolveImage(
 function customerSummary(row: {
   customerId: string
   customerFullName: string | null
-  customerEmail: string | null
   customerPhone: string | null
   customerAvailablePoints: number
 }): ShopCustomerSummary {
   return {
     id: row.customerId,
     fullName: row.customerFullName,
-    email: row.customerEmail,
+    email: null,
     phone: row.customerPhone,
     availablePoints: row.customerAvailablePoints,
   }
@@ -153,7 +152,6 @@ async function queryAdminOrders(
       itemName: localized(active.name, fallback.name, 'item_name'),
       customerId: users.id,
       customerFullName: users.fullName,
-      customerEmail: users.email,
       customerPhone: users.phone,
       customerAvailablePoints: users.availablePoints,
       inventoryId: userInventory.id,
@@ -226,7 +224,6 @@ export async function listAdminShopOrders(
       order.id,
       order.item.name,
       order.customer.fullName,
-      order.customer.email,
       order.customer.phone,
     ].some((value) => value?.toLocaleLowerCase().includes(term))
   })
@@ -366,7 +363,6 @@ async function queryAdminInventory(
       redeemedAt: userInventory.redeemedAt,
       customerId: users.id,
       customerFullName: users.fullName,
-      customerEmail: users.email,
       customerPhone: users.phone,
       customerAvailablePoints: users.availablePoints,
     })
@@ -426,7 +422,6 @@ export async function listAdminInventory(
       item.itemName,
       item.redemptionCode,
       item.customer.fullName,
-      item.customer.email,
       item.customer.phone,
       item.id,
       item.orderId,
@@ -514,7 +509,6 @@ async function queryAdminTransactions(
       shopItemName: localized(active.name, fallback.name, 'shop_item_name'),
       customerId: users.id,
       customerFullName: users.fullName,
-      customerEmail: users.email,
       customerPhone: users.phone,
       customerAvailablePoints: users.availablePoints,
       creatorId: creator.id,
@@ -592,7 +586,6 @@ export async function listAdminTransactions(
       row.description,
       row.shopItemName,
       row.customer.fullName,
-      row.customer.email,
       row.customer.phone,
     ].some((value) => value?.toLocaleLowerCase().includes(term))
   })
@@ -674,7 +667,6 @@ export async function listAdminShopCustomers(
     .select({
       id: users.id,
       fullName: users.fullName,
-      email: users.email,
       phone: users.phone,
       availablePoints: users.availablePoints,
     })
@@ -683,14 +675,15 @@ export async function listAdminShopCustomers(
     .orderBy(users.fullName, users.phone)
     .limit(500)
 
+  const options = rows.map((row) => ({ ...row, email: null }))
   const term = search?.toLocaleLowerCase()
 
   if (!term) {
-    return rows
+    return options
   }
 
-  return rows.filter((row) =>
-    [row.id, row.fullName, row.email, row.phone].some((value) =>
+  return options.filter((row) =>
+    [row.id, row.fullName, row.phone].some((value) =>
       value?.toLocaleLowerCase().includes(term),
     ),
   )

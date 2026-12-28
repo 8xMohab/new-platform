@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, count, desc, eq, inArray } from 'drizzle-orm'
 import { fallbackLocale, type SupportedLocale } from '#shared/config/locales'
 import { verificationSegmentParamsSchema } from '#shared/validation/verification'
 import { getDb, type Database } from '../db'
@@ -17,6 +17,8 @@ import {
   isWellFormedSecurityCode,
 } from '../utils/verification-crypto'
 import { renderMarkdownContent } from '../utils/markdown'
+
+const MAX_PUBLIC_SCAN_DATES = 50
 
 export type VerificationFailureReason =
   | 'invalid_security_code'
@@ -280,23 +282,36 @@ export async function verifySecurityCode(
     failureReason: null,
   })
 
-  const scanRows = await db
-    .select({ attemptedAt: verifications.attemptedAt })
-    .from(verifications)
-    .where(
-      and(
-        eq(verifications.segmentId, segment.id),
-        eq(verifications.unitNumber, unitNumber),
-        eq(verifications.success, true),
+  const [scanCountRow, scanRows] = await Promise.all([
+    db
+      .select({ value: count().mapWith(Number) })
+      .from(verifications)
+      .where(
+        and(
+          eq(verifications.segmentId, segment.id),
+          eq(verifications.unitNumber, unitNumber),
+          eq(verifications.success, true),
+        ),
       ),
-    )
-    .orderBy(desc(verifications.attemptedAt), desc(verifications.id))
+    db
+      .select({ attemptedAt: verifications.attemptedAt })
+      .from(verifications)
+      .where(
+        and(
+          eq(verifications.segmentId, segment.id),
+          eq(verifications.unitNumber, unitNumber),
+          eq(verifications.success, true),
+        ),
+      )
+      .orderBy(desc(verifications.attemptedAt), desc(verifications.id))
+      .limit(MAX_PUBLIC_SCAN_DATES),
+  ])
 
   return {
     success: true,
     failureReason: null,
     claimed: Boolean(claim),
-    scanCount: scanRows.length,
+    scanCount: scanCountRow[0]?.value ?? 0,
     scanDates: scanRows.map((row) => row.attemptedAt.toISOString()),
   }
 }

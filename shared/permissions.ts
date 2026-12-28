@@ -34,16 +34,6 @@ export const permissionDefinitions = {
       revoke: 'Revoke claims',
     },
   },
-  partners: {
-    label: 'Partners',
-    permissions: {
-      read: 'Read partners',
-      create: 'Create partners',
-      update: 'Update partners',
-      archive: 'Archive partners',
-      delete: 'Delete partners',
-    },
-  },
   reviews: {
     label: 'Reviews',
     permissions: {

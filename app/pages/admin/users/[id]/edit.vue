@@ -127,7 +127,7 @@ const NO_ROLE = 'none'
 const roleSelectItems = computed(() => [
   { label: t('users.fields.noRole'), value: NO_ROLE },
   ...roleOptions.value
-    .filter((role) => isRoot.value || role.level <= actorLevel.value)
+    .filter((role) => isRoot.value || role.level < actorLevel.value)
     .map((role) => ({
       label: `${role.label} · ${t('roles.card.level', { level: role.level })}`,
       value: role.id,
@@ -141,7 +141,6 @@ const statusOptions = computed(() => [
 ])
 
 const fullName = ref('')
-const email = ref('')
 const jobTitle = ref('')
 const roleId = ref('')
 const status = ref<UserStatus>('active')
@@ -156,7 +155,6 @@ watch(
     }
 
     fullName.value = value.fullName ?? ''
-    email.value = value.email ?? ''
     jobTitle.value = value.jobTitle ?? ''
     roleId.value = value.role?.id ?? NO_ROLE
     status.value = value.status
@@ -171,7 +169,6 @@ async function save() {
 
   const body: {
     fullName?: string
-    email?: string
     jobTitle?: string | null
     roleId?: string | null
     status?: UserStatus
@@ -183,7 +180,7 @@ async function save() {
     if (!trimmedFullName) {
       errorMessage.value = t(
         targetUser.value?.staff
-          ? 'users.form.invalid'
+          ? 'users.form.invalidProfile'
           : 'users.form.invalidCustomer',
       )
 
@@ -191,19 +188,6 @@ async function save() {
     }
 
     body.fullName = trimmedFullName
-
-    if (targetUser.value?.staff) {
-      const trimmedEmail = email.value.trim()
-
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-        errorMessage.value = t('users.form.invalid')
-
-        return
-      }
-
-      body.email = trimmedEmail
-    }
-
     body.jobTitle = jobTitle.value.trim() || null
   }
 
@@ -292,20 +276,6 @@ useSeoMeta({
                 v-model="fullName"
                 class="w-full"
                 :placeholder="t('users.fields.fullNamePlaceholder')"
-              />
-            </UFormField>
-
-            <UFormField
-              v-if="targetUser.staff"
-              :label="t('users.fields.email')"
-              name="email"
-            >
-              <UInput
-                v-model="email"
-                type="email"
-                dir="ltr"
-                class="w-full"
-                placeholder="name@example.com"
               />
             </UFormField>
 

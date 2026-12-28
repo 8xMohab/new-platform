@@ -38,7 +38,7 @@ const profileActive = computed(() => route.path === profilePath.value)
       >
         <p
           v-if="!collapsed"
-          class="px-1 text-xs font-semibold tracking-wide text-muted uppercase"
+          class="px-1 text-xs font-semibold tracking-wide text-muted uppercase rtl:tracking-normal"
         >
           {{ t('navigation.groups.settings') }}
         </p>
@@ -55,7 +55,7 @@ const profileActive = computed(() => route.path === profilePath.value)
               :aria-current="profileActive ? 'page' : undefined"
             />
           </UTooltip>
-          <AppearanceMenu />
+          <AppearanceMenu align="start" />
           <LocaleSwitcher compact />
         </div>
 

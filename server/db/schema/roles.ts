@@ -12,10 +12,17 @@ type CamelCase<S extends string> = S extends `${infer Head}_${infer Tail}`
   ? `${Head}${Capitalize<CamelCase<Tail>>}`
   : S
 
-type PermissionColumnKey = CamelCase<Permission>
+type ReservedPermissionColumnKey =
+  | 'partnersRead'
+  | 'partnersCreate'
+  | 'partnersUpdate'
+  | 'partnersArchive'
+  | 'partnersDelete'
 
-// Compile-time guard: every registry permission must have a column, and no
-// extra permission columns may exist. Keep this in sync with shared/permissions.ts.
+type PermissionColumnKey = CamelCase<Permission> | ReservedPermissionColumnKey
+
+// Compile-time guard: every registry permission must have a column. The
+// reserved partners_* columns are schema-only until that feature exists.
 const permissionColumns = {
   productsRead: boolean('products_read').notNull().default(false),
   productsCreate: boolean('products_create').notNull().default(false),

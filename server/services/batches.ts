@@ -257,6 +257,13 @@ export async function addBatchItem(input: AddBatchItemInput) {
     const [product] = await tx
       .select({ id: products.id })
       .from(products)
+      .innerJoin(
+        productTranslations,
+        and(
+          eq(productTranslations.productId, products.id),
+          eq(productTranslations.locale, fallbackLocale),
+        ),
+      )
       .where(and(eq(products.id, input.productId), eq(products.status, true)))
       .limit(1)
 

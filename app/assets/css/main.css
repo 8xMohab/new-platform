@@ -16,7 +16,6 @@
   --motion-duration-slow: 420ms;
   --hard-shadow-sm: 2px 2px 0 0 var(--ui-border);
   --hard-shadow: 4px 4px 0 0 var(--ui-border);
-  --hard-shadow-lg: 6px 6px 0 0 var(--ui-border);
 }
 
 /* Default theme: Aegis — trustworthy sky-blue palette. */
@@ -35,6 +34,7 @@
     0 2px 4px rgb(7 32 50 / 0.05), 0 22px 42px -24px rgb(7 32 50 / 0.26);
   --theme-scrollbar: #a8c4d5;
   --theme-scrollbar-hover: var(--ui-primary);
+  --theme-scrollbar-radius: 9999px;
   --theme-primary-hover: #075985;
   --theme-primary-active: #0c4a6e;
   --ui-primary: #0369a1 !important;
@@ -66,7 +66,6 @@
   --theme-shadow-lift:
     0 2px 6px rgb(0 0 0 / 0.3), 0 24px 46px -24px rgb(0 0 0 / 0.72);
   --theme-scrollbar: #43697f;
-  --theme-scrollbar-hover: var(--ui-primary);
   --theme-primary-hover: #a5e3fd;
   --theme-primary-active: #bae6fd;
   --ui-primary: #7dd3fc !important;
@@ -103,7 +102,6 @@ html[data-theme='lumiere'] {
   --theme-shadow-lift:
     0 2px 4px rgb(42 22 30 / 0.05), 0 22px 42px -24px rgb(42 22 30 / 0.24);
   --theme-scrollbar: #c9adb5;
-  --theme-scrollbar-hover: var(--ui-primary);
   --theme-primary-hover: #862b49;
   --theme-primary-active: #74223d;
   --ui-primary: #9f3558 !important;
@@ -135,7 +133,6 @@ html[data-theme='lumiere'].dark {
   --theme-shadow-lift:
     0 2px 6px rgb(0 0 0 / 0.3), 0 24px 46px -24px rgb(0 0 0 / 0.72);
   --theme-scrollbar: #7a5a67;
-  --theme-scrollbar-hover: var(--ui-primary);
   --theme-primary-hover: #f7b7ca;
   --theme-primary-active: #fbc4d4;
   --ui-primary: #f2a6bd !important;
@@ -163,11 +160,12 @@ html[data-theme='lumiere'].dark {
 
 /* Preset: Monolith — stark black-and-white geometric theme. */
 html[data-theme='monolith'] {
-  --font-sans: 'Pixelify Sans', 'Reem Kufi', ui-sans-serif, sans-serif;
-  --font-display: 'Pixelify Sans', 'Reem Kufi', ui-sans-serif, sans-serif;
+  --font-sans: 'Chakra Petch', 'Reem Kufi', ui-sans-serif, sans-serif;
+  --font-display: 'Chakra Petch', 'Reem Kufi', ui-sans-serif, sans-serif;
   --ui-radius: 0px !important;
   --theme-scrollbar: var(--ui-border);
   --theme-scrollbar-hover: var(--ui-text-muted);
+  --theme-scrollbar-radius: 0px;
   --ui-primary: #000000 !important;
   --ui-secondary: #000000 !important;
   --ui-success: #000000 !important;
@@ -195,6 +193,7 @@ html[data-theme='monolith'].dark {
   --ui-radius: 0px !important;
   --theme-scrollbar: var(--ui-border);
   --theme-scrollbar-hover: var(--ui-text-muted);
+  --theme-scrollbar-radius: 0px;
   --ui-primary: #ffffff !important;
   --ui-secondary: #ffffff !important;
   --ui-success: #ffffff !important;
@@ -265,7 +264,7 @@ h6,
 
 .sidebar-nav-scroll::-webkit-scrollbar-thumb {
   border: 1px solid var(--theme-scrollbar);
-  border-radius: 9999px;
+  border-radius: var(--theme-scrollbar-radius);
   background-color: var(--theme-scrollbar);
 }
 
@@ -303,9 +302,13 @@ html:not([data-theme='monolith']) a[data-slot='base'][class~='bg-primary'] {
   }
 
   html:not([data-theme='monolith'])
-    button[data-slot='base'][class~='bg-primary']:not(:disabled):hover,
+    button[data-slot='base'][class~='bg-primary']:not(:disabled):not(
+      [aria-disabled='true']
+    ):hover,
   html:not([data-theme='monolith'])
-    a[data-slot='base'][class~='bg-primary']:not(:disabled):hover {
+    a[data-slot='base'][class~='bg-primary']:not(:disabled):not(
+      [aria-disabled='true']
+    ):hover {
     transform: translateY(-1px);
     background-color: var(--theme-primary-hover) !important;
     box-shadow: 0 14px 28px -12px
@@ -323,9 +326,13 @@ html:not([data-theme='monolith'])
 }
 
 html:not([data-theme='monolith'])
-  button[data-slot='base'][class~='bg-primary']:not(:disabled):active,
+  button[data-slot='base'][class~='bg-primary']:not(:disabled):not(
+    [aria-disabled='true']
+  ):active,
 html:not([data-theme='monolith'])
-  a[data-slot='base'][class~='bg-primary']:not(:disabled):active {
+  a[data-slot='base'][class~='bg-primary']:not(:disabled):not(
+    [aria-disabled='true']
+  ):active {
   transform: translateY(0);
   background-color: var(--theme-primary-active) !important;
   box-shadow: 0 6px 14px -10px
@@ -377,18 +384,26 @@ html[data-theme='monolith'] a[data-slot='base'][class~='bg-primary'] {
   }
 
   html[data-theme='monolith']
-    button[data-slot='base'][class~='bg-primary']:not(:disabled):hover,
+    button[data-slot='base'][class~='bg-primary']:not(:disabled):not(
+      [aria-disabled='true']
+    ):hover,
   html[data-theme='monolith']
-    a[data-slot='base'][class~='bg-primary']:not(:disabled):hover {
+    a[data-slot='base'][class~='bg-primary']:not(:disabled):not(
+      [aria-disabled='true']
+    ):hover {
     transform: translate(-1px, -1px);
     box-shadow: 3px 3px 0 0 var(--ui-border);
   }
 }
 
 html[data-theme='monolith']
-  button[data-slot='base'][class~='bg-primary']:not(:disabled):active,
+  button[data-slot='base'][class~='bg-primary']:not(:disabled):not(
+    [aria-disabled='true']
+  ):active,
 html[data-theme='monolith']
-  a[data-slot='base'][class~='bg-primary']:not(:disabled):active {
+  a[data-slot='base'][class~='bg-primary']:not(:disabled):not(
+    [aria-disabled='true']
+  ):active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 0 var(--ui-border);
 }

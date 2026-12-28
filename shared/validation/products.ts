@@ -62,4 +62,12 @@ export const updateAdminProductSchema = z
 
       seen.add(translation.locale)
     }
+
+    if (!seen.has(fallbackLocale)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['translations'],
+        message: 'An English translation is required.',
+      })
+    }
   })

@@ -72,6 +72,22 @@ export async function requirePermission(
   return user
 }
 
+/** Reloads the current user and refreshes the sealed session after profile mutations. */
+export async function refreshSessionUser(
+  event: H3Event,
+  userId: string,
+): Promise<AuthUser | null> {
+  const user = await findAuthUserById(userId)
+
+  if (!user) {
+    return null
+  }
+
+  await setUserSession(event, { user })
+
+  return user
+}
+
 export async function requireAnyPermission(
   event: H3Event,
   permissions: Permission[],

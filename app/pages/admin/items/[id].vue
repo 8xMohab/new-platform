@@ -486,6 +486,24 @@ useSeoMeta({
                   }}
                 </UBadge>
               </li>
+              <li v-if="segment.references.codeAssignments">
+                <UBadge color="neutral" variant="subtle" size="sm">
+                  {{
+                    t('segments.references.codeAssignments', {
+                      count: n(segment.references.codeAssignments),
+                    })
+                  }}
+                </UBadge>
+              </li>
+              <li v-if="segment.references.replacementBatches">
+                <UBadge color="neutral" variant="subtle" size="sm">
+                  {{
+                    t('segments.references.replacementBatches', {
+                      count: n(segment.references.replacementBatches),
+                    })
+                  }}
+                </UBadge>
+              </li>
             </ul>
           </div>
         </li>

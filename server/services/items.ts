@@ -4,6 +4,8 @@ import { getDb } from '../db'
 import {
   batches,
   claims,
+  codeAssignments,
+  codeReplacementBatches,
   invalidations,
   items,
   productTranslations,
@@ -16,12 +18,16 @@ interface SegmentReferences {
   claims: number
   verifications: number
   invalidations: number
+  codeAssignments: number
+  replacementBatches: number
 }
 
 const emptyReferences: SegmentReferences = {
   claims: 0,
   verifications: 0,
   invalidations: 0,
+  codeAssignments: 0,
+  replacementBatches: 0,
 }
 
 /** Product name in the active locale, falling back to English. */
@@ -70,7 +76,13 @@ async function getSegmentReferences(segmentIds: string[]) {
 
   const db = getDb()
 
-  const [claimRows, verificationRows, invalidationRows] = await Promise.all([
+  const [
+    claimRows,
+    verificationRows,
+    invalidationRows,
+    assignmentRows,
+    replacementBatchRows,
+  ] = await Promise.all([
     db
       .select({
         segmentId: claims.segmentId,
@@ -95,6 +107,22 @@ async function getSegmentReferences(segmentIds: string[]) {
       .from(invalidations)
       .where(inArray(invalidations.segmentId, segmentIds))
       .groupBy(invalidations.segmentId),
+    db
+      .select({
+        segmentId: codeAssignments.segmentId,
+        value: count().mapWith(Number),
+      })
+      .from(codeAssignments)
+      .where(inArray(codeAssignments.segmentId, segmentIds))
+      .groupBy(codeAssignments.segmentId),
+    db
+      .select({
+        segmentId: codeReplacementBatches.segmentId,
+        value: count().mapWith(Number),
+      })
+      .from(codeReplacementBatches)
+      .where(inArray(codeReplacementBatches.segmentId, segmentIds))
+      .groupBy(codeReplacementBatches.segmentId),
   ])
 
   function entry(segmentId: string) {
@@ -116,6 +144,14 @@ async function getSegmentReferences(segmentIds: string[]) {
 
   for (const row of invalidationRows) {
     entry(row.segmentId).invalidations = row.value
+  }
+
+  for (const row of assignmentRows) {
+    entry(row.segmentId).codeAssignments = row.value
+  }
+
+  for (const row of replacementBatchRows) {
+    entry(row.segmentId).replacementBatches = row.value
   }
 
   return references
@@ -172,7 +208,9 @@ export async function getItem(itemId: string, locale: SupportedLocale) {
     const referenceCount =
       segmentReferences.claims +
       segmentReferences.verifications +
-      segmentReferences.invalidations
+      segmentReferences.invalidations +
+      segmentReferences.codeAssignments +
+      segmentReferences.replacementBatches
 
     return {
       ...segment,
@@ -209,8 +247,8 @@ export async function getItem(itemId: string, locale: SupportedLocale) {
     },
     referenceCount,
     // Deleting an item removes all of its segments. It is only allowed when
-    // none of the segments has any claims, verifications, or invalidations,
-    // and the parent batch is still active.
+    // none of the segments has any claims, verifications, invalidations, or
+    // replacement-code history, and the parent batch is still active.
     canDelete: row.batchStatus && referenceCount === 0,
     segments: itemSegments,
   }
@@ -218,7 +256,8 @@ export async function getItem(itemId: string, locale: SupportedLocale) {
 
 /**
  * Deletes an item together with all of its segments. Refused when any segment
- * has a claim, verification, or invalidation, and when the batch is archived.
+ * has a claim, verification, invalidation, or replacement-code history, and
+ * when the batch is archived.
  */
 export async function deleteItem(itemId: string) {
   return getDb().transaction(async (tx) => {
@@ -285,10 +324,22 @@ export async function deleteItem(itemId: string) {
         .from(invalidations)
         .where(inArray(invalidations.segmentId, segmentIds))
 
+      const [assignmentCount] = await tx
+        .select({ value: count().mapWith(Number) })
+        .from(codeAssignments)
+        .where(inArray(codeAssignments.segmentId, segmentIds))
+
+      const [replacementBatchCount] = await tx
+        .select({ value: count().mapWith(Number) })
+        .from(codeReplacementBatches)
+        .where(inArray(codeReplacementBatches.segmentId, segmentIds))
+
       const referenceCount =
         (claimCount?.value ?? 0) +
         (verificationCount?.value ?? 0) +
-        (invalidationCount?.value ?? 0)
+        (invalidationCount?.value ?? 0) +
+        (assignmentCount?.value ?? 0) +
+        (replacementBatchCount?.value ?? 0)
 
       if (referenceCount > 0) {
         throwApiError(409, 'ITEMS_HAS_RECORDS')

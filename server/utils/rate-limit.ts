@@ -1,4 +1,10 @@
-import { getRequestIP, setResponseHeader, type H3Event } from 'h3'
+import { isIP } from 'node:net'
+import {
+  getRequestHeader,
+  getRequestIP,
+  setResponseHeader,
+  type H3Event,
+} from 'h3'
 import { getServerEnv } from './env'
 import { throwApiError } from './api-error'
 
@@ -60,12 +66,54 @@ function activeHits(key: string, windowMs: number, now: number): number[] {
   return active
 }
 
+function isTrustedProxyAddress(address: string): boolean {
+  const normalized = address.startsWith('::ffff:') ? address.slice(7) : address
+
+  if (normalized === '::1' || normalized === '127.0.0.1') {
+    return true
+  }
+
+  if (isIP(normalized) === 4) {
+    const [first, second] = normalized.split('.').map(Number)
+
+    return (
+      first === 10 ||
+      first === 127 ||
+      (first === 172 && second !== undefined && second >= 16 && second <= 31) ||
+      (first === 192 && second === 168)
+    )
+  }
+
+  if (isIP(normalized) === 6) {
+    const lower = normalized.toLowerCase()
+
+    return (
+      lower.startsWith('fc') ||
+      lower.startsWith('fd') ||
+      /^fe[89ab]/.test(lower)
+    )
+  }
+
+  return false
+}
+
 export function getClientIp(event: H3Event): string {
-  return (
-    getRequestIP(event, { xForwardedFor: true })?.trim() ||
-    getRequestIP(event)?.trim() ||
-    'unknown'
-  )
+  const peer = getRequestIP(event)?.trim()
+
+  if (peer && isTrustedProxyAddress(peer)) {
+    const forwarded = getRequestHeader(event, 'x-forwarded-for')
+    const client = forwarded
+      ?.split(',')
+      .map((value) => value.trim())
+      .filter((value) => isIP(value) !== 0)
+      .at(-1)
+
+    if (client) {
+      return client
+    }
+  }
+
+  return peer || 'unknown'
 }
 
 /** Public rate limits and the OTP resend cooldown are disabled in development. */
@@ -214,8 +262,4 @@ export function recordRateLimitHit(
 /** Clears a bucket after a successful action (for example a valid code). */
 export function clearRateLimit(scope: string, subject: string): void {
   buckets().delete(`${scope}:${subject}`)
-}
-
-export function resetRateLimits(): void {
-  buckets().clear()
 }

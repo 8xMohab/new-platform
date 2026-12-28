@@ -31,7 +31,7 @@ const NO_ROLE = 'none'
 const roleSelectItems = computed(() => [
   { label: t('users.fields.noRole'), value: NO_ROLE },
   ...roleOptions.value
-    .filter((role) => isRoot.value || role.level <= actorLevel.value)
+    .filter((role) => isRoot.value || role.level < actorLevel.value)
     .map((role) => ({
       label: `${role.label} · ${t('roles.card.level', { level: role.level })}`,
       value: role.id,

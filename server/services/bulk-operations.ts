@@ -595,6 +595,15 @@ async function processConfiguredBulk(
     )
   }
 
+  if (notes.length > 1_000 || reason.length > 500) {
+    return failedRowsForConfig(
+      unitRows,
+      processType,
+      configRow,
+      'BULK_INVALID_CONFIG',
+    )
+  }
+
   const results: BulkOperationResultItem[] = []
 
   for (const row of unitRows) {
@@ -678,22 +687,25 @@ export async function processBulkOperations(
       }
 
       const context: BulkContext = { replacementBatches: new Map() }
-      results = await processConfiguredBulk(
-        actor,
-        context,
-        processType,
-        configRow,
-        table.rows,
-      )
 
-      if (context.replacementBatches.size > 0) {
-        const batchIds = [...context.replacementBatches.values()]
-        await getDb().execute(
-          sql`delete from code_replacement_batches where id in (${sql.join(
-            batchIds.map((id) => sql`${id}::uuid`),
-            sql`, `,
-          )}) and not exists (select 1 from code_assignments where code_assignments.replacement_batch_id = code_replacement_batches.id)`,
+      try {
+        results = await processConfiguredBulk(
+          actor,
+          context,
+          processType,
+          configRow,
+          table.rows,
         )
+      } finally {
+        if (context.replacementBatches.size > 0) {
+          const batchIds = [...context.replacementBatches.values()]
+          await getDb().execute(
+            sql`delete from code_replacement_batches where id in (${sql.join(
+              batchIds.map((id) => sql`${id}::uuid`),
+              sql`, `,
+            )}) and not exists (select 1 from code_assignments where code_assignments.replacement_batch_id = code_replacement_batches.id)`,
+          )
+        }
       }
     }
   }

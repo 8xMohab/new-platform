@@ -60,7 +60,6 @@ export const createUserSchema = z.object({
 })
 
 export const updateUserSchema = z.object({
-  email: emailSchema.optional(),
   fullName: z.string().trim().min(1).max(200).optional(),
   jobTitle: jobTitleSchema,
   roleId: z.uuid().nullable().optional(),

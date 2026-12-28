@@ -14,7 +14,6 @@
     "customer": "Customer",
     "staff": "Staff",
     "root": "Root",
-    "toggleTheme": "Toggle theme",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "notifications": "Notifications",
@@ -57,8 +56,6 @@
       "site": "Site control"
     },
     "settings": {
-      "theme": "Theme",
-      "mode": "Mode",
       "language": "Language"
     },
     "notificationsWithCount": "Notifications, {count} unseen",
@@ -169,7 +166,6 @@
       "batches": "Batches",
       "tokens": "Tokens",
       "verifications": "Verifications",
-      "partners": "Partners",
       "reviews": "Reviews",
       "users": "Users",
       "roles": "Roles",
@@ -205,13 +201,6 @@
       "verifications": {
         "read": "Read verifications",
         "revoke": "Revoke claims"
-      },
-      "partners": {
-        "read": "Read partners",
-        "create": "Create partners",
-        "update": "Update partners",
-        "archive": "Archive partners",
-        "delete": "Delete partners"
       },
       "reviews": {
         "read": "Read reviews",
@@ -432,6 +421,7 @@
     },
     "form": {
       "invalid": "Enter a full name and valid email address.",
+      "invalidProfile": "Enter a full name.",
       "invalidCustomer": "Enter a full name."
     },
     "errors": {
@@ -440,8 +430,7 @@
       "hasRecords": "This user has related history and cannot be deleted.",
       "customerRole": "Customer accounts cannot be assigned roles.",
       "selfDelete": "You cannot delete your own account.",
-      "selfStatus": "You cannot suspend or disable your own account.",
-      "customerEmail": "Customer accounts cannot use an email address; customers use their phone number."
+      "selfStatus": "You cannot suspend or disable your own account."
     }
   },
   "products": {
@@ -533,6 +522,7 @@
       "notFound": "This product does not exist.",
       "slugTaken": "This slug is already used by another product in the same language.",
       "translationNotFound": "This product has no translation in the selected language.",
+      "translationRequired": "An English translation is required.",
       "mediaInvalid": "One or more selected media images are not available."
     },
     "sidebar": {
@@ -908,7 +898,7 @@
       "numberTaken": "Another batch already uses this batch number.",
       "notFound": "This batch does not exist.",
       "archived": "This batch is archived and cannot be changed.",
-      "productUnavailable": "This product cannot be added. Choose an active product.",
+      "productUnavailable": "This product cannot be added. Choose an active product with an English translation.",
       "loyaltyPointsRequired": "Loyalty points per claim must be greater than zero when the loyalty program is enabled.",
       "redundancyPercentageRequired": "Enter a redundancy percentage between 1 and 100 when redundancy is enabled."
     }
@@ -948,7 +938,7 @@
     "emptyDescription": "This item has no verification segments.",
     "errors": {
       "notFound": "This item does not exist.",
-      "hasRecords": "This item has claims, verifications, or invalidations on its segments, so it cannot be deleted.",
+      "hasRecords": "This item has claims, verifications, invalidations, or code replacement history on its segments, so it cannot be deleted.",
       "batchArchived": "This batch is archived, so its items cannot be deleted."
     },
     "redundancyOn": "{percentage}% reserve codes",
@@ -973,7 +963,9 @@
       "claims": "{count} claims",
       "verifications": "{count} verifications",
       "invalidations": "{count} invalidations",
-      "none": "No claims, verifications, or invalidations."
+      "codeAssignments": "{count} code assignments",
+      "replacementBatches": "{count} code replacements",
+      "none": "No claims, verifications, invalidations, or code replacement history."
     },
     "actions": {
       "downloadCodes": "Download QR & codes",
@@ -2434,6 +2426,7 @@
       "invalidHeader": "The CSV header is missing required columns.",
       "tooManyLines": "The CSV contains too many rows. Upload at most 500 rows.",
       "invalidProcessType": "Unknown process type in this CSV row.",
+      "invalidConfig": "The CSV configuration row contains values that are too long.",
       "missingFields": "This CSV row is missing required fields for its process type."
     },
     "processes": {

@@ -40,7 +40,6 @@ export interface CreateAdminUserInput {
 }
 
 export interface UpdateAdminUserInput {
-  email?: string
   fullName?: string
   jobTitle?: string | null
   roleId?: string | null
@@ -89,7 +88,7 @@ function assertCanAssignRole(actor: AuthUser, role: RoleRow): void {
     return
   }
 
-  if (role.level > actorLevel(actor)) {
+  if (role.level >= actorLevel(actor)) {
     throwApiError(403, 'AUTH_FORBIDDEN')
   }
 
@@ -242,7 +241,6 @@ export async function updateAdminUser(
       }
 
       const nextFullName = input.fullName ?? targetUser.fullName
-      const nextEmail = input.email ?? targetUser.email
       const nextJobTitle =
         input.jobTitle !== undefined
           ? normalizeJobTitle(input.jobTitle)
@@ -253,8 +251,6 @@ export async function updateAdminUser(
 
       const fullNameChanged =
         input.fullName !== undefined && input.fullName !== targetUser.fullName
-      const emailChanged =
-        input.email !== undefined && input.email !== targetUser.email
       const jobTitleChanged =
         input.jobTitle !== undefined && nextJobTitle !== targetUser.jobTitle
       const roleChanged =
@@ -262,7 +258,7 @@ export async function updateAdminUser(
       const statusChanged =
         input.status !== undefined && input.status !== targetUser.status
 
-      const profileChanged = fullNameChanged || emailChanged || jobTitleChanged
+      const profileChanged = fullNameChanged || jobTitleChanged
 
       assertCanModifyUser(actor, { user: targetUser, role: targetRole })
 
@@ -280,10 +276,6 @@ export async function updateAdminUser(
 
       if (!profileChanged && !roleChanged && !statusChanged) {
         return
-      }
-
-      if (!targetUser.staff && input.email !== undefined) {
-        throwApiError(400, 'USERS_CUSTOMER_EMAIL')
       }
 
       if (targetUser.id === actor.id && nextStatus !== 'active') {
@@ -317,10 +309,6 @@ export async function updateAdminUser(
       if (profileChanged) {
         if (fullNameChanged) {
           updates.fullName = nextFullName
-        }
-
-        if (emailChanged) {
-          updates.email = nextEmail
         }
 
         if (jobTitleChanged) {

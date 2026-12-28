@@ -104,7 +104,7 @@ The private key is written with mode `600` under the git-ignored `secrets/` dire
 
 For local development, OTP delivery is a placeholder. The code is printed in the development server logs and is never returned by the API. The login page is available at `/login`; there is no `/register` route.
 
-Set `NUXT_APP_SECRET` in `.env` to a random value of at least 32 characters to keep sessions valid across restarts. Nuxt generates a development secret automatically when it is unset.
+Set `NUXT_APP_SECRET` in `.env` to a random value of at least 32 characters to keep sessions valid across restarts. It is required outside development; Nuxt generates a development secret automatically when it is unset in development.
 
 Create or refresh the root account:
 

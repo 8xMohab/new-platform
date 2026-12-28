@@ -1,9 +1,19 @@
-import { readMultipartFormData } from 'h3'
+import { getRequestHeader, readMultipartFormData } from 'h3'
+import { mediaConfig } from '#shared/config/media'
 import { uploadMediaMetadataSchema } from '#shared/validation/media'
 import { uploadMedia } from '../../../services/media'
 
 export default defineEventHandler(async (event) => {
   const actor = await requirePermission(event, 'media_create')
+
+  const contentLength = Number(getRequestHeader(event, 'content-length') ?? 0)
+
+  if (
+    Number.isFinite(contentLength) &&
+    contentLength > mediaConfig.maxFileSizeBytes + 64 * 1024
+  ) {
+    throwApiError(400, 'MEDIA_FILE_TOO_LARGE')
+  }
 
   let parts
 

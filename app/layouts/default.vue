@@ -1,8 +1,15 @@
 <script setup lang="ts">
 const { t, localeProperties } = useI18n()
+const localePath = useLocalePath()
 const { loggedIn } = useUserSession()
 const route = useRoute()
 const sidebarCollapsed = useSidebarCollapsed()
+const adminPath = computed(() => localePath('/admin'))
+const isAdminRoute = computed(
+  () =>
+    route.path === adminPath.value ||
+    route.path.startsWith(`${adminPath.value}/`),
+)
 
 const mobileOpen = ref(false)
 
@@ -57,7 +64,7 @@ watch(loggedIn, () => {
           <slot />
         </main>
 
-        <AppFooter />
+        <AppFooter v-if="!isAdminRoute" />
       </div>
     </div>
 

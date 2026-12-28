@@ -40,7 +40,7 @@ function selectTheme(value: ThemePresetId) {
     <ClientOnly>
       <fieldset>
         <legend
-          class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase"
+          class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase rtl:tracking-normal"
         >
           {{ t('appearance.mode.legend') }}
         </legend>
@@ -65,17 +65,24 @@ function selectTheme(value: ThemePresetId) {
             />
             <UIcon :name="option.icon" class="size-4" aria-hidden="true" />
             <span>{{ t(option.labelKey) }}</span>
+            <UIcon
+              v-if="colorMode.preference === option.value"
+              name="i-lucide-check"
+              class="absolute top-1 end-1 size-3"
+              aria-hidden="true"
+            />
           </label>
         </div>
       </fieldset>
 
       <template #fallback>
-        <fieldset aria-busy="true">
+        <fieldset class="relative" aria-busy="true">
           <legend
-            class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase"
+            class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase rtl:tracking-normal"
           >
             {{ t('appearance.mode.legend') }}
           </legend>
+          <span class="sr-only" role="status">{{ t('common.loading') }}</span>
           <div class="grid grid-cols-3 gap-2">
             <span
               v-for="option in modeOptions"
@@ -92,7 +99,7 @@ function selectTheme(value: ThemePresetId) {
 
     <fieldset>
       <legend
-        class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase"
+        class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase rtl:tracking-normal"
       >
         {{ t('appearance.themes.legend') }}
       </legend>

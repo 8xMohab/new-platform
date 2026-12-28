@@ -30,14 +30,46 @@ const optionalBooleanQuery = z.preprocess((value) => {
   return value
 }, z.boolean().optional())
 
+function isValidDateQuery(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+
+  if (!match) {
+    return false
+  }
+
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const date = new Date(Date.UTC(year, month - 1, day))
+
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  )
+}
+
 const optionalDateQuery = z.preprocess(
   (value) =>
     typeof value === 'string' && value.trim() === '' ? undefined : value,
   z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected a YYYY-MM-DD date.')
+    .refine(isValidDateQuery, 'Expected a valid YYYY-MM-DD date.')
     .optional(),
 )
+
+function validateDateOrder(
+  value: { from?: string; to?: string },
+  context: z.RefinementCtx,
+): void {
+  if (value.from && value.to && value.from > value.to) {
+    context.addIssue({
+      code: 'custom',
+      path: ['to'],
+      message: 'The end date must be on or after the start date.',
+    })
+  }
+}
 
 const verificationFailureReasons = [
   'invalid_security_code',
@@ -76,38 +108,44 @@ const verificationFilterShape = {
   to: optionalDateQuery,
 }
 
-export const verificationListQuerySchema = paginationQuerySchema.extend(
-  verificationFilterShape,
-)
+export const verificationListQuerySchema = paginationQuerySchema
+  .extend(verificationFilterShape)
+  .superRefine(validateDateOrder)
 
-export const verificationExportQuerySchema = z.object({
-  ...verificationFilterShape,
-  scope: z.enum(['filtered', 'all']).default('filtered'),
-})
+export const verificationExportQuerySchema = z
+  .object({
+    ...verificationFilterShape,
+    scope: z.enum(['filtered', 'all']).default('filtered'),
+  })
+  .superRefine(validateDateOrder)
 
-export const claimListQuerySchema = z.object({
-  locale: localeSchema.default(fallbackLocale),
-  segmentId: optionalUuidQuery,
-  status: z.enum(['active', 'revoked']).optional(),
-  productId: optionalUuidQuery,
-  batchId: optionalUuidQuery,
-  search: optionalQueryString(200),
-  from: optionalDateQuery,
-  to: optionalDateQuery,
-  limit: z.coerce.number().int().min(1).max(200).default(100),
-})
+export const claimListQuerySchema = z
+  .object({
+    locale: localeSchema.default(fallbackLocale),
+    segmentId: optionalUuidQuery,
+    status: z.enum(['active', 'revoked']).optional(),
+    productId: optionalUuidQuery,
+    batchId: optionalUuidQuery,
+    search: optionalQueryString(200),
+    from: optionalDateQuery,
+    to: optionalDateQuery,
+    limit: z.coerce.number().int().min(1).max(200).default(100),
+  })
+  .superRefine(validateDateOrder)
 
-export const invalidationListQuerySchema = z.object({
-  locale: localeSchema.default(fallbackLocale),
-  segmentId: optionalUuidQuery,
-  productId: optionalUuidQuery,
-  batchId: optionalUuidQuery,
-  reason: optionalInvalidationReasonQuery,
-  search: optionalQueryString(200),
-  from: optionalDateQuery,
-  to: optionalDateQuery,
-  limit: z.coerce.number().int().min(1).max(200).default(100),
-})
+export const invalidationListQuerySchema = z
+  .object({
+    locale: localeSchema.default(fallbackLocale),
+    segmentId: optionalUuidQuery,
+    productId: optionalUuidQuery,
+    batchId: optionalUuidQuery,
+    reason: optionalInvalidationReasonQuery,
+    search: optionalQueryString(200),
+    from: optionalDateQuery,
+    to: optionalDateQuery,
+    limit: z.coerce.number().int().min(1).max(200).default(100),
+  })
+  .superRefine(validateDateOrder)
 
 export const adminClaimIdParamsSchema = z.object({
   id: z.uuid(),
