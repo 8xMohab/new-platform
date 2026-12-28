@@ -4,6 +4,7 @@ import type {
   AnnouncementAudience,
   AnnouncementTranslation,
 } from '#shared/types/announcements'
+import { sanitizeInternalRedirect } from '#shared/utils/navigation'
 
 interface SaveAnnouncementPayload {
   audience: AnnouncementAudience
@@ -62,8 +63,8 @@ const drafts = ref<TranslationDrafts>(createDrafts())
 const displayedError = computed(() => localError.value ?? props.errorMessage)
 
 function isValidCtaUrl(value: string): boolean {
-  if (value.startsWith('/') && !value.startsWith('//')) {
-    return true
+  if (value.startsWith('/')) {
+    return sanitizeInternalRedirect(value) !== null
   }
 
   try {

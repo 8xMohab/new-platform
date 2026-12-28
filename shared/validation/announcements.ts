@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { fallbackLocale, supportedLocales } from '../config/locales'
+import { sanitizeInternalRedirect } from '../utils/navigation'
 import { localeSchema } from './locale'
 
 export const MAX_ANNOUNCEMENT_TITLE_LENGTH = 200
@@ -15,8 +16,8 @@ const ctaUrlSchema = z
   .max(MAX_ANNOUNCEMENT_CTA_URL_LENGTH)
   .refine(
     (value) => {
-      if (value.startsWith('/') && !value.startsWith('//')) {
-        return true
+      if (value.startsWith('/')) {
+        return sanitizeInternalRedirect(value) !== null
       }
 
       try {

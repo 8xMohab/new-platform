@@ -10,7 +10,9 @@ const errorKeys = {
   BATCHES_REDUNDANCY_PERCENTAGE_REQUIRED:
     'batches.errors.redundancyPercentageRequired',
   PRODUCTS_NOT_FOUND: 'products.errors.notFound',
+  PRODUCTS_SKU_TAKEN: 'products.errors.skuTaken',
   PRODUCTS_SLUG_TAKEN: 'products.errors.slugTaken',
+  PRODUCTS_CATEGORY_INVALID: 'products.errors.categoryInvalid',
   PRODUCTS_TRANSLATION_NOT_FOUND: 'products.errors.translationNotFound',
   PRODUCTS_TRANSLATION_REQUIRED: 'products.errors.translationRequired',
   PRODUCTS_MEDIA_INVALID: 'products.errors.mediaInvalid',
@@ -113,6 +115,7 @@ const errorKeys = {
   BULK_INVALID_PROCESS_TYPE: 'bulk.errors.invalidProcessType',
   BULK_MISSING_FIELDS: 'bulk.errors.missingFields',
   RATE_LIMITED: 'errors.rateLimited',
+  REQUEST_BODY_TOO_LARGE: 'errors.requestBodyTooLarge',
 } as const
 
 /**

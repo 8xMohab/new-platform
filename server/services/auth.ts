@@ -44,6 +44,7 @@ function toAuthUser({ user, role, avatarMedia }: UserWithRole): AuthUser {
     avatarUrl: avatarMedia ? buildMediaUrl(avatarMedia.key) : user.avatarUrl,
     avatarAlt: avatarMedia?.alt ?? null,
     availablePoints: user.availablePoints,
+    authVersion: user.authVersion,
     role: role ? { id: role.id, label: role.label, level: role.level } : null,
     permissions: getRolePermissions(role),
   }

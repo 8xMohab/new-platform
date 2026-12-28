@@ -257,6 +257,16 @@ function verifyChallenge(
   return { status: 'ok', challenge }
 }
 
+/** Invalidates every outstanding login challenge for an account. */
+export function invalidateLoginOtpsForUser(userId: string): void {
+  for (const [key, challenge] of challenges()) {
+    if (challenge.purpose === 'login' && challenge.userId === userId) {
+      challenges().delete(key)
+      cooldowns().delete(key)
+    }
+  }
+}
+
 export function issueOtp(
   channel: LoginChannel,
   identifier: string,

@@ -18,6 +18,7 @@ export interface AuthUser {
   avatarUrl: string | null
   avatarAlt: string | null
   availablePoints: number
+  authVersion: number
   role: AuthRole | null
   permissions: Permission[]
 }

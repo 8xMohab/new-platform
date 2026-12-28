@@ -52,7 +52,7 @@ After changing a schema file, run `pnpm db:generate`, review the generated SQL i
 
 ## Authentication
 
-Authentication uses OTP codes with sealed cookie sessions through `nuxt-auth-utils`. Staff sign in with their email address; customers sign in with a Saudi mobile number. Accounts are not self-registered: staff accounts are created by administrators, and customer accounts are created through the product-claim flow.
+Authentication uses OTP codes with sealed cookie sessions through `nuxt-auth-utils`. Staff sign in with their email address; customers sign in with a Saudi mobile number. Accounts are not self-registered: staff accounts are created by administrators, and customer accounts are created through the product-claim flow. Sessions expire after seven days. Logging out revokes all sessions for the account on every device; changing a login identifier also revokes older sessions and outstanding login OTPs.
 
 ## Media storage
 

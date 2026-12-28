@@ -32,3 +32,53 @@ export interface PublicProductPage {
   /** Keyset cursor for the next page, or null when the list is exhausted. */
   nextCursor: string | null
 }
+
+export interface AdminProductTranslation {
+  locale: SupportedLocale
+  name: string
+  slug: string
+  description: string
+  content: string | null
+}
+
+export interface AdminProductCategory {
+  id: string
+  name: string
+  slug: string
+}
+
+export interface AdminProduct {
+  id: string
+  sku: string
+  brand: string
+  status: boolean
+  imageMediaId: string | null
+  imageUrl: string | null
+  imageAlt: string | null
+  createdAt: string
+  updatedAt: string
+  translations: AdminProductTranslation[]
+  categories: AdminProductCategory[]
+}
+
+export interface AdminProductOptions {
+  categories: AdminProductCategory[]
+  brands: string[]
+}
+
+export interface SaveAdminProductTranslation {
+  locale: SupportedLocale
+  name: string
+  slug: string
+  description: string
+  content?: string | null
+}
+
+export interface SaveAdminProductInput {
+  sku: string
+  brand: string
+  status: boolean
+  imageMediaId?: string | null
+  categoryIds: string[]
+  translations: SaveAdminProductTranslation[]
+}

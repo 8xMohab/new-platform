@@ -105,7 +105,8 @@
     "generic": "حدث خطأ. حاول مرة أخرى.",
     "validation": "تحقق من القيم المدخلة وحاول مرة أخرى.",
     "forbidden": "ليست لديك صلاحية للقيام بذلك.",
-    "rateLimited": "طلبات كثيرة جداً. يرجى الانتظار قليلاً والمحاولة مرة أخرى."
+    "rateLimited": "طلبات كثيرة جداً. يرجى الانتظار قليلاً والمحاولة مرة أخرى.",
+    "requestBodyTooLarge": "الطلب كبير جداً. قلّل حجمه وحاول مرة أخرى."
   },
   "auth": {
     "meta": {
@@ -490,12 +491,12 @@
       "eyebrow": "إدارة المحتوى",
       "title": "محتوى المنتجات",
       "description": "أدر ترجمات كل منتج وبيانات الكتالوج ومحتواه التفصيلي المكتوب بصيغة Markdown.",
-      "searchPlaceholder": "ابحث بالاسم أو رمز SKU أو العلامة أو الرابط…",
+      "searchPlaceholder": "ابحث بالاسم أو رمز SKU أو العلامة أو الرابط أو الفئة…",
       "errorTitle": "تعذر تحميل المنتجات",
       "emptyTitle": "لا توجد منتجات بعد",
       "emptyDescription": "ستظهر المنتجات هنا بعد إنشائها.",
       "noResultsTitle": "لا توجد منتجات مطابقة",
-      "noResultsDescription": "جرّب كلمة بحث مختلفة.",
+      "noResultsDescription": "جرّب تغيير البحث أو عوامل التصفية.",
       "sku": "رمز SKU",
       "brand": "العلامة التجارية",
       "status": "الحالة",
@@ -504,26 +505,67 @@
       "noTranslations": "لا توجد ترجمات",
       "edit": "إدارة المحتوى",
       "updated": "آخر تحديث {date}",
-      "back": "جميع المنتجات",
-      "editTitle": "تعديل محتوى المنتج",
-      "productInfo": "معلومات المنتج",
       "name": "الاسم",
       "slug": "الرابط",
       "shortDescription": "الوصف المختصر",
-      "required": "أكمل الاسم والرابط والوصف المختصر، أو امسح الترجمة بالكامل.",
-      "save": "حفظ الترجمات",
       "saved": "تم حفظ ترجمات المنتج.",
       "detailedContent": "محتوى Markdown التفصيلي",
       "detailedContentHint": "يظهر في صفحة المنتج العامة. ويمكن للموظفين الحاصلين على صلاحية products_update تعديله مباشرةً من تلك الصفحة.",
       "imageTitle": "صورة المنتج",
       "imageDescription": "اختر صورة من مكتبة الوسائط أو ارفع صورة جديدة فيها."
     },
+    "actions": {
+      "create": "منتج جديد",
+      "cancel": "إلغاء"
+    },
+    "fields": {
+      "brandPlaceholder": "اختر علامة تجارية موجودة أو اكتب علامة جديدة…",
+      "categories": "الفئات",
+      "categoriesPlaceholder": "اختر الفئات",
+      "categoriesSearch": "ابحث في الفئات…",
+      "translationHint": "املأ كل الحقول لتضمين هذه الترجمة، أو اترك جميع الحقول فارغة لاستبعادها.",
+      "contentPlaceholder": "اكتب المحتوى التفصيلي للمنتج باستخدام Markdown…"
+    },
+    "form": {
+      "invalidBase": "أدخل رمز SKU والعلامة التجارية.",
+      "invalidTranslation": "أكمل الاسم والرابط والوصف المختصر لترجمة {locale}، أو امسح جميع حقولها.",
+      "translationRequired": "أضف ترجمة واحدة على الأقل قبل حفظ المنتج.",
+      "englishRequired": "الترجمة الإنجليزية مطلوبة."
+    },
+    "create": {
+      "title": "منتج جديد",
+      "description": "أنشئ منتجًا برمز SKU والعلامة التجارية والفئات والصورة والترجمات.",
+      "submit": "إنشاء المنتج"
+    },
+    "edit": {
+      "title": "تعديل المنتج",
+      "description": "حدّث بيانات المنتج وفئاته وصورته وترجماته.",
+      "submit": "حفظ التغييرات"
+    },
+    "filters": {
+      "searchLabel": "بحث المنتجات",
+      "brandLabel": "العلامة التجارية",
+      "categoryLabel": "الفئة",
+      "statusLabel": "الحالة",
+      "localeLabel": "الترجمة",
+      "imageLabel": "الصورة",
+      "allBrands": "كل العلامات التجارية",
+      "allCategories": "كل الفئات",
+      "allStatuses": "كل الحالات",
+      "allLocales": "كل الترجمات",
+      "allImages": "أي صورة",
+      "withImage": "تتضمن صورة",
+      "withoutImage": "بدون صورة"
+    },
     "errors": {
       "notFound": "هذا المنتج غير موجود.",
       "slugTaken": "هذا الرابط مستخدم لمنتج آخر باللغة نفسها.",
       "translationNotFound": "لا توجد ترجمة لهذا المنتج باللغة المحددة.",
       "translationRequired": "الترجمة الإنجليزية مطلوبة.",
-      "mediaInvalid": "واحدة أو أكثر من صور الوسائط المختارة غير متاحة."
+      "mediaInvalid": "واحدة أو أكثر من صور الوسائط المختارة غير متاحة.",
+      "skuTaken": "رمز SKU هذا مستخدم بالفعل لمنتج آخر.",
+      "categoryInvalid": "واحدة أو أكثر من الفئات المختارة غير متاحة.",
+      "optionsUnavailable": "تعذر تحميل خيارات المنتج"
     },
     "sidebar": {
       "label": "الشريط الجانبي للكتالوج",
@@ -3571,7 +3613,7 @@
                 "type": "list",
                 "title": "الملفات وواجهات API الأساسية",
                 "items": [
-                  "المنتجات: server/services/products.ts و admin-products.ts؛ المخطط products.ts و media.ts؛ الواجهات /api/admin/products و /api/admin/products/[id] وواجهات محتوى GET/PUT.",
+                  "المنتجات: server/services/products.ts و admin-products.ts؛ المخطط products.ts و media.ts؛ الواجهات /api/admin/products (GET/POST) و /api/admin/products/options و /api/admin/products/[id] (GET/PUT) وواجهات محتوى GET/PUT؛ app/components/AdminProductForm.vue.",
                   "الفئات: server/services/categories.ts و admin-categories.ts؛ المخطط categories.ts؛ الواجهات /api/admin/categories و /options و /api/admin/categories/[id].",
                   "المراجعات: server/services/reviews.ts و admin-reviews.ts؛ المخطط reviews.ts؛ الواجهات /api/admin/reviews و /api/admin/reviews/options و publish/archive.",
                   "الوسائط: server/services/media.ts؛ server/utils/r2.ts؛ الواجهات /api/admin/media و /api/profile/media.",

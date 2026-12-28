@@ -41,21 +41,18 @@ export const updateAdminProductContentSchema = z.object({
   content: z.string().max(MAX_PRODUCT_CONTENT_LENGTH),
 })
 
-export const updateAdminProductSchema = z
-  .object({
-    translations: z
-      .array(adminProductTranslationSchema)
-      .max(supportedLocales.length),
-    imageMediaId: z.uuid().nullable().optional(),
-  })
-  .superRefine((value, context) => {
+const adminProductTranslationsSchema = z
+  .array(adminProductTranslationSchema)
+  .min(1)
+  .max(supportedLocales.length)
+  .superRefine((translations, context) => {
     const seen = new Set<string>()
 
-    for (const [index, translation] of value.translations.entries()) {
+    for (const [index, translation] of translations.entries()) {
       if (seen.has(translation.locale)) {
         context.addIssue({
           code: 'custom',
-          path: ['translations', index, 'locale'],
+          path: [index, 'locale'],
           message: 'Duplicate locale.',
         })
       }
@@ -71,3 +68,26 @@ export const updateAdminProductSchema = z
       })
     }
   })
+
+const productCategoryIdsSchema = z
+  .array(z.uuid())
+  .max(1000)
+  .transform((ids) => [...new Set(ids)])
+
+const productFields = {
+  sku: z.string().trim().min(1).max(200),
+  brand: z.string().trim().min(1).max(200),
+  translations: adminProductTranslationsSchema,
+  imageMediaId: z.uuid().nullable().optional(),
+  categoryIds: productCategoryIdsSchema.default([]),
+}
+
+export const createAdminProductSchema = z.object({
+  ...productFields,
+  status: z.boolean().default(true),
+})
+
+export const updateAdminProductSchema = z.object({
+  ...productFields,
+  status: z.boolean(),
+})

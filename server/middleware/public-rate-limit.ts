@@ -79,10 +79,10 @@ export function resolvePublicRateLimit(
     }
   }
 
-  // Any other public API endpoint (products, reviews, categories, and future
-  // public routes) gets a per-endpoint sliding window keyed by client IP.
+  // Unknown paths and arbitrary slugs must share one fallback bucket; keying
+  // by the raw path would give every variation a fresh limit and leak memory.
   return {
-    scope: `public:read:${method}:${path}`,
+    scope: 'public:read',
     rule: rateLimitConfig.publicReadIp,
   }
 }

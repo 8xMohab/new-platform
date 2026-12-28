@@ -1,9 +1,10 @@
 import { listAdminShopCustomersQuerySchema } from '#shared/validation/shop'
 import { listAdminShopCustomers } from '../../../services/admin-shop'
-import { requireAnyShopStaff } from '../../../utils/shop-auth'
-
 export default defineEventHandler(async (event) => {
-  await requireAnyShopStaff(event)
+  await requireAnyPermission(event, [
+    'user_transactions_read',
+    'loyalty_transactions_adjust',
+  ])
 
   const query = await getValidatedQuery(
     event,

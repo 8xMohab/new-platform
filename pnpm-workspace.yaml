@@ -1,2 +1,6 @@
 ignoredBuiltDependencies:
   - esbuild
+overrides:
+  # Security fixes for build-time transitive dependencies; both support Node 22.
+  '@mapbox/node-pre-gyp>tar': ^8.0.2
+  'readdir-glob>minimatch': ^11.0.8

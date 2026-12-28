@@ -1,3 +1,4 @@
+import { localeQuerySchema } from '#shared/validation/locale'
 import { adminProductIdParamsSchema } from '#shared/validation/products'
 import { getAdminProduct } from '../../../services/admin-products'
 
@@ -8,7 +9,8 @@ export default defineEventHandler(async (event) => {
     event,
     adminProductIdParamsSchema.parse,
   )
-  const product = await getAdminProduct(id)
+  const { locale } = await getValidatedQuery(event, localeQuerySchema.parse)
+  const product = await getAdminProduct(id, locale)
 
   if (!product) {
     throwApiError(404, 'PRODUCTS_NOT_FOUND')

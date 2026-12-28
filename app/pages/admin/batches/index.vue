@@ -13,7 +13,7 @@ const {
   pending,
   error,
   refresh,
-} = useFetch('/api/admin/batches')
+} = useLazyFetch('/api/admin/batches')
 
 function cardStats(batch: NonNullable<typeof batches.value>[number]) {
   return [

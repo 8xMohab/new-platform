@@ -105,7 +105,8 @@
     "generic": "Something went wrong. Please try again.",
     "validation": "Check the entered values and try again.",
     "forbidden": "You do not have permission to do that.",
-    "rateLimited": "Too many requests. Please wait a moment and try again."
+    "rateLimited": "Too many requests. Please wait a moment and try again.",
+    "requestBodyTooLarge": "The request is too large. Reduce its size and try again."
   },
   "auth": {
     "meta": {
@@ -490,12 +491,12 @@
       "eyebrow": "Content management",
       "title": "Product content",
       "description": "Manage each product's translations, catalogue details, and detailed Markdown content.",
-      "searchPlaceholder": "Search by name, SKU, brand, or slug…",
+      "searchPlaceholder": "Search by name, SKU, brand, slug, or category…",
       "errorTitle": "Products could not be loaded",
       "emptyTitle": "No products yet",
       "emptyDescription": "Products will appear here once they are created.",
       "noResultsTitle": "No matching products",
-      "noResultsDescription": "Try a different search term.",
+      "noResultsDescription": "Try changing your search or filters.",
       "sku": "SKU",
       "brand": "Brand",
       "status": "Status",
@@ -504,26 +505,67 @@
       "noTranslations": "No translations",
       "edit": "Manage content",
       "updated": "Last updated {date}",
-      "back": "All products",
-      "editTitle": "Edit product content",
-      "productInfo": "Product information",
       "name": "Name",
       "slug": "Slug",
       "shortDescription": "Short description",
-      "required": "Fill in the name, slug, and short description, or clear the translation entirely.",
-      "save": "Save translations",
       "saved": "Product translations were saved.",
       "detailedContent": "Detailed Markdown content",
       "detailedContentHint": "Shown on the public product page. Staff with the products_update permission can also edit it directly from that page.",
       "imageTitle": "Product image",
       "imageDescription": "Choose an image from the media library, or upload a new one there."
     },
+    "actions": {
+      "create": "New product",
+      "cancel": "Cancel"
+    },
+    "fields": {
+      "brandPlaceholder": "Choose an existing brand or type a new one…",
+      "categories": "Categories",
+      "categoriesPlaceholder": "Select categories",
+      "categoriesSearch": "Search categories…",
+      "translationHint": "Fill in every field to include this translation, or leave all fields blank to omit it.",
+      "contentPlaceholder": "Write the detailed product content using Markdown…"
+    },
+    "form": {
+      "invalidBase": "Enter an SKU and brand.",
+      "invalidTranslation": "Complete the name, slug, and short description for the {locale} translation, or clear all of its fields.",
+      "translationRequired": "Add at least one translation before saving the product.",
+      "englishRequired": "An English translation is required."
+    },
+    "create": {
+      "title": "New product",
+      "description": "Create a product with its SKU, brand, categories, image, and translations.",
+      "submit": "Create product"
+    },
+    "edit": {
+      "title": "Edit product",
+      "description": "Update the product's details, categories, image, and translations.",
+      "submit": "Save changes"
+    },
+    "filters": {
+      "searchLabel": "Search products",
+      "brandLabel": "Brand",
+      "categoryLabel": "Category",
+      "statusLabel": "Status",
+      "localeLabel": "Translation",
+      "imageLabel": "Image",
+      "allBrands": "All brands",
+      "allCategories": "All categories",
+      "allStatuses": "All statuses",
+      "allLocales": "All translations",
+      "allImages": "Any image",
+      "withImage": "Has image",
+      "withoutImage": "No image"
+    },
     "errors": {
       "notFound": "This product does not exist.",
       "slugTaken": "This slug is already used by another product in the same language.",
       "translationNotFound": "This product has no translation in the selected language.",
       "translationRequired": "An English translation is required.",
-      "mediaInvalid": "One or more selected media images are not available."
+      "mediaInvalid": "One or more selected media images are not available.",
+      "skuTaken": "This SKU is already used by another product.",
+      "categoryInvalid": "One or more selected categories are not available.",
+      "optionsUnavailable": "Product options could not be loaded"
     },
     "sidebar": {
       "label": "Catalogue sidebar",
@@ -3575,7 +3617,7 @@
                 "type": "list",
                 "title": "Key source files and APIs",
                 "items": [
-                  "Products: server/services/products.ts, admin-products.ts; schema products.ts, media.ts; APIs /api/admin/products, /api/admin/products/[id], content GET/PUT.",
+                  "Products: server/services/products.ts, admin-products.ts; schema products.ts, media.ts; APIs /api/admin/products (GET/POST), /api/admin/products/options, /api/admin/products/[id] (GET/PUT), content GET/PUT; app/components/AdminProductForm.vue.",
                   "Categories: server/services/categories.ts, admin-categories.ts; schema categories.ts; APIs /api/admin/categories, /options, /api/admin/categories/[id].",
                   "Reviews: server/services/reviews.ts, admin-reviews.ts; schema reviews.ts; APIs /api/admin/reviews, /api/admin/reviews/options, publish/archive.",
                   "Media: server/services/media.ts; server/utils/r2.ts; APIs /api/admin/media and /api/profile/media.",

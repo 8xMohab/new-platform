@@ -3,8 +3,8 @@ import { DEFAULT_PRODUCTS_PAGE_SIZE } from '#shared/validation/products'
 
 /**
  * Public product feed for the catalogue page. The first page is fetched with
- * `useFetch` so it is part of the server-rendered HTML; further pages are
- * appended as the user scrolls.
+ * `useLazyFetch` so SSR prefetches it without blocking client navigation;
+ * further pages are appended as the user scrolls.
  */
 export function usePublicProducts() {
   const { locale } = useI18n()
@@ -14,7 +14,7 @@ export function usePublicProducts() {
     pending: loadingFirstPage,
     error: firstPageError,
     refresh,
-  } = useFetch('/api/products', {
+  } = useLazyFetch('/api/products', {
     query: { locale, limit: DEFAULT_PRODUCTS_PAGE_SIZE },
   })
 

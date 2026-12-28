@@ -40,7 +40,15 @@ export default defineEventHandler(async (event) => {
     return
   }
 
-  const state = await getSiteState()
+  let state
+
+  try {
+    state = await getSiteState()
+  } catch {
+    // Match page gating: a status lookup failure must not take every public
+    // API offline or hide potentially useful service errors behind a 503.
+    return
+  }
 
   if (state === 'live') {
     return

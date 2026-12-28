@@ -1,7 +1,7 @@
 import { rateLimitConfig } from '#shared/config/rate-limits'
 import { verifyOtpSchema } from '#shared/validation/auth'
 import { parseLoginIdentifier } from '#shared/utils/auth'
-import { findAuthUserById } from '../../services/auth'
+import { findLoginUser } from '../../services/auth'
 import { verifyOtp } from '../../services/auth-otp'
 import { throwApiError } from '../../utils/api-error'
 import { assertRateLimit } from '../../utils/rate-limit'
@@ -35,10 +35,16 @@ export default defineEventHandler(async (event) => {
     throwApiError(400, 'AUTH_OTP_INVALID')
   }
 
-  const user = await findAuthUserById(result.userId)
+  const user = await findLoginUser(parsed.channel, parsed.identifier)
 
   if (!user) {
     throwApiError(404, 'AUTH_ACCOUNT_NOT_FOUND')
+  }
+
+  // A challenge issued before an identifier change must never authenticate
+  // the account that used to own it, or a different account that now owns it.
+  if (user.id !== result.userId) {
+    throwApiError(400, 'AUTH_OTP_EXPIRED')
   }
 
   if (user.status !== 'active') {

@@ -12,6 +12,7 @@ export function useLogout() {
     loggingOut.value = true
 
     try {
+      await $fetch('/api/auth/logout', { method: 'POST' })
       await clear()
       await navigateTo(localePath('/'))
     } finally {

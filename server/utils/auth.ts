@@ -31,7 +31,11 @@ export async function getOptionalAuthUser(
 
   const user = await findAuthUserById(session.user.id)
 
-  if (!user || user.status !== 'active') {
+  if (
+    !user ||
+    user.status !== 'active' ||
+    (session.user.authVersion ?? 0) !== user.authVersion
+  ) {
     await clearUserSession(event)
     return null
   }

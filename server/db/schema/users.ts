@@ -53,6 +53,7 @@ export const users = pgTable(
       .notNull()
       .default('provisional'),
     availablePoints: integer('available_points').notNull().default(0),
+    authVersion: integer('auth_version').notNull().default(0),
     staff: boolean('staff').notNull().default(false),
     isRoot: boolean('is_root').notNull().default(false),
     roleId: uuid('role_id').references(() => roles.id),

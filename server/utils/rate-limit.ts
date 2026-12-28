@@ -50,6 +50,24 @@ function pruneStaleBuckets(now: number): void {
       buckets().delete(key)
     }
   }
+
+  // Fresh entries must also have a hard bound. Map order is LRU order because
+  // writes delete/reinsert their key, so evict the least recently used first.
+  while (buckets().size > MAX_BUCKETS_BEFORE_PRUNE) {
+    const oldest = buckets().keys().next().value
+
+    if (oldest === undefined) {
+      break
+    }
+
+    buckets().delete(oldest)
+  }
+}
+
+function storeBucket(key: string, hits: number[], now: number): void {
+  buckets().delete(key)
+  buckets().set(key, hits)
+  pruneStaleBuckets(now)
 }
 
 function activeHits(key: string, windowMs: number, now: number): number[] {
@@ -58,7 +76,7 @@ function activeHits(key: string, windowMs: number, now: number): number[] {
   const active = hits.filter((timestamp) => timestamp > cutoff)
 
   if (active.length) {
-    buckets().set(key, active)
+    storeBucket(key, active, now)
   } else if (hits.length) {
     buckets().delete(key)
   }
@@ -144,7 +162,7 @@ function evaluateRateLimit(
 
   if (allowed && consume) {
     recorded = [...hits, now]
-    buckets().set(key, recorded)
+    storeBucket(key, recorded, now)
   }
 
   const oldest = recorded[0]
@@ -256,7 +274,7 @@ export function recordRateLimitHit(
     hits.splice(0, hits.length - rule.limit)
   }
 
-  buckets().set(key, hits)
+  storeBucket(key, hits, now)
 }
 
 /** Clears a bucket after a successful action (for example a valid code). */

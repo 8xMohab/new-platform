@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { resolveComponent } from 'vue'
-import type { SupportedLocale } from '#shared/config/locales'
-import { pickTranslation } from '#shared/utils/translation'
 import type { AdminResourceSearchable } from '~/types/admin-resource'
+import type { AdminProduct } from '#shared/types/products'
+import { pickTranslation } from '#shared/utils/translation'
 
 definePageMeta({
   requiredPermission: 'products_read',
@@ -19,47 +19,194 @@ const {
   pending,
   error,
   refresh,
-} = useLazyFetch('/api/admin/products')
+} = useLazyFetch<AdminProduct[]>('/api/admin/products', {
+  query: { locale },
+})
 
 const { value: queryValue } = useAdminResourceQuery()
-const searchTerm = computed(() => queryValue('search'))
+
+const currentFilters = computed(() => ({
+  search: queryValue('search'),
+  brand: queryValue('brand', 'all'),
+  category: queryValue('category', 'all'),
+  status: queryValue('status', 'all'),
+  translation: queryValue('translation', 'all'),
+  image: queryValue('image', 'all'),
+}))
+
+const collator = computed(() => new Intl.Collator(locale.value))
+
+const brandItems = computed(() => {
+  const brands = new Set(
+    (products.value ?? [])
+      .map((product) => product.brand.trim())
+      .filter(Boolean),
+  )
+
+  return [
+    { label: t('products.filters.allBrands'), value: 'all' },
+    ...[...brands]
+      .sort((first, second) => collator.value.compare(first, second))
+      .map((brand) => ({ label: brand, value: brand })),
+  ]
+})
+
+const categoryItems = computed(() => {
+  const categories = new Map<string, string>()
+
+  for (const product of products.value ?? []) {
+    for (const category of product.categories) {
+      categories.set(category.id, category.name)
+    }
+  }
+
+  return [
+    { label: t('products.filters.allCategories'), value: 'all' },
+    ...[...categories.entries()]
+      .map(([value, label]) => ({ value, label }))
+      .sort((first, second) =>
+        collator.value.compare(first.label, second.label),
+      ),
+  ]
+})
+
+const statusItems = computed(() => [
+  { label: t('products.filters.allStatuses'), value: 'all' },
+  { label: t('products.management.active'), value: 'active' },
+  { label: t('products.management.archived'), value: 'archived' },
+])
+
+const translationItems = computed(() => [
+  { label: t('products.filters.allLocales'), value: 'all' },
+  { label: t('locales.en'), value: 'en' },
+  { label: t('locales.ar'), value: 'ar' },
+])
+
+const imageItems = computed(() => [
+  { label: t('products.filters.allImages'), value: 'all' },
+  { label: t('products.filters.withImage'), value: 'with' },
+  { label: t('products.filters.withoutImage'), value: 'without' },
+])
 
 const searchables = computed<AdminResourceSearchable[]>(() => [
   {
     type: 'text',
     key: 'search',
+    label: t('products.filters.searchLabel'),
+    ariaLabel: t('products.filters.searchLabel'),
     placeholder: t('products.management.searchPlaceholder'),
     debounce: 300,
     dataTestId: 'admin-products-search',
   },
+  {
+    type: 'select',
+    key: 'brand',
+    label: t('products.filters.brandLabel'),
+    ariaLabel: t('products.filters.brandLabel'),
+    defaultValue: 'all',
+    items: brandItems.value,
+    dataTestId: 'admin-products-brand',
+  },
+  {
+    type: 'select',
+    key: 'category',
+    label: t('products.filters.categoryLabel'),
+    ariaLabel: t('products.filters.categoryLabel'),
+    defaultValue: 'all',
+    items: categoryItems.value,
+    dataTestId: 'admin-products-category',
+  },
+  {
+    type: 'select',
+    key: 'status',
+    label: t('products.filters.statusLabel'),
+    ariaLabel: t('products.filters.statusLabel'),
+    defaultValue: 'all',
+    items: statusItems.value,
+    dataTestId: 'admin-products-status',
+  },
+  {
+    type: 'select',
+    key: 'translation',
+    label: t('products.filters.localeLabel'),
+    ariaLabel: t('products.filters.localeLabel'),
+    defaultValue: 'all',
+    items: translationItems.value,
+    dataTestId: 'admin-products-translation',
+  },
+  {
+    type: 'select',
+    key: 'image',
+    label: t('products.filters.imageLabel'),
+    ariaLabel: t('products.filters.imageLabel'),
+    defaultValue: 'all',
+    items: imageItems.value,
+    dataTestId: 'admin-products-image',
+  },
 ])
 
-function displayName(product: {
-  brand: string
-  translations: { locale: SupportedLocale; name: string }[]
-}): string {
+function displayName(product: AdminProduct): string {
   return (
     pickTranslation(product.translations, locale.value)?.name ?? product.brand
   )
 }
 
 const filteredProducts = computed(() => {
-  const term = searchTerm.value.trim().toLocaleLowerCase()
+  const filters = currentFilters.value
+  const term = filters.search.trim().toLocaleLowerCase()
 
-  if (!term) {
-    return products.value ?? []
-  }
+  return (products.value ?? []).filter((product) => {
+    if (filters.brand !== 'all' && product.brand !== filters.brand) {
+      return false
+    }
 
-  return (products.value ?? []).filter((product) =>
-    [
+    if (
+      filters.category !== 'all' &&
+      !product.categories.some((category) => category.id === filters.category)
+    ) {
+      return false
+    }
+
+    if (filters.status === 'active' && !product.status) {
+      return false
+    }
+
+    if (filters.status === 'archived' && product.status) {
+      return false
+    }
+
+    if (
+      filters.translation !== 'all' &&
+      !product.translations.some(
+        (translation) => translation.locale === filters.translation,
+      )
+    ) {
+      return false
+    }
+
+    if (filters.image === 'with' && !product.imageUrl) {
+      return false
+    }
+
+    if (filters.image === 'without' && product.imageUrl) {
+      return false
+    }
+
+    if (!term) {
+      return true
+    }
+
+    return [
       product.sku,
       product.brand,
+      ...product.categories.map((category) => category.name),
       ...product.translations.flatMap((translation) => [
         translation.name,
         translation.slug,
+        translation.description,
       ]),
-    ].some((value) => value.toLocaleLowerCase().includes(term)),
-  )
+    ].some((value) => value.toLocaleLowerCase().includes(term))
+  })
 })
 
 useSeoMeta({ title: () => t('products.management.title') })
@@ -84,6 +231,14 @@ useSeoMeta({ title: () => t('products.management.title') })
           {{ t('products.management.description') }}
         </p>
       </div>
+
+      <UButton
+        v-if="can('products_create')"
+        :to="localePath('/admin/products/create')"
+        icon="i-lucide-plus"
+      >
+        {{ t('products.actions.create') }}
+      </UButton>
     </div>
 
     <AdminResourceFilters class="mt-6" :searchables="searchables" />
@@ -95,7 +250,7 @@ useSeoMeta({ title: () => t('products.management.title') })
       :aria-label="t('common.loading')"
       aria-busy="true"
     >
-      <USkeleton v-for="index in 6" :key="index" class="h-40 rounded-lg" />
+      <USkeleton v-for="index in 6" :key="index" class="h-72 rounded-lg" />
     </div>
 
     <UAlert
@@ -128,6 +283,14 @@ useSeoMeta({ title: () => t('products.management.title') })
       <p class="mt-1 text-sm leading-6 text-muted">
         {{ t('products.management.emptyDescription') }}
       </p>
+      <UButton
+        v-if="can('products_create')"
+        class="mt-6"
+        :to="localePath('/admin/products/create')"
+        icon="i-lucide-plus"
+      >
+        {{ t('products.actions.create') }}
+      </UButton>
     </div>
 
     <div
@@ -157,12 +320,22 @@ useSeoMeta({ title: () => t('products.management.title') })
               ? { to: localePath(`/admin/products/${product.id}/edit`) }
               : {}
           "
-          class="group flex h-full flex-col gap-4 rounded-lg bg-default p-5 ring ring-default"
+          class="group flex h-full flex-col gap-4 overflow-hidden rounded-lg bg-default p-5 ring ring-default"
           :class="{
             'transition-colors hover:bg-elevated/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary':
               can('products_update'),
           }"
         >
+          <div
+            class="-mx-5 -mt-5 border-b border-default bg-elevated"
+            data-testid="admin-product-image"
+          >
+            <ProductImage
+              :src="product.imageUrl"
+              :alt="product.imageAlt ?? displayName(product)"
+            />
+          </div>
+
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <p class="text-xs font-medium text-muted">
@@ -204,6 +377,15 @@ useSeoMeta({ title: () => t('products.management.title') })
               size="sm"
             >
               {{ t('products.management.noTranslations') }}
+            </UBadge>
+            <UBadge
+              v-for="category in product.categories"
+              :key="category.id"
+              color="primary"
+              variant="subtle"
+              size="sm"
+            >
+              {{ category.name }}
             </UBadge>
           </div>
 

@@ -120,6 +120,13 @@
       "when": 1798326959351,
       "tag": "0016_site_control",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798428177062,
+      "tag": "0017_panoramic_rafael_vega",
+      "breakpoints": true
     }
   ]
 }

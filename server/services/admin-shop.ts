@@ -1,4 +1,4 @@
-import { and, count, desc, eq, sql } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { fallbackLocale, type SupportedLocale } from '#shared/config/locales'
 import type { AuthUser } from '#shared/types/auth'
@@ -32,6 +32,10 @@ import { localized } from '../utils/localized'
 import { buildMediaUrl } from '../utils/r2'
 import { createNotification } from './notifications'
 import { expireOverdueInventory } from './shop'
+
+function searchPattern(value: string): string {
+  return `%${value.replace(/[\\%_]/g, (character) => `\\${character}`)}%`
+}
 
 function resolveImage(
   mediaKey: string | null | undefined,
@@ -134,10 +138,12 @@ export async function getAdminShopOverview(): Promise<AdminShopOverview> {
 async function queryAdminOrders(
   locale: SupportedLocale,
   orderId?: string,
+  filters?: ListAdminShopOrdersQuery,
 ): Promise<AdminShopOrder[]> {
   await expireOverdueInventory()
   const active = alias(shopItemTranslations, 'admin_order_item_active')
   const fallback = alias(shopItemTranslations, 'admin_order_item_fallback')
+  const pattern = filters?.search ? searchPattern(filters.search) : null
 
   const rows = await getDb()
     .select({
@@ -176,7 +182,20 @@ async function queryAdminOrders(
     .leftJoin(media, eq(shopItems.imageMediaId, media.id))
     .innerJoin(users, eq(shopOrders.userId, users.id))
     .leftJoin(userInventory, eq(userInventory.shopOrderId, shopOrders.id))
-    .where(orderId ? eq(shopOrders.id, orderId) : undefined)
+    .where(
+      and(
+        orderId ? eq(shopOrders.id, orderId) : undefined,
+        filters?.status ? eq(shopOrders.status, filters.status) : undefined,
+        pattern
+          ? or(
+              sql`${shopOrders.id}::text ilike ${pattern}`,
+              sql`coalesce(${active.name}, ${fallback.name}) ilike ${pattern}`,
+              ilike(users.fullName, pattern),
+              ilike(users.phone, pattern),
+            )
+          : undefined,
+      ),
+    )
     .orderBy(desc(shopOrders.createdAt), desc(shopOrders.id))
     .limit(orderId ? 1 : 500)
 
@@ -208,25 +227,7 @@ export async function listAdminShopOrders(
   query: ListAdminShopOrdersQuery,
   locale: SupportedLocale,
 ): Promise<AdminShopOrder[]> {
-  const orders = await queryAdminOrders(locale)
-  const term = query.search?.toLocaleLowerCase()
-
-  return orders.filter((order) => {
-    if (query.status && order.status !== query.status) {
-      return false
-    }
-
-    if (!term) {
-      return true
-    }
-
-    return [
-      order.id,
-      order.item.name,
-      order.customer.fullName,
-      order.customer.phone,
-    ].some((value) => value?.toLocaleLowerCase().includes(term))
-  })
+  return queryAdminOrders(locale, undefined, query)
 }
 
 export async function getAdminShopOrder(
@@ -336,10 +337,12 @@ export async function refundShopOrder(
 async function queryAdminInventory(
   locale: SupportedLocale,
   inventoryId?: string,
+  filters?: ListAdminInventoryQuery,
 ): Promise<AdminInventoryItem[]> {
   await expireOverdueInventory()
   const active = alias(shopItemTranslations, 'admin_inventory_active')
   const fallback = alias(shopItemTranslations, 'admin_inventory_fallback')
+  const pattern = filters?.search ? searchPattern(filters.search) : null
 
   const rows = await getDb()
     .select({
@@ -381,7 +384,22 @@ async function queryAdminInventory(
     )
     .leftJoin(media, eq(shopItems.imageMediaId, media.id))
     .innerJoin(users, eq(userInventory.userId, users.id))
-    .where(inventoryId ? eq(userInventory.id, inventoryId) : undefined)
+    .where(
+      and(
+        inventoryId ? eq(userInventory.id, inventoryId) : undefined,
+        filters?.status ? eq(userInventory.status, filters.status) : undefined,
+        pattern
+          ? or(
+              sql`coalesce(${active.name}, ${fallback.name}) ilike ${pattern}`,
+              ilike(userInventory.redemptionCode, pattern),
+              ilike(users.fullName, pattern),
+              ilike(users.phone, pattern),
+              sql`${userInventory.id}::text ilike ${pattern}`,
+              sql`${userInventory.shopOrderId}::text ilike ${pattern}`,
+            )
+          : undefined,
+      ),
+    )
     .orderBy(desc(userInventory.acquiredAt), desc(userInventory.id))
     .limit(inventoryId ? 1 : 500)
 
@@ -406,27 +424,7 @@ export async function listAdminInventory(
   query: ListAdminInventoryQuery,
   locale: SupportedLocale,
 ): Promise<AdminInventoryItem[]> {
-  const items = await queryAdminInventory(locale)
-  const term = query.search?.toLocaleLowerCase()
-
-  return items.filter((item) => {
-    if (query.status && item.status !== query.status) {
-      return false
-    }
-
-    if (!term) {
-      return true
-    }
-
-    return [
-      item.itemName,
-      item.redemptionCode,
-      item.customer.fullName,
-      item.customer.phone,
-      item.id,
-      item.orderId,
-    ].some((value) => value?.toLocaleLowerCase().includes(term))
-  })
+  return queryAdminInventory(locale, undefined, query)
 }
 
 export async function getAdminInventoryItem(
@@ -491,10 +489,12 @@ export async function updateAdminInventoryItem(
 
 async function queryAdminTransactions(
   locale: SupportedLocale,
+  filters: ListAdminTransactionsQuery,
 ): Promise<AdminLoyaltyTransaction[]> {
   const active = alias(shopItemTranslations, 'admin_ledger_active')
   const fallback = alias(shopItemTranslations, 'admin_ledger_fallback')
   const creator = alias(users, 'admin_ledger_creator')
+  const pattern = filters.search ? searchPattern(filters.search) : null
 
   const rows = await getDb()
     .select({
@@ -532,6 +532,24 @@ async function queryAdminTransactions(
         eq(fallback.locale, fallbackLocale),
       ),
     )
+    .where(
+      and(
+        filters.direction
+          ? eq(loyaltyTransactions.direction, filters.direction)
+          : undefined,
+        filters.type ? eq(loyaltyTransactions.type, filters.type) : undefined,
+        filters.userId ? eq(users.id, filters.userId) : undefined,
+        pattern
+          ? or(
+              sql`${loyaltyTransactions.id}::text ilike ${pattern}`,
+              ilike(loyaltyTransactions.description, pattern),
+              sql`coalesce(${active.name}, ${fallback.name}) ilike ${pattern}`,
+              ilike(users.fullName, pattern),
+              ilike(users.phone, pattern),
+            )
+          : undefined,
+      ),
+    )
     .orderBy(desc(loyaltyTransactions.createdAt), desc(loyaltyTransactions.id))
     .limit(500)
 
@@ -561,34 +579,7 @@ export async function listAdminTransactions(
   query: ListAdminTransactionsQuery,
   locale: SupportedLocale,
 ): Promise<AdminLoyaltyTransaction[]> {
-  const rows = await queryAdminTransactions(locale)
-  const term = query.search?.toLocaleLowerCase()
-
-  return rows.filter((row) => {
-    if (query.direction && row.direction !== query.direction) {
-      return false
-    }
-
-    if (query.type && row.type !== query.type) {
-      return false
-    }
-
-    if (query.userId && row.customer.id !== query.userId) {
-      return false
-    }
-
-    if (!term) {
-      return true
-    }
-
-    return [
-      row.id,
-      row.description,
-      row.shopItemName,
-      row.customer.fullName,
-      row.customer.phone,
-    ].some((value) => value?.toLocaleLowerCase().includes(term))
-  })
+  return queryAdminTransactions(locale, query)
 }
 
 export interface AdjustLoyaltyPointsResult {
@@ -663,6 +654,7 @@ export async function adjustLoyaltyPoints(
 export async function listAdminShopCustomers(
   search?: string,
 ): Promise<CustomerShopOption[]> {
+  const pattern = search ? searchPattern(search) : null
   const rows = await getDb()
     .select({
       id: users.id,
@@ -671,20 +663,20 @@ export async function listAdminShopCustomers(
       availablePoints: users.availablePoints,
     })
     .from(users)
-    .where(eq(users.staff, false))
+    .where(
+      and(
+        eq(users.staff, false),
+        pattern
+          ? or(
+              sql`${users.id}::text ilike ${pattern}`,
+              ilike(users.fullName, pattern),
+              ilike(users.phone, pattern),
+            )
+          : undefined,
+      ),
+    )
     .orderBy(users.fullName, users.phone)
     .limit(500)
 
-  const options = rows.map((row) => ({ ...row, email: null }))
-  const term = search?.toLocaleLowerCase()
-
-  if (!term) {
-    return options
-  }
-
-  return options.filter((row) =>
-    [row.id, row.fullName, row.phone].some((value) =>
-      value?.toLocaleLowerCase().includes(term),
-    ),
-  )
+  return rows.map((row) => ({ ...row, email: null }))
 }

@@ -19,7 +19,11 @@ export default defineEventHandler(async (event) => {
 
   try {
     parts = await readMultipartFormData(event)
-  } catch {
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode === 413) {
+      throw error
+    }
+
     parts = undefined
   }
 

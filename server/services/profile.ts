@@ -9,6 +9,7 @@ import { getDb } from '../db'
 import { media, roles, users } from '../db/schema'
 import { isUniqueViolation } from '../utils/db-error'
 import { buildMediaUrl } from '../utils/r2'
+import { invalidateLoginOtpsForUser } from './auth-otp'
 
 type UserRow = typeof users.$inferSelect
 type RoleRow = typeof roles.$inferSelect
@@ -214,10 +215,13 @@ export async function applyProfileIdentifierChange(
         profileTakenError(channel)
       }
 
-      const updates: Partial<typeof users.$inferInsert> =
-        channel === 'email'
-          ? { email: identifier, updatedAt: new Date() }
-          : { phone: identifier, updatedAt: new Date() }
+      const updates: Partial<typeof users.$inferInsert> = {
+        ...(channel === 'email'
+          ? { email: identifier }
+          : { phone: identifier }),
+        authVersion: target.authVersion + 1,
+        updatedAt: new Date(),
+      }
 
       await tx.update(users).set(updates).where(eq(users.id, userId))
     })
@@ -232,6 +236,8 @@ export async function applyProfileIdentifierChange(
 
     throw error
   }
+
+  invalidateLoginOtpsForUser(userId)
 
   const profile = await getUserProfile(userId)
 
