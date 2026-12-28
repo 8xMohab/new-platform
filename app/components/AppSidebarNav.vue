@@ -21,7 +21,7 @@ const profileActive = computed(() => route.path === profilePath.value)
   <div class="flex h-full min-h-0 flex-col">
     <nav
       :aria-label="t('navigation.menu')"
-      class="min-h-0 flex-1 overflow-y-auto px-3 py-4"
+      class="sidebar-nav-scroll relative min-h-0 flex-1 overflow-y-auto px-3 py-4"
     >
       <UNavigationMenu
         :items="items"
@@ -55,11 +55,11 @@ const profileActive = computed(() => route.path === profilePath.value)
               :aria-current="profileActive ? 'page' : undefined"
             />
           </UTooltip>
-          <UColorModeButton :aria-label="t('navigation.toggleTheme')" />
+          <AppearanceMenu />
           <LocaleSwitcher compact />
         </div>
 
-        <div v-else class="space-y-3">
+        <div v-else class="space-y-4">
           <UButton
             :to="profilePath"
             icon="i-lucide-user-pen"
@@ -72,7 +72,7 @@ const profileActive = computed(() => route.path === profilePath.value)
             {{ t('navigation.items.profile') }}
           </UButton>
 
-          <UColorModeSwitch :label="t('navigation.settings.theme')" />
+          <AppearanceControls />
 
           <div class="space-y-2">
             <p class="px-2 text-sm font-medium text-default">

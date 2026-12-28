@@ -58,6 +58,7 @@
     },
     "settings": {
       "theme": "Theme",
+      "mode": "Mode",
       "language": "Language"
     },
     "notificationsWithCount": "Notifications, {count} unseen",
@@ -70,6 +71,32 @@
   "locales": {
     "en": "English",
     "ar": "Arabic"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "description": "Personalize the interface theme and color mode.",
+    "open": "Appearance settings",
+    "mode": {
+      "legend": "Mode",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "themes": {
+      "legend": "Theme",
+      "aegis": {
+        "name": "Aegis",
+        "description": "Trustworthy sky-blue tones for a secure, modern feel."
+      },
+      "lumiere": {
+        "name": "Lumière",
+        "description": "Soft rose and ivory tones for a clean, modern beauty look."
+      },
+      "monolith": {
+        "name": "Monolith",
+        "description": "Stark black-and-white geometric styling with hard edges."
+      }
+    }
   },
   "common": {
     "retry": "Try again",
@@ -3757,7 +3784,7 @@
                   ],
                   [
                     "app/composables",
-                    "Client helpers: permissions, navigation, API error mapping, code export, docs, infinite scroll, theme and sidebar state."
+                    "Client helpers: permissions, navigation, API error mapping, code export, docs, infinite scroll, theme presets, color mode and sidebar state."
                   ],
                   [
                     "server/api",

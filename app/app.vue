@@ -1,8 +1,12 @@
 <script setup lang="ts">
 const head = useLocaleHead({ seo: false })
+const { theme } = useThemePreset()
 
 useHead(() => ({
-  htmlAttrs: head.value.htmlAttrs,
+  htmlAttrs: {
+    ...head.value.htmlAttrs,
+    'data-theme': theme.value,
+  },
 }))
 </script>
 

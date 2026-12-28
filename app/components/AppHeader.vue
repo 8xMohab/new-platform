@@ -33,10 +33,7 @@ watch(
 
       <div class="ms-auto flex items-center gap-1">
         <LocaleSwitcher class="hidden xl:flex" />
-        <UColorModeButton
-          :aria-label="t('navigation.toggleTheme')"
-          class="hidden xl:inline-flex"
-        />
+        <AppearanceMenu class="hidden xl:inline-flex" />
 
         <UButton
           :to="localePath('/login')"
@@ -76,7 +73,7 @@ watch(
                 {{ t('navigation.groups.settings') }}
               </p>
 
-              <UColorModeSwitch :label="t('navigation.settings.theme')" />
+              <AppearanceControls />
             </div>
 
             <UButton :to="localePath('/login')" icon="i-lucide-log-in" block>

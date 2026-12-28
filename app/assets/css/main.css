@@ -1,11 +1,12 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 @import './editorial.css';
+@import './fonts.css';
 
 @theme static {
   --font-sans:
-    'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    'Public Sans', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 :root {
@@ -18,10 +19,155 @@
   --hard-shadow-lg: 6px 6px 0 0 var(--ui-border);
 }
 
-/* Monochrome, hard-edged brand system. */
+/* Default theme: Aegis — trustworthy sky-blue palette. */
 :root,
 .light {
+  --font-sans:
+    'Public Sans', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-display:
+    'Public Sans', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --ui-radius: 0.375rem;
+  --theme-shadow-soft:
+    0 1px 2px rgb(7 32 50 / 0.04), 0 12px 28px -18px rgb(7 32 50 / 0.18);
+  --theme-shadow-lift:
+    0 2px 4px rgb(7 32 50 / 0.05), 0 22px 42px -24px rgb(7 32 50 / 0.26);
+  --theme-scrollbar: #a8c4d5;
+  --theme-scrollbar-hover: var(--ui-primary);
+  --theme-primary-hover: #075985;
+  --theme-primary-active: #0c4a6e;
+  --ui-primary: #0369a1 !important;
+  --ui-secondary: #0f766e !important;
+  --ui-success: #15803d !important;
+  --ui-info: #2563eb !important;
+  --ui-warning: #a16207 !important;
+  --ui-error: #b91c1c !important;
+  --ui-bg: #f9fcff;
+  --ui-bg-muted: #eef6fb;
+  --ui-bg-elevated: #e8f2f8;
+  --ui-bg-accented: #d7e8f3;
+  --ui-bg-inverted: #0c2433;
+  --ui-border: #d5e4ee;
+  --ui-border-muted: #e1edf4;
+  --ui-border-accented: #bfd6e4;
+  --ui-border-inverted: #0c2433;
+  --ui-text-dimmed: #7d99aa;
+  --ui-text-muted: #557386;
+  --ui-text-toned: #36576b;
+  --ui-text: #1b3647;
+  --ui-text-highlighted: #0c2433;
+  --ui-text-inverted: #f7fcff;
+}
+
+.dark {
+  --theme-shadow-soft:
+    0 1px 2px rgb(0 0 0 / 0.25), 0 14px 32px -20px rgb(0 0 0 / 0.65);
+  --theme-shadow-lift:
+    0 2px 6px rgb(0 0 0 / 0.3), 0 24px 46px -24px rgb(0 0 0 / 0.72);
+  --theme-scrollbar: #43697f;
+  --theme-scrollbar-hover: var(--ui-primary);
+  --theme-primary-hover: #a5e3fd;
+  --theme-primary-active: #bae6fd;
+  --ui-primary: #7dd3fc !important;
+  --ui-secondary: #5eead4 !important;
+  --ui-success: #86efac !important;
+  --ui-info: #93c5fd !important;
+  --ui-warning: #fcd34d !important;
+  --ui-error: #fca5a5 !important;
+  --ui-bg: #07131d;
+  --ui-bg-muted: #0c1c28;
+  --ui-bg-elevated: #102533;
+  --ui-bg-accented: #183548;
+  --ui-bg-inverted: #eef8ff;
+  --ui-border: #214055;
+  --ui-border-muted: #152c3c;
+  --ui-border-accented: #2f5872;
+  --ui-border-inverted: #eef8ff;
+  --ui-text-dimmed: #66879a;
+  --ui-text-muted: #8fb2c6;
+  --ui-text-toned: #b8d5e5;
+  --ui-text: #dcedf7;
+  --ui-text-highlighted: #f3fbff;
+  --ui-text-inverted: #06131e;
+}
+
+/* Preset: Lumière — soft rose and ivory beauty palette. */
+html[data-theme='lumiere'] {
+  --font-sans:
+    'Manrope', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-display: 'Playfair Display', 'Noto Naskh Arabic', Georgia, serif;
+  --theme-shadow-soft:
+    0 1px 2px rgb(42 22 30 / 0.04), 0 12px 28px -18px rgb(42 22 30 / 0.16);
+  --theme-shadow-lift:
+    0 2px 4px rgb(42 22 30 / 0.05), 0 22px 42px -24px rgb(42 22 30 / 0.24);
+  --theme-scrollbar: #c9adb5;
+  --theme-scrollbar-hover: var(--ui-primary);
+  --theme-primary-hover: #862b49;
+  --theme-primary-active: #74223d;
+  --ui-primary: #9f3558 !important;
+  --ui-secondary: #3f7d75 !important;
+  --ui-success: #2f7d5b !important;
+  --ui-info: #3f6ea7 !important;
+  --ui-warning: #a16207 !important;
+  --ui-error: #b4233c !important;
+  --ui-bg: #fffbfa;
+  --ui-bg-muted: #f8f1ef;
+  --ui-bg-elevated: #f3e9e6;
+  --ui-bg-accented: #eadcd8;
+  --ui-bg-inverted: #2a1720;
+  --ui-border: #e5d4cf;
+  --ui-border-muted: #efe4e0;
+  --ui-border-accented: #d8c1bb;
+  --ui-border-inverted: #2a1720;
+  --ui-text-dimmed: #9c888f;
+  --ui-text-muted: #756068;
+  --ui-text-toned: #57434a;
+  --ui-text: #3c2930;
+  --ui-text-highlighted: #281920;
+  --ui-text-inverted: #fff9fb;
+}
+
+html[data-theme='lumiere'].dark {
+  --theme-shadow-soft:
+    0 1px 2px rgb(0 0 0 / 0.25), 0 14px 32px -20px rgb(0 0 0 / 0.65);
+  --theme-shadow-lift:
+    0 2px 6px rgb(0 0 0 / 0.3), 0 24px 46px -24px rgb(0 0 0 / 0.72);
+  --theme-scrollbar: #7a5a67;
+  --theme-scrollbar-hover: var(--ui-primary);
+  --theme-primary-hover: #f7b7ca;
+  --theme-primary-active: #fbc4d4;
+  --ui-primary: #f2a6bd !important;
+  --ui-secondary: #86c9bd !important;
+  --ui-success: #7fd1a8 !important;
+  --ui-info: #8cb8ec !important;
+  --ui-warning: #f0c36a !important;
+  --ui-error: #f49aa8 !important;
+  --ui-bg: #130e11;
+  --ui-bg-muted: #1a1318;
+  --ui-bg-elevated: #211820;
+  --ui-bg-accented: #2e222a;
+  --ui-bg-inverted: #f7eef1;
+  --ui-border: #352831;
+  --ui-border-muted: #2a1f27;
+  --ui-border-accented: #493843;
+  --ui-border-inverted: #f7eef1;
+  --ui-text-dimmed: #8f7a83;
+  --ui-text-muted: #bca7b0;
+  --ui-text-toned: #d9c8cf;
+  --ui-text: #f2e7eb;
+  --ui-text-highlighted: #fff7fa;
+  --ui-text-inverted: #231017;
+}
+
+/* Preset: Monolith — stark black-and-white geometric theme. */
+html[data-theme='monolith'] {
+  --font-sans: 'Pixelify Sans', 'Reem Kufi', ui-sans-serif, sans-serif;
+  --font-display: 'Pixelify Sans', 'Reem Kufi', ui-sans-serif, sans-serif;
   --ui-radius: 0px !important;
+  --theme-scrollbar: var(--ui-border);
+  --theme-scrollbar-hover: var(--ui-text-muted);
   --ui-primary: #000000 !important;
   --ui-secondary: #000000 !important;
   --ui-success: #000000 !important;
@@ -45,8 +191,10 @@
   --ui-text-inverted: #ffffff;
 }
 
-.dark {
+html[data-theme='monolith'].dark {
   --ui-radius: 0px !important;
+  --theme-scrollbar: var(--ui-border);
+  --theme-scrollbar-hover: var(--ui-text-muted);
   --ui-primary: #ffffff !important;
   --ui-secondary: #ffffff !important;
   --ui-success: #ffffff !important;
@@ -70,10 +218,11 @@
   --ui-text-inverted: #000000;
 }
 
-*,
-*::before,
-*::after,
-::file-selector-button {
+html[data-theme='monolith'],
+html[data-theme='monolith'] *,
+html[data-theme='monolith'] *::before,
+html[data-theme='monolith'] *::after,
+html[data-theme='monolith'] ::file-selector-button {
   border-radius: 0 !important;
 }
 
@@ -83,35 +232,134 @@ html {
 
 body {
   margin: 0;
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: var(--font-sans);
 }
 
-/* Hard borders at rest; hard offset shadows appear on interaction only. */
-.shadow,
-.shadow-xs,
-.shadow-sm,
-.shadow-md,
-.shadow-lg,
-.shadow-xl,
-.shadow-2xl {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Sidebar navigation scrollbar: slim and themed with a transparent track. */
+.sidebar-nav-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-scrollbar) transparent;
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar-track,
+.sidebar-nav-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar-thumb {
+  border: 1px solid var(--theme-scrollbar);
+  border-radius: 9999px;
+  background-color: var(--theme-scrollbar);
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar-thumb:hover {
+  border-color: var(--theme-scrollbar-hover);
+  background-color: var(--theme-scrollbar-hover);
+}
+
+/* Aegis and Lumière surfaces and controls use soft elevation. */
+html:not([data-theme='monolith']) [class~='ring'][class~='ring-default'] {
+  --tw-shadow: 0 0 #0000 !important;
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--theme-shadow-soft);
+}
+
+html:not([data-theme='monolith']) button[data-slot='base'][class~='bg-primary'],
+html:not([data-theme='monolith']) a[data-slot='base'][class~='bg-primary'] {
+  box-shadow: 0 10px 22px -12px
+    color-mix(in oklab, var(--ui-primary) 65%, transparent);
+  transition:
+    transform 180ms var(--motion-ease-out),
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-theme='monolith']) .motion-card:hover,
+  html:not([data-theme='monolith'])
+    a[class~='ring'][class~='ring-default']:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--theme-shadow-lift);
+  }
+
+  html:not([data-theme='monolith'])
+    button[data-slot='base'][class~='bg-primary']:not(:disabled):hover,
+  html:not([data-theme='monolith'])
+    a[data-slot='base'][class~='bg-primary']:not(:disabled):hover {
+    transform: translateY(-1px);
+    background-color: var(--theme-primary-hover) !important;
+    box-shadow: 0 14px 28px -12px
+      color-mix(in oklab, var(--ui-primary) 75%, transparent);
+  }
+}
+
+html:not([data-theme='monolith']) .motion-card:active,
+html:not([data-theme='monolith'])
+  a[class~='ring'][class~='ring-default']:active {
+  transform: translateY(-1px);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--theme-shadow-soft);
+}
+
+html:not([data-theme='monolith'])
+  button[data-slot='base'][class~='bg-primary']:not(:disabled):active,
+html:not([data-theme='monolith'])
+  a[data-slot='base'][class~='bg-primary']:not(:disabled):active {
+  transform: translateY(0);
+  background-color: var(--theme-primary-active) !important;
+  box-shadow: 0 6px 14px -10px
+    color-mix(in oklab, var(--ui-primary) 65%, transparent);
+}
+
+/* Monolith uses hard borders and interaction-only offset shadows. */
+html[data-theme='monolith'] .shadow,
+html[data-theme='monolith'] .shadow-xs,
+html[data-theme='monolith'] .shadow-sm,
+html[data-theme='monolith'] .shadow-md,
+html[data-theme='monolith'] .shadow-lg,
+html[data-theme='monolith'] .shadow-xl,
+html[data-theme='monolith'] .shadow-2xl {
   --tw-shadow: 0 0 #0000 !important;
 }
 
-input[data-slot='base'],
-textarea[data-slot='base'],
-button[data-slot='base'][role='combobox'] {
+html[data-theme='monolith'] input[data-slot='base'],
+html[data-theme='monolith'] textarea[data-slot='base'],
+html[data-theme='monolith'] button[data-slot='base'][role='combobox'] {
   transition: box-shadow 140ms var(--motion-ease-out);
 }
 
-input[data-slot='base']:focus,
-textarea[data-slot='base']:focus,
-button[data-slot='base'][role='combobox']:focus-visible {
+html[data-theme='monolith'] input[data-slot='base']:focus,
+html[data-theme='monolith'] textarea[data-slot='base']:focus,
+html[data-theme='monolith']
+  button[data-slot='base'][role='combobox']:focus-visible {
   box-shadow:
     var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
     var(--tw-shadow, 0 0 #0000), var(--hard-shadow-sm) !important;
 }
 
-button[data-slot='base'][class~='bg-primary'],
-a[data-slot='base'][class~='bg-primary'] {
+html[data-theme='monolith'] button[data-slot='base'][class~='bg-primary'],
+html[data-theme='monolith'] a[data-slot='base'][class~='bg-primary'] {
   border: 1px solid var(--ui-border);
   transition:
     transform 140ms var(--motion-ease-out),
@@ -120,23 +368,27 @@ a[data-slot='base'][class~='bg-primary'] {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  input[data-slot='base']:hover,
-  textarea[data-slot='base']:hover,
-  button[data-slot='base'][role='combobox']:hover {
+  html[data-theme='monolith'] input[data-slot='base']:hover,
+  html[data-theme='monolith'] textarea[data-slot='base']:hover,
+  html[data-theme='monolith'] button[data-slot='base'][role='combobox']:hover {
     box-shadow:
       var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
       var(--tw-shadow, 0 0 #0000), var(--hard-shadow-sm) !important;
   }
 
-  button[data-slot='base'][class~='bg-primary']:not(:disabled):hover,
-  a[data-slot='base'][class~='bg-primary']:not(:disabled):hover {
+  html[data-theme='monolith']
+    button[data-slot='base'][class~='bg-primary']:not(:disabled):hover,
+  html[data-theme='monolith']
+    a[data-slot='base'][class~='bg-primary']:not(:disabled):hover {
     transform: translate(-1px, -1px);
     box-shadow: 3px 3px 0 0 var(--ui-border);
   }
 }
 
-button[data-slot='base'][class~='bg-primary']:not(:disabled):active,
-a[data-slot='base'][class~='bg-primary']:not(:disabled):active {
+html[data-theme='monolith']
+  button[data-slot='base'][class~='bg-primary']:not(:disabled):active,
+html[data-theme='monolith']
+  a[data-slot='base'][class~='bg-primary']:not(:disabled):active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 0 var(--ui-border);
 }
@@ -287,8 +539,8 @@ a[class~='ring'][class~='ring-default'] {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .motion-card:hover,
-  a[class~='ring'][class~='ring-default']:hover {
+  html[data-theme='monolith'] .motion-card:hover,
+  html[data-theme='monolith'] a[class~='ring'][class~='ring-default']:hover {
     transform: translate(-2px, -2px);
     box-shadow:
       var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
@@ -296,8 +548,8 @@ a[class~='ring'][class~='ring-default'] {
   }
 }
 
-.motion-card:active,
-a[class~='ring'][class~='ring-default']:active {
+html[data-theme='monolith'] .motion-card:active,
+html[data-theme='monolith'] a[class~='ring'][class~='ring-default']:active {
   transform: translate(1px, 1px);
   box-shadow:
     var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
@@ -326,8 +578,13 @@ a[class~='ring'][class~='ring-default']:active {
   a[class~='ring'][class~='ring-default'],
   .motion-image img,
   .motion-arrow,
-  .motion-icon {
-    transition: none;
+  .motion-icon,
+  input[data-slot='base'],
+  textarea[data-slot='base'],
+  button[data-slot='base'][role='combobox'],
+  button[data-slot='base'][class~='bg-primary'],
+  a[data-slot='base'][class~='bg-primary'] {
+    transition: none !important;
   }
 
   .group:hover .motion-image img,
@@ -337,7 +594,11 @@ a[class~='ring'][class~='ring-default']:active {
   .motion-card:hover,
   .motion-card:active,
   a[class~='ring'][class~='ring-default']:hover,
-  a[class~='ring'][class~='ring-default']:active {
-    transform: none;
+  a[class~='ring'][class~='ring-default']:active,
+  button[data-slot='base'][class~='bg-primary']:hover,
+  button[data-slot='base'][class~='bg-primary']:active,
+  a[data-slot='base'][class~='bg-primary']:hover,
+  a[data-slot='base'][class~='bg-primary']:active {
+    transform: none !important;
   }
 }

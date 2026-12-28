@@ -48,9 +48,9 @@ const notificationsLabel = computed(() =>
 
 <template>
   <header
-    class="sticky top-0 z-40 border-b border-default bg-default/90 backdrop-blur"
+    class="sticky top-0 z-40 h-16 border-b border-default bg-default/90 backdrop-blur"
   >
-    <div class="flex h-16 items-center gap-2 px-4 sm:px-6">
+    <div class="flex h-full items-center gap-2 px-4 sm:px-6">
       <UButton
         icon="i-lucide-menu"
         color="neutral"

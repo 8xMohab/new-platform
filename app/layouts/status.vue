@@ -17,7 +17,7 @@ const { t } = useI18n()
 
         <div class="flex items-center gap-1">
           <LocaleSwitcher />
-          <UColorModeButton :aria-label="t('navigation.toggleTheme')" />
+          <AppearanceMenu />
         </div>
       </UContainer>
     </header>

@@ -22,12 +22,12 @@ const localePath = useLocalePath()
           <span class="rounded-lg bg-primary/10 p-2 text-primary">
             <UIcon name="i-lucide-shield-check" class="block size-5" />
           </span>
-          <span class="hidden sm:inline">{{ t('app.name') }}</span>
+          <span class="font-display hidden sm:inline">{{ t('app.name') }}</span>
         </NuxtLink>
 
         <div class="flex items-center gap-1">
           <LocaleSwitcher />
-          <UColorModeButton :aria-label="t('navigation.toggleTheme')" />
+          <AppearanceMenu />
         </div>
       </UContainer>
     </header>

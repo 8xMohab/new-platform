@@ -23,7 +23,11 @@ const localePath = useLocalePath()
     <span class="rounded-lg bg-primary/10 p-2 text-primary">
       <UIcon name="i-lucide-shield-check" class="block size-5" />
     </span>
-    <span v-if="!iconOnly" :class="compact ? 'hidden sm:inline' : 'truncate'">
+    <span
+      v-if="!iconOnly"
+      class="font-display"
+      :class="compact ? 'hidden sm:inline' : 'truncate'"
+    >
       {{ t('app.name') }}
     </span>
   </NuxtLink>
