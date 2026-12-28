@@ -73,7 +73,7 @@
 }
 
 .editorial-prose code {
-  border-radius: 0.25rem;
+  border-radius: 0;
   background: var(--ui-bg-elevated);
   padding: 0.125rem 0.375rem;
   font-size: 0.875em;
@@ -81,7 +81,7 @@
 
 .editorial-prose pre {
   overflow-x: auto;
-  border-radius: 0.5rem;
+  border-radius: 0;
   background: var(--ui-bg-elevated);
   padding: 1rem;
 }
@@ -92,7 +92,7 @@
 }
 
 .editorial-prose img {
-  border-radius: 0.5rem;
+  border-radius: 0;
 }
 
 .editorial-prose hr {

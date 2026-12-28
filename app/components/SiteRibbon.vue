@@ -12,7 +12,7 @@ const message = computed(() =>
     v-if="message"
     role="status"
     :aria-label="t('siteControl.ribbonLabel')"
-    class="border-b border-default bg-primary px-4 py-2 text-center text-sm font-medium text-white"
+    class="border-b border-default bg-primary px-4 py-2 text-center text-sm font-medium text-inverted"
     data-testid="site-ribbon"
   >
     <div class="mx-auto flex max-w-7xl items-start justify-center gap-2">

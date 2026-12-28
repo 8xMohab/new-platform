@@ -7,7 +7,7 @@ const localePath = useLocalePath()
   <div class="flex min-h-screen flex-col bg-default text-default">
     <a
       href="#main-content"
-      class="fixed inset-block-start-2 inset-inline-start-2 z-50 -translate-y-20 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-transform focus:translate-y-0"
+      class="fixed inset-block-start-2 inset-inline-start-2 z-50 -translate-y-20 rounded-md bg-primary px-4 py-2 text-sm font-medium text-inverted transition-transform focus:translate-y-0"
     >
       {{ t('navigation.skipToContent') }}
     </a>

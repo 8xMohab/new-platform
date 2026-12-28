@@ -13,6 +13,68 @@
   --motion-duration-fast: 140ms;
   --motion-duration-base: 220ms;
   --motion-duration-slow: 420ms;
+  --hard-shadow-sm: 2px 2px 0 0 var(--ui-border);
+  --hard-shadow: 4px 4px 0 0 var(--ui-border);
+  --hard-shadow-lg: 6px 6px 0 0 var(--ui-border);
+}
+
+/* Monochrome, hard-edged brand system. */
+:root,
+.light {
+  --ui-radius: 0px !important;
+  --ui-primary: #000000 !important;
+  --ui-secondary: #000000 !important;
+  --ui-success: #000000 !important;
+  --ui-info: #000000 !important;
+  --ui-warning: #000000 !important;
+  --ui-error: #000000 !important;
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #f4f4f4;
+  --ui-bg-elevated: #f4f4f4;
+  --ui-bg-accented: #e5e5e5;
+  --ui-bg-inverted: #000000;
+  --ui-border: #000000;
+  --ui-border-muted: #000000;
+  --ui-border-accented: #000000;
+  --ui-border-inverted: #000000;
+  --ui-text-dimmed: #666666;
+  --ui-text-muted: #444444;
+  --ui-text-toned: #222222;
+  --ui-text: #111111;
+  --ui-text-highlighted: #000000;
+  --ui-text-inverted: #ffffff;
+}
+
+.dark {
+  --ui-radius: 0px !important;
+  --ui-primary: #ffffff !important;
+  --ui-secondary: #ffffff !important;
+  --ui-success: #ffffff !important;
+  --ui-info: #ffffff !important;
+  --ui-warning: #ffffff !important;
+  --ui-error: #ffffff !important;
+  --ui-bg: #000000;
+  --ui-bg-muted: #0b0b0b;
+  --ui-bg-elevated: #111111;
+  --ui-bg-accented: #1f1f1f;
+  --ui-bg-inverted: #ffffff;
+  --ui-border: #ffffff;
+  --ui-border-muted: #ffffff;
+  --ui-border-accented: #ffffff;
+  --ui-border-inverted: #ffffff;
+  --ui-text-dimmed: #999999;
+  --ui-text-muted: #b3b3b3;
+  --ui-text-toned: #d4d4d4;
+  --ui-text: #ededed;
+  --ui-text-highlighted: #ffffff;
+  --ui-text-inverted: #000000;
+}
+
+*,
+*::before,
+*::after,
+::file-selector-button {
+  border-radius: 0 !important;
 }
 
 html {
@@ -21,6 +83,62 @@ html {
 
 body {
   margin: 0;
+}
+
+/* Hard borders at rest; hard offset shadows appear on interaction only. */
+.shadow,
+.shadow-xs,
+.shadow-sm,
+.shadow-md,
+.shadow-lg,
+.shadow-xl,
+.shadow-2xl {
+  --tw-shadow: 0 0 #0000 !important;
+}
+
+input[data-slot='base'],
+textarea[data-slot='base'],
+button[data-slot='base'][role='combobox'] {
+  transition: box-shadow 140ms var(--motion-ease-out);
+}
+
+input[data-slot='base']:focus,
+textarea[data-slot='base']:focus,
+button[data-slot='base'][role='combobox']:focus-visible {
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000), var(--hard-shadow-sm) !important;
+}
+
+button[data-slot='base'][class~='bg-primary'],
+a[data-slot='base'][class~='bg-primary'] {
+  border: 1px solid var(--ui-border);
+  transition:
+    transform 140ms var(--motion-ease-out),
+    box-shadow 140ms var(--motion-ease-out),
+    background-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  input[data-slot='base']:hover,
+  textarea[data-slot='base']:hover,
+  button[data-slot='base'][role='combobox']:hover {
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000), var(--hard-shadow-sm) !important;
+  }
+
+  button[data-slot='base'][class~='bg-primary']:not(:disabled):hover,
+  a[data-slot='base'][class~='bg-primary']:not(:disabled):hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 0 var(--ui-border);
+  }
+}
+
+button[data-slot='base'][class~='bg-primary']:not(:disabled):active,
+a[data-slot='base'][class~='bg-primary']:not(:disabled):active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 var(--ui-border);
 }
 
 @keyframes motion-rise {
@@ -123,7 +241,8 @@ body {
   animation-delay: 320ms;
 }
 
-.motion-card {
+.motion-card,
+a[class~='ring'][class~='ring-default'] {
   transition:
     transform 240ms var(--motion-ease-out),
     box-shadow 240ms ease,
@@ -168,14 +287,21 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .motion-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.45);
+  .motion-card:hover,
+  a[class~='ring'][class~='ring-default']:hover {
+    transform: translate(-2px, -2px);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000), var(--hard-shadow) !important;
   }
+}
 
-  .motion-card:active {
-    transform: translateY(-1px) scale(0.995);
-  }
+.motion-card:active,
+a[class~='ring'][class~='ring-default']:active {
+  transform: translate(1px, 1px);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000), var(--hard-shadow-sm) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -197,6 +323,7 @@ body {
   }
 
   .motion-card,
+  a[class~='ring'][class~='ring-default'],
   .motion-image img,
   .motion-arrow,
   .motion-icon {
@@ -208,7 +335,9 @@ body {
   :dir(rtl) .group:hover .motion-arrow,
   .group:hover .motion-icon,
   .motion-card:hover,
-  .motion-card:active {
+  .motion-card:active,
+  a[class~='ring'][class~='ring-default']:hover,
+  a[class~='ring'][class~='ring-default']:active {
     transform: none;
   }
 }
