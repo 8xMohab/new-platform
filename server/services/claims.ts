@@ -11,15 +11,19 @@ import {
 } from '../db/schema'
 import { isUniqueViolation } from '../utils/db-error'
 import { createNotification } from './notifications'
-import { resolveSecurityCodeUnit } from './verifications'
+import { resolveCodeSlotUnit } from './verifications'
+import { consumeVerificationProofInTransaction } from './verification-proofs'
 
 export interface CheckClaimEligibilityInput {
   segmentId: string
-  securityCode: string
+  unitNumber: number
+  codeSlot: number
   phone: string
 }
 
-export type ClaimProductUnitInput = CheckClaimEligibilityInput
+export interface ClaimProductUnitInput extends CheckClaimEligibilityInput {
+  verificationTokenHash: string
+}
 
 export interface ClaimResult {
   claim: {
@@ -79,17 +83,17 @@ export async function assertClaimEligible(
     throwApiError(409, 'CLAIMS_LOYALTY_DISABLED')
   }
 
-  const resolution = await resolveSecurityCodeUnit(
-    db,
-    segment,
-    input.securityCode,
-  )
+  const resolution = await resolveCodeSlotUnit(db, segment, input.codeSlot)
 
   if (!resolution.ok) {
     if (resolution.failureReason === 'invalidated_segment') {
       throwApiError(409, 'CLAIMS_SEGMENT_INVALIDATED')
     }
 
+    throwApiError(409, 'CLAIMS_INVALID_SECURITY_CODE')
+  }
+
+  if (resolution.unitNumber !== input.unitNumber) {
     throwApiError(409, 'CLAIMS_INVALID_SECURITY_CODE')
   }
 
@@ -168,11 +172,7 @@ export async function claimProductUnit(
         throwApiError(404, 'CLAIMS_SEGMENT_INVALID')
       }
 
-      const resolution = await resolveSecurityCodeUnit(
-        tx,
-        segment,
-        input.securityCode,
-      )
+      const resolution = await resolveCodeSlotUnit(tx, segment, input.codeSlot)
 
       if (!resolution.ok) {
         if (resolution.failureReason === 'invalidated_segment') {
@@ -180,6 +180,24 @@ export async function claimProductUnit(
         }
 
         throwApiError(409, 'CLAIMS_INVALID_SECURITY_CODE')
+      }
+
+      if (resolution.unitNumber !== input.unitNumber) {
+        throwApiError(409, 'CLAIMS_INVALID_SECURITY_CODE')
+      }
+
+      const proofConsumed = await consumeVerificationProofInTransaction(
+        tx,
+        input.verificationTokenHash,
+        {
+          segmentId: input.segmentId,
+          unitNumber: input.unitNumber,
+          codeSlot: input.codeSlot,
+        },
+      )
+
+      if (!proofConsumed) {
+        throwApiError(400, 'CLAIMS_VERIFICATION_REQUIRED')
       }
 
       const unitNumber = resolution.unitNumber

@@ -605,14 +605,10 @@ useSeoMeta({
             </div>
 
             <UFormField :label="t('profile.dialogs.codeLabel')" name="code">
-              <UInput
+              <OtpInput
                 v-model="otpCode"
-                inputmode="numeric"
-                maxlength="6"
-                autocomplete="one-time-code"
-                dir="ltr"
-                class="w-full"
-                :placeholder="t('profile.dialogs.codePlaceholder')"
+                :length="6"
+                :label="t('profile.dialogs.codeLabel')"
                 autofocus
                 data-testid="profile-otp-input"
               />

@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-30T01:21:56.121Z",
+  "item": {
+    "id": "f41e0720-e8ae-4988-ac5e-0d51a6cc62ea",
+    "batchId": "96d9740c-b5e0-416d-9c88-2bfa5520a028",
+    "batchNumber": 12345678,
+    "productId": "e2eb9f12-d257-4697-b66b-e44cfec514fb",
+    "productBrand": "SOME BY MI"
+  },
+  "segment": {
+    "id": "d4b4a3b0-8330-4396-948a-ecb084d644db",
+    "quantity": 20000,
+    "codeQuantity": 21000,
+    "keyVersion": 1,
+    "algorithmVersion": 1,
+    "status": true,
+    "qrUrl": "http://localhost:3000/verify/d4b4a3b0-8330-4396-948a-ecb084d644db"
+  }
+}

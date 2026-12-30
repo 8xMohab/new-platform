@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = withDefaults(
   defineProps<{
-    /** Image URL. Product images are stored in R2 later; omitted for now. */
+    /** Product image URL from the media library, or null for placeholder. */
     src?: string | null
     alt: string
   }>(),

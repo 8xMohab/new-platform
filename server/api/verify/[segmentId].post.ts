@@ -1,3 +1,4 @@
+import { setResponseHeader } from 'h3'
 import { rateLimitConfig } from '#shared/config/rate-limits'
 import { verifySecurityCodeBodySchema } from '#shared/validation/verification'
 import { verifySecurityCode } from '../../services/verifications'
@@ -52,6 +53,8 @@ export default defineEventHandler(async (event) => {
       failedSegmentKey,
     )
   }
+
+  setResponseHeader(event, 'Cache-Control', 'no-store')
 
   return result
 })

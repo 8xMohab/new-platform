@@ -15,6 +15,8 @@ interface VerificationProductInfo {
     brand: string
     name: string | null
     locale: 'en' | 'ar' | null
+    imageUrl: string | null
+    imageAlt: string | null
   }
 }
 
@@ -22,6 +24,7 @@ interface VerificationResponse {
   success: boolean
   failureReason: VerificationFailureReason | null
   claimed?: boolean
+  verificationToken?: string | null
   scanCount?: number
   scanDates?: string[]
 }
@@ -86,16 +89,10 @@ const productName = computed(
 const productContentHtml = computed(() => info.value?.contentHtml ?? null)
 
 const securityCode = ref('')
-const securityCodeInput = computed({
-  get: () => securityCode.value,
-  set: (value: string) => {
-    securityCode.value = value.toUpperCase()
-  },
-})
 const verificationSubmitting = ref(false)
 const verificationResult = ref<VerificationResponse | null>(null)
 const verificationError = ref<string | null>(null)
-const verifiedCode = ref('')
+const verificationToken = ref('')
 
 const isVerified = computed(() => verificationResult.value?.success === true)
 const isClaimed = computed(() => verificationResult.value?.claimed === true)
@@ -222,8 +219,13 @@ function resetVerification() {
   securityCode.value = ''
   verificationResult.value = null
   verificationError.value = null
-  verifiedCode.value = ''
+  verificationToken.value = ''
   resetClaim()
+}
+
+function requireFreshVerification() {
+  resetVerification()
+  verificationError.value = t('claims.errors.verificationRequired')
 }
 
 watch(segmentId, () => {
@@ -246,6 +248,7 @@ async function submitVerification() {
 
   verificationSubmitting.value = true
   verificationResult.value = null
+  verificationToken.value = ''
 
   try {
     const response = await $fetch<VerificationResponse>(
@@ -260,7 +263,7 @@ async function submitVerification() {
 
     if (response.success) {
       securityCode.value = code
-      verifiedCode.value = code
+      verificationToken.value = response.verificationToken ?? ''
       resetClaim()
     }
   } catch (error) {
@@ -284,6 +287,11 @@ async function requestClaimOtp() {
     return
   }
 
+  if (!verificationToken.value) {
+    requireFreshVerification()
+    return
+  }
+
   claimSubmitting.value = true
 
   try {
@@ -292,8 +300,7 @@ async function requestClaimOtp() {
       {
         method: 'POST',
         body: {
-          segmentId: segmentId.value,
-          securityCode: verifiedCode.value,
+          verificationToken: verificationToken.value,
           phone,
         },
       },
@@ -311,6 +318,12 @@ async function requestClaimOtp() {
       return
     }
 
+    if (getApiErrorCode(error) === 'CLAIMS_VERIFICATION_REQUIRED') {
+      requireFreshVerification()
+
+      return
+    }
+
     claimError.value = getErrorMessage(error, 'errors.generic')
   } finally {
     claimSubmitting.value = false
@@ -319,6 +332,11 @@ async function requestClaimOtp() {
 
 async function resendClaimOtp() {
   if (claimSubmitting.value || !challenge.value) {
+    return
+  }
+
+  if (!verificationToken.value) {
+    requireFreshVerification()
     return
   }
 
@@ -331,8 +349,7 @@ async function resendClaimOtp() {
       {
         method: 'POST',
         body: {
-          segmentId: segmentId.value,
-          securityCode: verifiedCode.value,
+          verificationToken: verificationToken.value,
           phone: challenge.value.identifier,
         },
       },
@@ -343,6 +360,11 @@ async function resendClaimOtp() {
     claimInfo.value = t('verify.claim.info.codeResent')
     startClaimResendCooldown(response.resendAfterSeconds)
   } catch (error) {
+    if (getApiErrorCode(error) === 'CLAIMS_VERIFICATION_REQUIRED') {
+      requireFreshVerification()
+      return
+    }
+
     claimError.value = getErrorMessage(error, 'errors.generic')
   } finally {
     claimSubmitting.value = false
@@ -401,6 +423,12 @@ async function submitClaimOtp() {
       return
     }
 
+    if (getApiErrorCode(error) === 'CLAIMS_VERIFICATION_REQUIRED') {
+      requireFreshVerification()
+
+      return
+    }
+
     claimError.value = getErrorMessage(error, 'errors.generic')
   } finally {
     claimSubmitting.value = false
@@ -433,7 +461,10 @@ useSeoMeta({
 
     <div class="mt-6 grid gap-8 lg:grid-cols-2 lg:items-start">
       <UCard>
-        <ProductImage :alt="productName" />
+        <ProductImage
+          :src="info.product.imageUrl"
+          :alt="info.product.imageAlt ?? productName"
+        />
         <p class="mt-5 text-sm font-medium text-primary">
           {{ info.product.brand }}
         </p>
@@ -571,17 +602,10 @@ useSeoMeta({
 
               <form class="mt-6 space-y-5" @submit.prevent="submitClaimOtp">
                 <UFormField :label="t('verify.claim.otp.label')">
-                  <UInput
+                  <OtpInput
                     v-model="claimCode"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="one-time-code"
-                    pattern="[0-9]*"
-                    maxlength="6"
-                    dir="ltr"
-                    :placeholder="t('verify.claim.otp.placeholder')"
-                    class="w-full text-center text-lg tracking-[0.4em]"
-                    size="lg"
+                    :length="6"
+                    :label="t('verify.claim.otp.label')"
                     autofocus
                   />
                 </UFormField>
@@ -691,17 +715,12 @@ useSeoMeta({
               :label="t('verify.form.label')"
               :hint="t('verify.form.hint')"
             >
-              <UInput
-                v-model="securityCodeInput"
-                type="text"
-                maxlength="6"
-                autocomplete="off"
-                autocapitalize="characters"
-                spellcheck="false"
-                dir="ltr"
-                :placeholder="t('verify.form.placeholder')"
-                class="w-full text-center text-lg tracking-[0.4em] uppercase"
-                size="lg"
+              <OtpInput
+                v-model="securityCode"
+                :length="6"
+                mode="alphanumeric"
+                split
+                :label="t('verify.form.label')"
                 autofocus
               />
             </UFormField>

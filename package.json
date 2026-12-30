@@ -6,6 +6,9 @@
     "build": "nuxt build && pnpm db:create-root",
     "build:stage": "bash scripts/build-stage.sh",
     "commit": "tsx scripts/commit.ts",
+    "content:check": "node scripts/content-map.mjs check",
+    "content:export": "node scripts/content-map.mjs export",
+    "content:import": "node scripts/content-map.mjs import",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
@@ -23,7 +26,8 @@
     "r2:status": "node --env-file-if-exists=.env --import tsx scripts/r2-local.ts status",
     "postinstall": "nuxt prepare",
     "preview": "nuxt preview",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "db:seed:presentation": "TSX_TSCONFIG_PATH=.nuxt/tsconfig.server.json node --env-file=.env --import tsx scripts/seed-presentation-data.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",

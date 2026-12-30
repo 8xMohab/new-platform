@@ -259,17 +259,10 @@ function changeIdentifier() {
 
         <form class="mt-6 space-y-5" @submit.prevent="submitOtp">
           <UFormField :label="t('auth.otp.label')">
-            <UInput
+            <OtpInput
               v-model="code"
-              type="text"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              pattern="[0-9]*"
-              maxlength="6"
-              dir="ltr"
-              :placeholder="t('auth.otp.placeholder')"
-              class="w-full text-center text-lg tracking-[0.4em]"
-              size="lg"
+              :length="6"
+              :label="t('auth.otp.label')"
               autofocus
             />
           </UFormField>

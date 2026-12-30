@@ -3,6 +3,7 @@ import { requestClaimOtpSchema } from '#shared/validation/claims'
 import { normalizeSaudiPhone } from '#shared/utils/auth'
 import { assertClaimEligible } from '../../services/claims'
 import { issueClaimOtp } from '../../services/auth-otp'
+import { resolveVerificationProof } from '../../services/verification-proofs'
 import { getRequestLocale } from '../../utils/request-locale'
 
 export default defineEventHandler(async (event) => {
@@ -13,9 +14,16 @@ export default defineEventHandler(async (event) => {
     throwApiError(400, 'CLAIMS_PHONE_INVALID')
   }
 
+  const proof = await resolveVerificationProof(body.verificationToken)
+
+  if (!proof) {
+    throwApiError(400, 'CLAIMS_VERIFICATION_REQUIRED')
+  }
+
   await assertClaimEligible({
-    segmentId: body.segmentId,
-    securityCode: body.securityCode,
+    segmentId: proof.segmentId,
+    unitNumber: proof.unitNumber,
+    codeSlot: proof.codeSlot,
     phone,
   })
 
@@ -25,8 +33,10 @@ export default defineEventHandler(async (event) => {
     challenge = await issueClaimOtp(
       phone,
       {
-        segmentId: body.segmentId,
-        securityCode: body.securityCode,
+        segmentId: proof.segmentId,
+        unitNumber: proof.unitNumber,
+        codeSlot: proof.codeSlot,
+        verificationTokenHash: proof.tokenHash,
       },
       getRequestLocale(event),
     )

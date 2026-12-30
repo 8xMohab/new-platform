@@ -91,7 +91,7 @@
       },
       "monolith": {
         "name": "Monolith",
-        "description": "Stark black-and-white geometric styling with hard edges."
+        "description": "Stark black-and-white geometric styling with hard edges and subtle utility color hints."
       }
     }
   },
@@ -1162,6 +1162,7 @@
       "segmentInvalid": "This product verification link is not valid.",
       "segmentInvalidated": "Verification for this product has been deactivated.",
       "invalidSecurityCode": "The security code is no longer valid for this product.",
+      "verificationRequired": "Verify this product again before claiming it.",
       "unitInvalidated": "This product unit has been invalidated.",
       "alreadyClaimed": "This product unit has already been claimed.",
       "phoneUnavailable": "This phone number belongs to a staff account and cannot be used to earn loyalty points.",
@@ -2930,7 +2931,8 @@
                 "type": "steps",
                 "title": "Claim transaction",
                 "items": [
-                  "Customer requests a claim OTP through /api/claims/request-otp with segment, security code, and phone.",
+                  "Customer verifies the product security code and receives a short-lived verification proof token bound to the segment and unit; only its SHA-256 hash is stored in PostgreSQL, and it is consumed inside the claim transaction.",
+                  "Customer requests a claim OTP through /api/claims/request-otp with that verification proof token and phone.",
                   "Server validates eligibility before issuing the OTP and sends the code through the configured channel.",
                   "Customer verifies the OTP through /api/claims/verify-otp; the claim is created inside one transaction that locks the segment and rechecks all rules.",
                   "Claim stores pointsAwarded equal to the item loyaltyPointsPerToken at that moment, status active, and claimedAt.",

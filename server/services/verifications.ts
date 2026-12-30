@@ -7,6 +7,7 @@ import {
   codeAssignments,
   invalidations,
   items,
+  media,
   productTranslations,
   products,
   segments,
@@ -17,6 +18,8 @@ import {
   isWellFormedSecurityCode,
 } from '../utils/verification-crypto'
 import { renderMarkdownContent } from '../utils/markdown'
+import { buildMediaUrl } from '../utils/r2'
+import { issueVerificationProof } from './verification-proofs'
 
 const MAX_PUBLIC_SCAN_DATES = 50
 
@@ -31,6 +34,7 @@ export type VerificationResult =
       success: true
       failureReason: null
       claimed: boolean
+      verificationToken: string | null
       scanCount: number
       scanDates: string[]
     }
@@ -67,7 +71,7 @@ async function recordFailedAttempt(
 }
 
 export type CodeResolution =
-  | { ok: true; unitNumber: number }
+  | { ok: true; unitNumber: number; codeSlot: number }
   | {
       ok: false
       failureReason:
@@ -77,10 +81,87 @@ export type CodeResolution =
     }
 
 /**
- * Resolves a security code against a loaded segment to its physical unit.
+ * Resolves a known code slot against a loaded segment to its physical unit.
  * Original slots map directly to the same unit number unless that unit has an
  * active reserve assignment; reserve slots resolve only through their active
  * assignment. Revoked assignments and replaced original codes are rejected.
+ */
+export async function resolveCodeSlotUnit(
+  executor: Pick<Database, 'select'>,
+  segment: {
+    id: string
+    quantity: number
+    codeQuantity: number
+    status: boolean
+  },
+  codeSlot: number,
+): Promise<CodeResolution> {
+  if (!segment.status) {
+    return { ok: false, failureReason: 'invalidated_segment' }
+  }
+
+  if (
+    !Number.isSafeInteger(codeSlot) ||
+    codeSlot < 1 ||
+    codeSlot > segment.codeQuantity
+  ) {
+    return { ok: false, failureReason: 'invalid_security_code' }
+  }
+
+  const [assignment] = await executor
+    .select({
+      unitNumber: codeAssignments.unitNumber,
+      status: codeAssignments.status,
+    })
+    .from(codeAssignments)
+    .where(
+      and(
+        eq(codeAssignments.segmentId, segment.id),
+        eq(codeAssignments.codeSlot, codeSlot),
+      ),
+    )
+    .limit(1)
+
+  if (codeSlot > segment.quantity) {
+    if (!assignment) {
+      return { ok: false, failureReason: 'invalid_security_code' }
+    }
+
+    if (assignment.status === 'revoked') {
+      return { ok: false, failureReason: 'revoked_security_code' }
+    }
+
+    return {
+      ok: true,
+      unitNumber: assignment.unitNumber,
+      codeSlot,
+    }
+  }
+
+  // An original slot maps directly to its physical unit. Once that unit has an
+  // active reserve assignment, the original code no longer authenticates.
+  const [replacement] = await executor
+    .select({ id: codeAssignments.id })
+    .from(codeAssignments)
+    .where(
+      and(
+        eq(codeAssignments.segmentId, segment.id),
+        eq(codeAssignments.unitNumber, codeSlot),
+        eq(codeAssignments.status, 'active'),
+      ),
+    )
+    .limit(1)
+
+  if (replacement) {
+    return { ok: false, failureReason: 'revoked_security_code' }
+  }
+
+  return { ok: true, unitNumber: codeSlot, codeSlot }
+}
+
+/**
+ * Resolves a security code against a loaded segment to its physical unit and
+ * code slot.
  */
 export async function resolveSecurityCodeUnit(
   executor: Pick<Database, 'select'>,
@@ -112,57 +193,8 @@ export async function resolveSecurityCodeUnit(
     },
     securityCode,
   )
-  const codeQuantity = segment.codeQuantity
 
-  if (codeSlot < 1 || codeSlot > codeQuantity) {
-    return { ok: false, failureReason: 'invalid_security_code' }
-  }
-
-  const [assignment] = await executor
-    .select({
-      unitNumber: codeAssignments.unitNumber,
-      status: codeAssignments.status,
-    })
-    .from(codeAssignments)
-    .where(
-      and(
-        eq(codeAssignments.segmentId, segment.id),
-        eq(codeAssignments.codeSlot, codeSlot),
-      ),
-    )
-    .limit(1)
-
-  if (codeSlot > segment.quantity) {
-    if (!assignment) {
-      return { ok: false, failureReason: 'invalid_security_code' }
-    }
-
-    if (assignment.status === 'revoked') {
-      return { ok: false, failureReason: 'revoked_security_code' }
-    }
-
-    return { ok: true, unitNumber: assignment.unitNumber }
-  }
-
-  // An original slot maps directly to its physical unit. Once that unit has an
-  // active reserve assignment, the original code no longer authenticates.
-  const [replacement] = await executor
-    .select({ id: codeAssignments.id })
-    .from(codeAssignments)
-    .where(
-      and(
-        eq(codeAssignments.segmentId, segment.id),
-        eq(codeAssignments.unitNumber, codeSlot),
-        eq(codeAssignments.status, 'active'),
-      ),
-    )
-    .limit(1)
-
-  if (replacement) {
-    return { ok: false, failureReason: 'revoked_security_code' }
-  }
-
-  return { ok: true, unitNumber: codeSlot }
+  return resolveCodeSlotUnit(executor, segment, codeSlot)
 }
 
 /**
@@ -239,6 +271,7 @@ export async function verifySecurityCode(
   }
 
   const unitNumber = resolution.unitNumber
+  const codeSlot = resolution.codeSlot
 
   const [invalidation] = await db
     .select({ id: invalidations.id })
@@ -311,6 +344,13 @@ export async function verifySecurityCode(
     success: true,
     failureReason: null,
     claimed: Boolean(claim),
+    verificationToken: claim
+      ? null
+      : await issueVerificationProof({
+          segmentId: segment.id,
+          unitNumber,
+          codeSlot,
+        }),
     scanCount: scanCountRow[0]?.value ?? 0,
     scanDates: scanRows.map((row) => row.attemptedAt.toISOString()),
   }
@@ -327,6 +367,8 @@ export interface VerificationProductInfo {
     brand: string
     name: string | null
     locale: SupportedLocale | null
+    imageUrl: string | null
+    imageAlt: string | null
   }
 }
 
@@ -347,10 +389,13 @@ export async function getVerificationProductInfo(
       loyaltyProgram: items.loyaltyProgram,
       productId: items.productId,
       brand: products.brand,
+      imageKey: media.key,
+      imageAlt: media.alt,
     })
     .from(segments)
     .innerJoin(items, eq(segments.itemId, items.id))
     .innerJoin(products, eq(items.productId, products.id))
+    .leftJoin(media, eq(products.imageMediaId, media.id))
     .where(eq(segments.id, segmentId))
     .limit(1)
 
@@ -390,6 +435,8 @@ export async function getVerificationProductInfo(
       brand: row.brand,
       name: resolved?.name ?? null,
       locale: (resolved?.locale as SupportedLocale | undefined) ?? null,
+      imageUrl: row.imageKey ? buildMediaUrl(row.imageKey) : null,
+      imageAlt: row.imageAlt ?? null,
     },
   }
 }

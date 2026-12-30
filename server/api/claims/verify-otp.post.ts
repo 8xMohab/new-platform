@@ -38,7 +38,9 @@ export default defineEventHandler(async (event) => {
 
   const claimed = await claimProductUnit({
     segmentId: result.claim.segmentId,
-    securityCode: result.claim.securityCode,
+    unitNumber: result.claim.unitNumber,
+    codeSlot: result.claim.codeSlot,
+    verificationTokenHash: result.claim.verificationTokenHash,
     phone,
   })
   const user = await findAuthUserById(claimed.customerId)

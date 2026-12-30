@@ -17,4 +17,6 @@ export const verificationConfig = {
   /** Versions stamped on newly created segments. */
   currentKeyVersion: 1,
   currentAlgorithmVersion: 1,
+  /** Lifetime of the proof token issued after a successful unclaimed verification. */
+  verificationProofTtlSeconds: 15 * 60,
 } as const

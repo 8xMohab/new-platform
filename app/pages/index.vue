@@ -3,6 +3,10 @@ import type { PublicCategory } from '#shared/types/categories'
 import type { PublicProductPage } from '#shared/types/products'
 import type { PublicReviewSummary } from '#shared/types/reviews'
 
+definePageMeta({
+  middleware: 'home',
+})
+
 const { t, d, locale } = useI18n()
 const localePath = useLocalePath()
 

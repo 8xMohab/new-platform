@@ -141,6 +141,14 @@ pnpm db:seed:demo-products -- --clean  # remove the demo data again
 
 It requires the root account and is safe to re-run. Two of the demo products have no Arabic translation, which shows how pages fall back to English.
 
+The presentation seed loads the 15 bilingual products from `presentation/seeding-products.json`, uploads their source images to R2, generates three published reviews with cover images, and creates three loyalty shop rewards. Generated coupon images come from `presentation/seed-assets/`; the physical toner reward reuses its catalogue product image:
+
+```bash
+pnpm db:seed:presentation
+```
+
+Run it on a clean database after `pnpm db:migrate` and `pnpm db:create-root`.
+
 ## Development
 
 Start the development server:

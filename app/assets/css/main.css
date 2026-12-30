@@ -158,7 +158,7 @@ html[data-theme='lumiere'].dark {
   --ui-text-inverted: #231017;
 }
 
-/* Preset: Monolith — stark black-and-white geometric theme. */
+/* Preset: Monolith — stark black-and-white geometric theme with subtle utility-color ink casts. */
 html[data-theme='monolith'] {
   --font-sans: 'Chakra Petch', 'Reem Kufi', ui-sans-serif, sans-serif;
   --font-display: 'Chakra Petch', 'Reem Kufi', ui-sans-serif, sans-serif;
@@ -168,10 +168,10 @@ html[data-theme='monolith'] {
   --theme-scrollbar-radius: 0px;
   --ui-primary: #000000 !important;
   --ui-secondary: #000000 !important;
-  --ui-success: #000000 !important;
-  --ui-info: #000000 !important;
-  --ui-warning: #000000 !important;
-  --ui-error: #000000 !important;
+  --ui-success: #3d5142 !important;
+  --ui-info: #3d4c58 !important;
+  --ui-warning: #5b5035 !important;
+  --ui-error: #5c3f3f !important;
   --ui-bg: #ffffff;
   --ui-bg-muted: #f4f4f4;
   --ui-bg-elevated: #f4f4f4;
@@ -196,10 +196,10 @@ html[data-theme='monolith'].dark {
   --theme-scrollbar-radius: 0px;
   --ui-primary: #ffffff !important;
   --ui-secondary: #ffffff !important;
-  --ui-success: #ffffff !important;
-  --ui-info: #ffffff !important;
-  --ui-warning: #ffffff !important;
-  --ui-error: #ffffff !important;
+  --ui-success: #a6b9a9 !important;
+  --ui-info: #a3b3bf !important;
+  --ui-warning: #cbbf97 !important;
+  --ui-error: #cba8a8 !important;
   --ui-bg: #000000;
   --ui-bg-muted: #0b0b0b;
   --ui-bg-elevated: #111111;

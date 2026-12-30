@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const localePath = useLocalePath()
 </script>
 
 <template>
@@ -14,16 +13,7 @@ const localePath = useLocalePath()
 
     <header class="border-b border-default">
       <UContainer class="flex h-16 items-center justify-between gap-4">
-        <NuxtLink
-          :to="localePath('/')"
-          class="flex items-center gap-2 font-semibold"
-          :aria-label="t('navigation.home')"
-        >
-          <span class="rounded-lg bg-primary/10 p-2 text-primary">
-            <UIcon name="i-lucide-shield-check" class="block size-5" />
-          </span>
-          <span class="font-display hidden sm:inline">{{ t('app.name') }}</span>
-        </NuxtLink>
+        <AppBrand />
 
         <div class="flex items-center gap-1">
           <LocaleSwitcher />

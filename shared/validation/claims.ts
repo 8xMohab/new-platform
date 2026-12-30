@@ -1,8 +1,7 @@
 import { z } from 'zod'
 
 export const requestClaimOtpSchema = z.object({
-  segmentId: z.uuid(),
-  securityCode: z.string().max(256),
+  verificationToken: z.string().trim().min(1).max(256),
   phone: z.string().trim().min(1).max(32),
 })
 

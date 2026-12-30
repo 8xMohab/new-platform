@@ -12,7 +12,9 @@ const OTP_RESEND_SECONDS = rateLimitConfig.otpResendCooldownSeconds
 
 export interface ClaimOtpContext {
   segmentId: string
-  securityCode: string
+  unitNumber: number
+  codeSlot: number
+  verificationTokenHash: string
 }
 
 type OtpPurpose = 'login' | 'claim' | 'profile'

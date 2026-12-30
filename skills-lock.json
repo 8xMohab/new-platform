@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "powerpoint": {
+      "commit": "6444ec4aac80ede26fed1a51832d83e3f0598026",
+      "computedHash": "878827b8471ea6bc587a0c51ff67ba706ea6439292231a67c05b67b44b08f6a8",
+      "skillPath": "cowork/.opencode/skill/powerpoint/SKILL.md",
+      "source": "IgorWarzocha/Opencode-Workflows",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

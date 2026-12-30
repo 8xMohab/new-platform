@@ -83,6 +83,7 @@ const errorKeys = {
   CLAIMS_SEGMENT_INVALID: 'claims.errors.segmentInvalid',
   CLAIMS_SEGMENT_INVALIDATED: 'claims.errors.segmentInvalidated',
   CLAIMS_INVALID_SECURITY_CODE: 'claims.errors.invalidSecurityCode',
+  CLAIMS_VERIFICATION_REQUIRED: 'claims.errors.verificationRequired',
   CLAIMS_UNIT_INVALIDATED: 'claims.errors.unitInvalidated',
   CLAIMS_ALREADY_CLAIMED: 'claims.errors.alreadyClaimed',
   CLAIMS_PHONE_UNAVAILABLE: 'claims.errors.phoneUnavailable',
